@@ -138,6 +138,46 @@ func get_team_players_in_turn_order(team: int) -> Array[PlayerData]:
 	return result
 
 
+## Игрок по сквозному номеру на экране: Team1 1..K слева направо, затем
+## Team2 K+1..N. Порядок совпадает с карточками команд текущего раунда.
+func get_player_by_display_number(number: int) -> PlayerData:
+	if number <= 0:
+		return null
+	var team1 := get_team_players_in_turn_order(1)
+	if number <= team1.size():
+		return team1[number - 1]
+	var team2 := get_team_players_in_turn_order(2)
+	var index := number - team1.size() - 1
+	if index >= 0 and index < team2.size():
+		return team2[index]
+	return null
+
+
+## Разбирает команду чата ?XY: X — сквозной номер игрока на экране,
+## Y — номер ячейки его бустера. Возвращает {} при неверном формате,
+## пустой ячейке или неизвестном бустере.
+func parse_booster_info_command(text: String) -> Dictionary:
+	var command := text.strip_edges()
+	if command.length() != 3 or not command.begins_with("?"):
+		return {}
+	var digits := command.substr(1)
+	if not digits[0].is_valid_int() or not digits[1].is_valid_int():
+		return {}
+	var player := get_player_by_display_number(int(digits[0]))
+	if player == null:
+		return {}
+	var booster_index := int(digits[1]) - 1
+	if booster_index < 0 or booster_index >= player.boosters.size():
+		return {}
+	var booster_id := player.boosters[booster_index]
+	if booster_id.is_empty():
+		return {}
+	var booster: BoosterData = catalog.get(booster_id)
+	if booster == null:
+		return {}
+	return {"player": player, "team": player.team, "booster": booster}
+
+
 ## Индекс последнего купленного бустера указанного игрока или -1.
 func get_last_purchase_index(player: PlayerData) -> int:
 	if player == null or player != last_purchase_player:

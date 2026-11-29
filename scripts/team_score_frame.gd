@@ -2,6 +2,7 @@ class_name TeamScoreFrame
 extends Control
 
 ## Счёт команды в нижней зоне. В начале раунда равен 1 000 000.
+## На время подсказки ?XY вместо счёта показывает бустер.
 
 const START_SCORE := 1000000
 
@@ -12,10 +13,31 @@ const START_SCORE := 1000000
 			_label.text = _format_score(score)
 
 @onready var _label: Label = $Score
+@onready var _booster_info: Control = $BoosterInfo
+@onready var _booster_icon: TextureRect = $BoosterInfo/Icon
+@onready var _booster_name: Label = $BoosterInfo/Name
+@onready var _booster_description: Label = $BoosterInfo/Description
 
 
 func _ready() -> void:
 	_label.text = _format_score(score)
+
+
+## Показывает иконку, название и описание бустера вместо счёта.
+func show_booster(booster: BoosterData) -> void:
+	if booster == null:
+		return
+	_booster_icon.texture = booster.icon
+	_booster_name.text = booster.display_name
+	_booster_description.text = booster.description
+	_booster_info.visible = true
+	_label.visible = false
+
+
+## Возвращает счёт на место.
+func hide_booster() -> void:
+	_booster_info.visible = false
+	_label.visible = true
 
 
 func _format_score(value: int) -> String:

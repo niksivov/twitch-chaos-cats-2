@@ -18,6 +18,8 @@ const SCORE_TEAM_HOLD := 1.0
 const GAME_OVER_HOLD := 3.0
 ## Пауза после приземления иконки, перед поп-апом покупки.
 const PURCHASE_LANDING_HOLD := 0.18
+## Сколько показывается подсказка ?XY в нижней рамке команды.
+const BOOSTER_INFO_HOLD := 3.0
 const PURCHASE_FALLBACK_COLOR := Color(0.686, 0.416, 1.0, 1.0)
 const ENDGAME_SCENE := "res://scenes/endgame.tscn"
 const LOBBY_SCENE := "res://scenes/lobby.tscn"
@@ -43,6 +45,11 @@ var _awaiting_command := false
 var _pending_command: Dictionary = {}
 ## Идёт возврат в лобби по команде стримера !reset.
 var _resetting := false
+## Очередь подсказок ?XY в нижних рамках команд: 3 секунды на бустер.
+var _booster_info_queue: Array[Dictionary] = []
+var _booster_info_running := false
+## Растёт при сбросе очереди: старый показ завершается, не трогая UI.
+var _booster_info_generation := 0
 
 ## Онлайн-режим: состояние приходит с сервера, локального матча и чата нет.
 var _online := false
@@ -227,6 +234,7 @@ func _wait_for_turn() -> Dictionary:
 
 
 func _take_turn(action: Dictionary) -> void:
+	_clear_booster_info()
 	var player := _match.get_current_player()
 	if player == null:
 		return
@@ -387,6 +395,7 @@ func _find_player_card(player: PlayerData) -> TeamPlayerCard:
 
 
 func _resolve_round() -> void:
+	_clear_booster_info()
 	_update_ui()
 	await get_tree().create_timer(SCORING_PRE_DELAY).timeout
 	if not _autoplay_running or not is_inside_tree():
@@ -443,6 +452,7 @@ func _resolve_round() -> void:
 
 ## Показывает поп-ап «Раунд N» и ждёт его закрытия.
 func _show_round_start() -> void:
+	_clear_booster_info()
 	_booster_tooltip.hide_tooltip()
 	_round_start_popup.show_round(_match.round_number)
 	await _round_start_popup.display_finished
@@ -668,6 +678,54 @@ func _update_scores() -> void:
 	_team2_score.score = int(_match.team_scores.get(2, MatchState.START_SCORE))
 
 
+## Подсказка ?XY: X — сквозной номер игрока на экране, Y — номер его
+## бустера. Команду может отправить любой зритель, пока тикает таймер.
+func _try_show_booster_info(text: String) -> void:
+	if not _from_lobby or not _awaiting_command:
+		return
+	if _match.phase != MatchState.Phase.PURCHASE:
+		return
+	var parsed := _match.parse_booster_info_command(text)
+	if parsed.is_empty():
+		return
+	var team := int(parsed.get("team", 0))
+	var booster := parsed.get("booster") as BoosterData
+	if (team != 1 and team != 2) or booster == null:
+		return
+	_enqueue_booster_info(team, booster)
+
+
+func _enqueue_booster_info(team: int, booster: BoosterData) -> void:
+	_booster_info_queue.append({"team": team, "booster": booster})
+	if _booster_info_running:
+		return
+	_booster_info_running = true
+	_run_booster_info_queue(_booster_info_generation)
+
+
+## Показывает подсказки по очереди, по 3 секунды на бустер.
+func _run_booster_info_queue(generation: int) -> void:
+	while generation == _booster_info_generation and not _booster_info_queue.is_empty():
+		var info: Dictionary = _booster_info_queue.pop_front()
+		var frame: TeamScoreFrame = _team1_score if int(info.get("team", 1)) == 1 else _team2_score
+		frame.show_booster(info.get("booster") as BoosterData)
+		await get_tree().create_timer(BOOSTER_INFO_HOLD).timeout
+		if generation != _booster_info_generation or not is_inside_tree():
+			return
+		frame.hide_booster()
+	if generation == _booster_info_generation:
+		_booster_info_running = false
+
+
+## Скрывает подсказки и очищает очередь: ход закончился или сменилась фаза.
+func _clear_booster_info() -> void:
+	_booster_info_generation += 1
+	_booster_info_queue.clear()
+	_booster_info_running = false
+	_team1_score.hide_booster()
+	_team2_score.hide_booster()
+
+
 # --- Онлайн-режим ------------------------------------------------------------
 
 ## Подключается к состоянию сервера и собирает каталог бустеров для карточек.
@@ -778,9 +836,13 @@ func _ingest_online_state(state: Dictionary) -> void:
 
 func _on_network_state(state: Dictionary) -> void:
 	if str(state.get("phase", "")) != "game":
+		_clear_booster_info()
 		return
+	var turn_marker := _online_turn_marker()
 	_online_state_count += 1
 	_ingest_online_state(state)
+	if turn_marker != _online_turn_marker():
+		_clear_booster_info()
 	var match_data: Dictionary = state.get("match", {})
 	if str(match_data.get("phase", "")) == "scoring":
 		_online_scoring_active = true
@@ -796,7 +858,17 @@ func _on_network_timer(seconds: int) -> void:
 		_timer_label.text = _format_timer(_online_timer)
 
 
+## Отпечаток текущего хода: при его смене подсказки ?XY сбрасываются.
+func _online_turn_marker() -> String:
+	return "%d/%d/%d" % [_match.round_number, _match.turn_index, _match.phase]
+
+
 func _on_network_event(event_name: String, data: Dictionary) -> void:
+	# Подсказки ?XY показываются сразу и не задерживают анимации покупки
+	# и подсчёта очков.
+	if event_name == "booster_info":
+		_handle_online_booster_info(data)
+		return
 	_online_event_queue.append({"e": event_name, "d": data})
 	_drain_online_events()
 
@@ -829,8 +901,26 @@ func _handle_online_event(event_name: String, data: Dictionary) -> void:
 			await _handle_online_round_results(data)
 
 
+## Подсказка ?XY приходит с сервера: бустер уже найден по номеру игрока
+## и ячейки, клиент только показывает его в нижней рамке команды.
+func _handle_online_booster_info(data: Dictionary) -> void:
+	if _match.phase != MatchState.Phase.PURCHASE:
+		return
+	# Ход уже завершён и проигрывается анимация — подсказка не нужна.
+	if _online_event_running or _online_scoring_active:
+		return
+	var booster := _online_catalog.get(str(data.get("booster", ""))) as BoosterData
+	if booster == null:
+		return
+	var team := int(data.get("team", 0))
+	if team != 1 and team != 2:
+		return
+	_enqueue_booster_info(team, booster)
+
+
 func _handle_online_round_start(data: Dictionary) -> void:
 	_online_scoring_active = false
+	_clear_booster_info()
 	_update_ui()
 	var round_number := int(data.get("round", _match.round_number))
 	if round_number <= 0:
@@ -841,6 +931,7 @@ func _handle_online_round_start(data: Dictionary) -> void:
 
 
 func _handle_online_purchase(data: Dictionary) -> void:
+	_clear_booster_info()
 	var buyer := _online_players.get(str(data.get("buyer", "")), null) as PlayerData
 	if buyer == null:
 		return
@@ -891,6 +982,7 @@ func _wait_for_online_state(mark: int, timeout: float) -> void:
 
 func _handle_online_scoring(data: Dictionary) -> void:
 	_online_scoring_active = true
+	_clear_booster_info()
 	var bonuses := _online_bonuses_by_player(data.get("bonuses", {}))
 	var result := {
 		"team1_score": int(data.get("team1_score", MatchState.START_SCORE)),
@@ -906,6 +998,7 @@ func _handle_online_scoring(data: Dictionary) -> void:
 
 func _handle_online_round_results(data: Dictionary) -> void:
 	_online_scoring_active = false
+	_clear_booster_info()
 	var winners: Array[PlayerData] = []
 	for player_id in data.get("winners", []):
 		var player := _online_players.get(str(player_id), null) as PlayerData
@@ -991,6 +1084,9 @@ func _on_chat_message(login: String, display_name: String, user_id: String, text
 	if _from_lobby and not _resetting and text.strip_edges().to_lower() == "!reset" and _is_streamer(login):
 		_reset_to_lobby()
 		return
+	if _from_lobby and _awaiting_command and text.strip_edges().begins_with("?"):
+		_try_show_booster_info(text)
+		return
 	if not _from_lobby or not _awaiting_command:
 		return
 	if _match.phase != MatchState.Phase.PURCHASE:
@@ -1036,6 +1132,7 @@ func _reset_to_lobby() -> void:
 	_autoplay_running = false
 	_awaiting_command = false
 	_pending_command = {}
+	_clear_booster_info()
 	print("GAME: !reset от стримера, возврат в лобби")
 	get_tree().call_deferred("change_scene_to_file", LOBBY_SCENE)
 

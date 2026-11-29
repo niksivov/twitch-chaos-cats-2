@@ -274,6 +274,19 @@ func _on_chat_message(login: String, display_name: String, user_id: String, text
 	if command.to_lower() == "!reset" and _is_streamer(login):
 		_reset_to_lobby()
 		return
+	# Любой зритель может попросить показать бустер ?XY, пока тикает таймер.
+	if _awaiting_command and match_state != null \
+			and match_state.phase == MatchState.Phase.PURCHASE \
+			and command.begins_with("?"):
+		var parsed := match_state.parse_booster_info_command(command)
+		if not parsed.is_empty():
+			var booster := parsed.get("booster") as BoosterData
+			if booster != null:
+				event_fired.emit("booster_info", {
+					"team": int(parsed.get("team", 0)),
+					"booster": booster.id,
+				})
+		return
 	if not _awaiting_command or match_state == null:
 		return
 	if match_state.phase != MatchState.Phase.PURCHASE:
