@@ -1,4 +1,4 @@
-[gd_scene load_steps=38 format=3]
+[gd_scene load_steps=39 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/backgrounds/game_bg.webp" id="1_bg"]
 [ext_resource type="Shader" path="res://assets/shaders/neon_card.gdshader" id="2_card"]
@@ -26,6 +26,7 @@
 [ext_resource type="PackedScene" path="res://scenes/round_start_popup.tscn" id="24_start"]
 [ext_resource type="PackedScene" path="res://scenes/purchase_flight.tscn" id="25_flight"]
 [ext_resource type="PackedScene" path="res://scenes/booster_tooltip.tscn" id="26_tooltip"]
+[ext_resource type="Script" path="res://scripts/ui_stage.gd" id="27_stage"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_window"]
 shader = ExtResource("2_card")
@@ -163,6 +164,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+script = ExtResource("27_stage")
 
 [node name="TopZone" type="Control" parent="UILayer/Root/Zones"]
 layout_mode = 1
