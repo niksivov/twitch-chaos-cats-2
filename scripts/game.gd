@@ -19,7 +19,7 @@ const GAME_OVER_HOLD := 3.0
 ## Пауза после приземления иконки, перед поп-апом покупки.
 const PURCHASE_LANDING_HOLD := 0.18
 ## Сколько показывается подсказка ?XY в нижней рамке команды.
-const BOOSTER_INFO_HOLD := 3.0
+const BOOSTER_INFO_HOLD := 6.0
 const PURCHASE_FALLBACK_COLOR := Color(0.686, 0.416, 1.0, 1.0)
 const ENDGAME_SCENE := "res://scenes/endgame.tscn"
 const LOBBY_SCENE := "res://scenes/lobby.tscn"
@@ -45,7 +45,7 @@ var _awaiting_command := false
 var _pending_command: Dictionary = {}
 ## Идёт возврат в лобби по команде стримера !reset.
 var _resetting := false
-## Очередь подсказок ?XY в нижних рамках команд: 3 секунды на бустер.
+## Очередь подсказок ?XY в нижних рамках команд: 6 секунд на бустер.
 var _booster_info_queue: Array[Dictionary] = []
 var _booster_info_running := false
 ## Растёт при сбросе очереди: старый показ завершается, не трогая UI.
@@ -703,7 +703,7 @@ func _enqueue_booster_info(team: int, booster: BoosterData) -> void:
 	_run_booster_info_queue(_booster_info_generation)
 
 
-## Показывает подсказки по очереди, по 3 секунды на бустер.
+## Показывает подсказки по очереди, по 6 секунд на бустер.
 func _run_booster_info_queue(generation: int) -> void:
 	while generation == _booster_info_generation and not _booster_info_queue.is_empty():
 		var info: Dictionary = _booster_info_queue.pop_front()
