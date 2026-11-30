@@ -1,4 +1,4 @@
-[gd_scene load_steps=39 format=3]
+[gd_scene load_steps=40 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/backgrounds/game_bg.webp" id="1_bg"]
 [ext_resource type="Shader" path="res://assets/shaders/neon_card.gdshader" id="2_card"]
@@ -115,6 +115,18 @@ height = 64
 fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hint_icon"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.686275, 0.415686, 1, 0.8)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [node name="Game" type="Node2D"]
 script = ExtResource("22_game")
@@ -751,6 +763,15 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
+[node name="IconFrame" type="Panel" parent="UILayer/Root/Zones/BottomZone/Team1Frame/BoosterInfo"]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 17.0
+offset_right = 202.0
+offset_bottom = 111.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hint_icon")
+
 [node name="Icon" type="TextureRect" parent="UILayer/Root/Zones/BottomZone/Team1Frame/BoosterInfo"]
 layout_mode = 0
 offset_left = 20.0
@@ -791,7 +812,7 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("4_font")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 15
 clip_text = true
 autowrap_mode = 2
 
@@ -863,6 +884,15 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
+[node name="IconFrame" type="Panel" parent="UILayer/Root/Zones/BottomZone/Team2Frame/BoosterInfo"]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 17.0
+offset_right = 202.0
+offset_bottom = 111.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hint_icon")
+
 [node name="Icon" type="TextureRect" parent="UILayer/Root/Zones/BottomZone/Team2Frame/BoosterInfo"]
 layout_mode = 0
 offset_left = 20.0
@@ -903,7 +933,7 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("4_font")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 15
 clip_text = true
 autowrap_mode = 2
 
