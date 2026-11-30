@@ -35,13 +35,6 @@ shader_parameter/inset = 2.0
 shader_parameter/radius = 14.0
 shader_parameter/inner_line_strength = 0.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_order"]
-shader = ExtResource("2_card")
-shader_parameter/rect_size = Vector2(1000, 128)
-shader_parameter/inset = 2.0
-shader_parameter/radius = 14.0
-shader_parameter/inner_line_strength = 0.0
-
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_shop"]
 shader = ExtResource("2_card")
 shader_parameter/rect_size = Vector2(1264, 128)
@@ -343,18 +336,6 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
 
-[node name="NeonCard" type="ColorRect" parent="UILayer/Root/Zones/TopZone/OrderWindow"]
-material = SubResource("ShaderMaterial_order")
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(1, 1, 1, 1)
-script = ExtResource("3_card_script")
-
 [node name="Content" type="MarginContainer" parent="UILayer/Root/Zones/TopZone/OrderWindow"]
 layout_mode = 1
 anchors_preset = 15
@@ -363,10 +344,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 8
 
 [node name="OrderContent" type="VBoxContainer" parent="UILayer/Root/Zones/TopZone/OrderWindow/Content"]
 layout_mode = 2
