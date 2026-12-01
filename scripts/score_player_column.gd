@@ -161,7 +161,6 @@ func apply_team_tint(team: int, column_index: int) -> void:
 	_tint_panel(_avatar_frame, bg.lightened(0.08), border)
 	for frame in _cell_frames:
 		_tint_panel(frame, bg, border)
-	_tint_nickname(bg.lightened(0.04), border)
 	queue_redraw()
 
 
@@ -181,15 +180,6 @@ func _tint_panel(panel: Panel, bg: Color, border: Color) -> void:
 	style.bg_color = bg
 	style.border_color = border
 	panel.add_theme_stylebox_override("panel", style)
-
-
-func _tint_nickname(bg: Color, border: Color) -> void:
-	var style := StyleBoxFlat.new()
-	style.bg_color = bg
-	style.border_color = border
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(6)
-	_nickname.add_theme_stylebox_override("normal", style)
 
 
 func _apply_boosters() -> void:
