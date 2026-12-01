@@ -97,7 +97,7 @@ theme_override_constants/margin_bottom = 28
 [node name="Row" type="HBoxContainer" parent="Card/Content"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 40
+theme_override_constants/separation = 21
 alignment = 1
 
 [node name="PlayerBox" type="VBoxContainer" parent="Card/Content/Row"]
@@ -147,13 +147,13 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 32
 text = "покупает"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="BoosterBox" type="VBoxContainer" parent="Card/Content/Row"]
-custom_minimum_size = Vector2(440, 0)
+custom_minimum_size = Vector2(552, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
@@ -165,7 +165,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 32
 text = "—"
 horizontal_alignment = 1
 vertical_alignment = 1
