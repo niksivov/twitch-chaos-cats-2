@@ -121,7 +121,7 @@ clip_text = true
 text_overrun_behavior = 3
 
 [node name="AvatarFrame" type="Panel" parent="Card/Content/Row/PlayerBox"]
-custom_minimum_size = Vector2(128, 128)
+custom_minimum_size = Vector2(192, 192)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
