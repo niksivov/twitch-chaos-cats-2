@@ -111,14 +111,14 @@ player_nickname = "Player1"
 avatar_texture = ExtResource("6_avatar")
 booster_icons = Array[Texture2D]([ExtResource("7_spur")])
 booster_bonuses = Array[float]([25.0])
-booster_descriptions = Array[String](["Все Ваши случайные эффекты дают максимальный эффект"])
+booster_descriptions = Array[String](["Все Ваши красные бустеры дают максимальный эффект"])
 
 [node name="Player2" parent="Card/Content/ScoreContent/Columns" instance=ExtResource("5_column")]
 layout_mode = 2
 player_nickname = "Player2"
 booster_icons = Array[Texture2D]([ExtResource("7_spur")])
 booster_bonuses = Array[float]([10.0])
-booster_descriptions = Array[String](["Все Ваши случайные эффекты дают максимальный эффект"])
+booster_descriptions = Array[String](["Все Ваши красные бустеры дают максимальный эффект"])
 
 [node name="Player3" parent="Card/Content/ScoreContent/Columns" instance=ExtResource("5_column")]
 layout_mode = 2
@@ -130,7 +130,7 @@ layout_mode = 2
 player_nickname = "Player4"
 booster_icons = Array[Texture2D]([ExtResource("7_spur")])
 booster_bonuses = Array[float]([15.0])
-booster_descriptions = Array[String](["Все Ваши случайные эффекты дают максимальный эффект"])
+booster_descriptions = Array[String](["Все Ваши красные бустеры дают максимальный эффект"])
 
 [node name="CorrectionSlot" type="CenterContainer" parent="Card/Content/ScoreContent/Columns"]
 custom_minimum_size = Vector2(280, 0)

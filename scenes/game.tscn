@@ -511,7 +511,7 @@ autowrap_mode = 3
 layout_mode = 2
 booster_number = 1
 price = "6"
-description = "Все Ваши случайные эффекты дают максимальный эффект"
+description = "Все Ваши красные бустеры дают максимальный эффект"
 colors = 1
 icon_texture = ExtResource("10_spur")
 
@@ -944,7 +944,7 @@ player_avatar = ExtResource("9_avatar")
 player_nickname = "Player1"
 booster_name = "Шпора"
 booster_icon = ExtResource("10_spur")
-booster_description = "Все Ваши случайные эффекты дают максимальный эффект"
+booster_description = "Все Ваши красные бустеры дают максимальный эффект"
 
 [node name="ScorePopup" parent="UILayer/Root" instance=ExtResource("12_score")]
 visible = false

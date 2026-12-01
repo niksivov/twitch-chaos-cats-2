@@ -69,5 +69,5 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("4_font")
 theme_override_font_sizes/font_size = 12
-text = "Все Ваши случайные эффекты дают максимальный эффект"
+text = "Все Ваши красные бустеры дают максимальный эффект"
 autowrap_mode = 3
