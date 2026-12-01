@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="FontFile" path="res://assets/fonts/RussoOne-Regular.ttf" id="1_font"]
 [ext_resource type="Script" path="res://scripts/score_popup.gd" id="2_script"]
@@ -20,6 +20,18 @@ shader_parameter/neon_b = Color(1, 0.32, 0.03, 1)
 shader_parameter/inner_line_strength = 0.0
 shader_parameter/orb_color = Color(0.5, 0.2, 0.03, 1)
 shader_parameter/sweep_color = Color(0.55, 0.22, 0.04, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_correction"]
+bg_color = Color(0.15, 0.065, 0.022, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.68, 0.3, 0.55)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
 [node name="ScorePopup" type="Control"]
 layout_mode = 3
@@ -70,6 +82,19 @@ mouse_filter = 2
 color = Color(1, 1, 1, 1)
 script = ExtResource("4_card_script")
 
+[node name="ScoreGlow" type="TextureRect" parent="Card"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 160.0
+offset_top = 0.0
+offset_right = -160.0
+offset_bottom = 170.0
+grow_horizontal = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+
 [node name="Content" type="MarginContainer" parent="Card"]
 layout_mode = 1
 anchors_preset = 15
@@ -86,7 +111,7 @@ theme_override_constants/margin_bottom = 18
 [node name="ScoreContent" type="VBoxContainer" parent="Card/Content"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="ScoreLabel" type="Label" parent="Card/Content/ScoreContent"]
 custom_minimum_size = Vector2(0, 96)
@@ -98,6 +123,39 @@ theme_override_font_sizes/font_size = 72
 text = "1 000 000"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="ProgressRail" type="Control" parent="Card/Content/ScoreContent"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Track" type="ColorRect" parent="Card/Content/ScoreContent/ProgressRail"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.18, 0.02, 0.18)
+
+[node name="Glow" type="ColorRect" parent="Card/Content/ScoreContent/ProgressRail"]
+layout_mode = 1
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_top = -4.0
+offset_bottom = 4.0
+mouse_filter = 2
+color = Color(1, 0.32, 0.03, 0.22)
+
+[node name="Fill" type="ColorRect" parent="Card/Content/ScoreContent/ProgressRail"]
+layout_mode = 1
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 0.32, 0.03, 1)
 
 [node name="Columns" type="HBoxContainer" parent="Card/Content/ScoreContent"]
 layout_mode = 2
@@ -132,15 +190,25 @@ booster_icons = Array[Texture2D]([ExtResource("7_spur")])
 booster_bonuses = Array[float]([15.0])
 booster_descriptions = Array[String](["Все Ваши красные бустеры дают максимальный эффект"])
 
-[node name="CorrectionSlot" type="CenterContainer" parent="Card/Content/ScoreContent/Columns"]
+[node name="CorrectionSlot" type="Panel" parent="Card/Content/ScoreContent/Columns"]
 custom_minimum_size = Vector2(280, 0)
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 visible = false
+theme_override_styles/panel = SubResource("StyleBoxFlat_correction")
 
 [node name="Content" type="VBoxContainer" parent="Card/Content/ScoreContent/Columns/CorrectionSlot"]
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
 alignment = 1

@@ -5,6 +5,7 @@ extends VBoxContainer
 
 const BONUS_PENDING_COLOR := Color(1, 1, 1, 1)
 const BONUS_APPLIED_COLOR := Color(0.5, 1, 0, 1)
+const FOCUS_DIMMED_COLOR := Color(0.78, 0.78, 0.78, 1)
 
 ## Четыре оттенка секции для каждой команды: фон и цвет рамки.
 const TEAM_SECTION_TINTS := {
@@ -115,6 +116,10 @@ const SECTION_CORNER_RADIUS := 12
 var _description_labels: Array[Label] = []
 var _section_style := StyleBoxFlat.new()
 var _tint_visible := false
+var _tint_bg := Color.TRANSPARENT
+var _tint_border := Color.WHITE
+var _focused := false
+var _focus_tween: Tween
 
 
 func _ready() -> void:
@@ -152,16 +157,47 @@ func apply_team_tint(team: int, column_index: int) -> void:
 	var bg: Color = tint["bg"]
 	var border: Color = tint["border"]
 
-	_section_style.bg_color = bg.darkened(0.25)
-	_section_style.border_color = Color(border.r, border.g, border.b, 0.35)
-	_section_style.set_border_width_all(1)
-	_section_style.set_corner_radius_all(SECTION_CORNER_RADIUS)
+	_tint_bg = bg
+	_tint_border = border
 	_tint_visible = true
 
 	_tint_panel(_avatar_frame, bg.lightened(0.08), border)
 	for frame in _cell_frames:
 		_tint_panel(frame, bg, border)
+	_apply_section_style()
+
+
+## Подсвечивает колонку игрока, чей бустер сейчас применяется.
+func set_focused(focused: bool) -> void:
+	_focused = focused
+	_apply_section_style()
+	_animate_modulate(Color(1, 1, 1, 1) if focused else FOCUS_DIMMED_COLOR)
+
+
+## Снимает подсветку и возвращает обычную яркость.
+func clear_focus() -> void:
+	_focused = false
+	_apply_section_style()
+	_animate_modulate(Color(1, 1, 1, 1))
+
+
+func _apply_section_style() -> void:
+	if not _tint_visible:
+		return
+	_section_style.bg_color = _tint_bg.darkened(0.18 if _focused else 0.25)
+	_section_style.border_color = Color(
+		_tint_border.r, _tint_border.g, _tint_border.b, 0.95 if _focused else 0.35
+	)
+	_section_style.set_border_width_all(2 if _focused else 1)
+	_section_style.set_corner_radius_all(SECTION_CORNER_RADIUS)
 	queue_redraw()
+
+
+func _animate_modulate(target: Color) -> void:
+	if _focus_tween and _focus_tween.is_valid():
+		_focus_tween.kill()
+	_focus_tween = create_tween()
+	_focus_tween.tween_property(self, "modulate", target, 0.16)
 
 
 func _draw() -> void:
@@ -201,13 +237,31 @@ func _apply_boosters() -> void:
 func reset_bonus_colors() -> void:
 	for label in _bonus_labels:
 		label.add_theme_color_override("font_color", BONUS_PENDING_COLOR)
+		label.scale = Vector2.ONE
+	for frame in _cell_frames:
+		frame.modulate = Color.WHITE
 
 
 ## Красит бонус указанной ячейки в зелёный — эффект применён.
 func mark_bonus_applied(index: int) -> void:
 	if index < 0 or index >= _bonus_labels.size():
 		return
-	_bonus_labels[index].add_theme_color_override("font_color", BONUS_APPLIED_COLOR)
+	var label: Label = _bonus_labels[index]
+	label.pivot_offset = label.size * 0.5
+	label.scale = Vector2(1.3, 1.3)
+	var scale_tween := create_tween()
+	scale_tween.tween_property(label, "scale", Vector2.ONE, 0.22) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var color_tween := create_tween()
+	color_tween.tween_method(_apply_bonus_color.bind(label), BONUS_PENDING_COLOR, BONUS_APPLIED_COLOR, 0.22)
+	var frame: Panel = _cell_frames[index]
+	frame.modulate = Color(1.65, 1.65, 1.65, 1)
+	var frame_tween := create_tween()
+	frame_tween.tween_property(frame, "modulate", Color.WHITE, 0.35)
+
+
+func _apply_bonus_color(color: Color, label: Label) -> void:
+	label.add_theme_color_override("font_color", color)
 
 
 ## Очищает колонку для скрытого слота.
@@ -221,6 +275,7 @@ func clear() -> void:
 	booster_icons = empty_icons
 	booster_bonuses = empty_bonuses
 	booster_descriptions = empty_descriptions
+	clear_focus()
 
 
 func _format_bonus(value: float) -> String:
