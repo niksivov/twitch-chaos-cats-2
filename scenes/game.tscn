@@ -30,9 +30,9 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_window"]
 shader = ExtResource("2_card")
-shader_parameter/rect_size = Vector2(304, 64)
-shader_parameter/inset = 2.0
-shader_parameter/radius = 14.0
+shader_parameter/rect_size = Vector2(456, 96)
+shader_parameter/inset = 3.0
+shader_parameter/radius = 21.0
 shader_parameter/inner_line_strength = 0.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_shop"]
@@ -183,8 +183,8 @@ mouse_filter = 2
 layout_mode = 0
 offset_left = 8.0
 offset_top = 8.0
-offset_right = 312.0
-offset_bottom = 72.0
+offset_right = 464.0
+offset_bottom = 104.0
 mouse_filter = 0
 
 [node name="NeonCard" type="ColorRect" parent="UILayer/Root/Zones/TopZone/InfoWindow"]
@@ -207,29 +207,29 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 12
 
 [node name="InfoContent" type="VBoxContainer" parent="UILayer/Root/Zones/TopZone/InfoWindow/Content"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 3
 alignment = 1
 
 [node name="TopRow" type="HBoxContainer" parent="UILayer/Root/Zones/TopZone/InfoWindow/Content/InfoContent"]
-custom_minimum_size = Vector2(0, 40)
+custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 12
 
 [node name="RoundCell" type="HBoxContainer" parent="UILayer/Root/Zones/TopZone/InfoWindow/Content/InfoContent/TopRow"]
-custom_minimum_size = Vector2(84, 0)
+custom_minimum_size = Vector2(126, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = 5
+theme_override_constants/separation = 8
 alignment = 1
 
 [node name="RoundLabel" type="Label" parent="UILayer/Root/Zones/TopZone/InfoWindow/Content/InfoContent/TopRow/RoundCell"]
@@ -237,7 +237,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("4_font")
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 30
 text = "РАУНД"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -247,13 +247,13 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("4_font")
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 30
 text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Divider" type="Control" parent="UILayer/Root/Zones/TopZone/InfoWindow/Content/InfoContent/TopRow"]
-custom_minimum_size = Vector2(16, 0)
+custom_minimum_size = Vector2(24, 0)
 layout_mode = 2
 mouse_filter = 2
 
@@ -262,8 +262,8 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 2.0
-offset_bottom = -2.0
+offset_top = 3.0
+offset_bottom = -3.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -277,10 +277,10 @@ layout_mode = 1
 anchor_left = 0.5
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -1.0
-offset_right = 1.0
-offset_top = 3.0
-offset_bottom = -3.0
+offset_left = -1.5
+offset_right = 1.5
+offset_top = 4.5
+offset_bottom = -4.5
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -289,7 +289,7 @@ expand_mode = 1
 stretch_mode = 0
 
 [node name="TimerCell" type="VBoxContainer" parent="UILayer/Root/Zones/TopZone/InfoWindow/Content/InfoContent/TopRow"]
-custom_minimum_size = Vector2(46, 0)
+custom_minimum_size = Vector2(69, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
@@ -300,13 +300,13 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("4_font")
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 30
 text = "00"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="TurnCell" type="VBoxContainer" parent="UILayer/Root/Zones/TopZone/InfoWindow/Content/InfoContent/TopRow"]
-custom_minimum_size = Vector2(110, 0)
+custom_minimum_size = Vector2(165, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
@@ -317,19 +317,19 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("4_font")
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 20
 text = "ХОД ИГРОКА"
 horizontal_alignment = 1
 clip_text = true
 text_overrun_behavior = 3
 
 [node name="PlayerName" type="Label" parent="UILayer/Root/Zones/TopZone/InfoWindow/Content/InfoContent/TopRow/TurnCell"]
-custom_minimum_size = Vector2(0, 20)
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("4_font")
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 24
 text = "—"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -341,7 +341,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 320.0
+offset_left = 472.0
 offset_top = 8.0
 offset_right = -8.0
 offset_bottom = -8.0
