@@ -7,31 +7,31 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_popup"]
 shader = ExtResource("3_shader")
-shader_parameter/rect_size = Vector2(600, 200)
-shader_parameter/inset = 2.0
-shader_parameter/radius = 18.0
+shader_parameter/rect_size = Vector2(1220, 400)
+shader_parameter/inset = 4.0
+shader_parameter/radius = 36.0
 shader_parameter/fill_top = Color(0.0703125, 0.0351563, 0.135, 1)
 shader_parameter/fill_bottom = Color(0.0292969, 0.0146484, 0.0644531, 1)
 shader_parameter/inner_line_strength = 0.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_avatar"]
 bg_color = Color(0.0313726, 0.0196078, 0.0627451, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
 border_color = Color(0.686275, 0.415686, 1, 0.5)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_icon"]
 bg_color = Color(0.0313726, 0.0196078, 0.0627451, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
 border_color = Color(0.686275, 0.415686, 1, 0.5)
 
 [node name="PurchasePopup" type="Control"]
@@ -61,10 +61,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -300.0
-offset_top = -100.0
-offset_right = 300.0
-offset_bottom = 100.0
+offset_left = -610.0
+offset_top = -200.0
+offset_right = 610.0
+offset_bottom = 200.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -89,26 +89,39 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 14
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 14
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 28
 
 [node name="Row" type="HBoxContainer" parent="Card/Content"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 40
 alignment = 1
 
 [node name="PlayerBox" type="VBoxContainer" parent="Card/Content/Row"]
-custom_minimum_size = Vector2(200, 0)
+custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 12
 alignment = 1
 
+[node name="Nickname" type="Label" parent="Card/Content/Row/PlayerBox"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 32
+text = "—"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
 [node name="AvatarFrame" type="Panel" parent="Card/Content/Row/PlayerBox"]
-custom_minimum_size = Vector2(64, 64)
+custom_minimum_size = Vector2(128, 128)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
@@ -119,53 +132,40 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 1.0
-offset_top = 1.0
-offset_right = -1.0
-offset_bottom = -1.0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = -2.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Nickname" type="Label" parent="Card/Content/Row/PlayerBox"]
-custom_minimum_size = Vector2(0, 20)
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 16
-text = "—"
-horizontal_alignment = 1
-vertical_alignment = 1
-clip_text = true
-text_overrun_behavior = 3
-
 [node name="Action" type="Label" parent="Card/Content/Row"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 44
 text = "покупает"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="BoosterBox" type="VBoxContainer" parent="Card/Content/Row"]
-custom_minimum_size = Vector2(220, 0)
+custom_minimum_size = Vector2(440, 0)
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 12
 alignment = 1
 
 [node name="BoosterName" type="Label" parent="Card/Content/Row/BoosterBox"]
-custom_minimum_size = Vector2(0, 20)
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 28
 text = "—"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -173,7 +173,7 @@ autowrap_mode = 3
 max_lines_visible = 2
 
 [node name="IconFrame" type="Panel" parent="Card/Content/Row/BoosterBox"]
-custom_minimum_size = Vector2(120, 60)
+custom_minimum_size = Vector2(240, 120)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
@@ -184,10 +184,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 1.0
-offset_top = 1.0
-offset_right = -1.0
-offset_bottom = -1.0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = -2.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -195,12 +195,12 @@ expand_mode = 1
 stretch_mode = 6
 
 [node name="Description" type="Label" parent="Card/Content/Row/BoosterBox"]
-custom_minimum_size = Vector2(0, 45)
+custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("1_font")
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 22
 theme_override_constants/line_spacing = 0
 text = "—"
 horizontal_alignment = 1
