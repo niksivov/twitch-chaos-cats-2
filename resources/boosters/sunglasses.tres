@@ -6,10 +6,10 @@
 script = ExtResource("1_script")
 id = "sunglasses"
 display_name = "Очки"
-description = "20%, если сейчас 5 раунд или более"
+description = "20%, если сейчас 4 раунд или более"
 icon_path = "res://assets/boosters/sunglasses.png"
 price = 4
 bonus_percent = 20
-bonus_from_round = 5
+bonus_from_round = 4
 colors = 4
 returns_copy_to_pool = false
