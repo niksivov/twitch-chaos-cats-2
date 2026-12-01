@@ -64,8 +64,8 @@ var _online_state_count := 0
 
 @onready var _round_number: Label = $UILayer/Root/Zones/TopZone/InfoWindow/Content/InfoContent/TopRow/RoundCell/RoundNumber
 @onready var _timer_label: Label = $UILayer/Root/Zones/TopZone/InfoWindow/Content/InfoContent/TopRow/TimerCell/TimerLabel
-@onready var _turn_label: Label = $UILayer/Root/Zones/TopZone/InfoWindow/Content/InfoContent/TurnLabel
-@onready var _player_name: Label = $UILayer/Root/Zones/TopZone/InfoWindow/Content/InfoContent/PlayerName
+@onready var _turn_label: Label = $UILayer/Root/Zones/TopZone/InfoWindow/Content/InfoContent/TopRow/TurnCell/TurnLabel
+@onready var _player_name: Label = $UILayer/Root/Zones/TopZone/InfoWindow/Content/InfoContent/TopRow/TurnCell/PlayerName
 @onready var _order_slots: Array = [
 	$UILayer/Root/Zones/TopZone/OrderWindow/Content/OrderContent/SlotsRow/Slot1,
 	$UILayer/Root/Zones/TopZone/OrderWindow/Content/OrderContent/SlotsRow/Slot2,
