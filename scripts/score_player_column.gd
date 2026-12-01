@@ -65,52 +65,52 @@ const SECTION_CORNER_RADIUS := 12
 		if is_node_ready():
 			_apply_boosters()
 
-@onready var _avatar: TextureRect = $AvatarFrame/Avatar
-@onready var _avatar_frame: Panel = $AvatarFrame
-@onready var _nickname: Label = $Nickname
+@onready var _avatar: TextureRect = $Content/Stack/AvatarFrame/Avatar
+@onready var _avatar_frame: Panel = $Content/Stack/AvatarFrame
+@onready var _nickname: Label = $Content/Stack/Nickname
 @onready var _cells: Array[VBoxContainer] = [
-	$Grid/Cell1,
-	$Grid/Cell2,
-	$Grid/Cell3,
-	$Grid/Cell4,
-	$Grid/Cell5,
-	$Grid/Cell6,
-	$Grid/Cell7,
-	$Grid/Cell8,
-	$Grid/Cell9,
+	$Content/Stack/Grid/Cell1,
+	$Content/Stack/Grid/Cell2,
+	$Content/Stack/Grid/Cell3,
+	$Content/Stack/Grid/Cell4,
+	$Content/Stack/Grid/Cell5,
+	$Content/Stack/Grid/Cell6,
+	$Content/Stack/Grid/Cell7,
+	$Content/Stack/Grid/Cell8,
+	$Content/Stack/Grid/Cell9,
 ]
 @onready var _cell_frames: Array[Panel] = [
-	$Grid/Cell1/Frame,
-	$Grid/Cell2/Frame,
-	$Grid/Cell3/Frame,
-	$Grid/Cell4/Frame,
-	$Grid/Cell5/Frame,
-	$Grid/Cell6/Frame,
-	$Grid/Cell7/Frame,
-	$Grid/Cell8/Frame,
-	$Grid/Cell9/Frame,
+	$Content/Stack/Grid/Cell1/Frame,
+	$Content/Stack/Grid/Cell2/Frame,
+	$Content/Stack/Grid/Cell3/Frame,
+	$Content/Stack/Grid/Cell4/Frame,
+	$Content/Stack/Grid/Cell5/Frame,
+	$Content/Stack/Grid/Cell6/Frame,
+	$Content/Stack/Grid/Cell7/Frame,
+	$Content/Stack/Grid/Cell8/Frame,
+	$Content/Stack/Grid/Cell9/Frame,
 ]
 @onready var _bonus_labels: Array[Label] = [
-	$Grid/Cell1/Bonus,
-	$Grid/Cell2/Bonus,
-	$Grid/Cell3/Bonus,
-	$Grid/Cell4/Bonus,
-	$Grid/Cell5/Bonus,
-	$Grid/Cell6/Bonus,
-	$Grid/Cell7/Bonus,
-	$Grid/Cell8/Bonus,
-	$Grid/Cell9/Bonus,
+	$Content/Stack/Grid/Cell1/Bonus,
+	$Content/Stack/Grid/Cell2/Bonus,
+	$Content/Stack/Grid/Cell3/Bonus,
+	$Content/Stack/Grid/Cell4/Bonus,
+	$Content/Stack/Grid/Cell5/Bonus,
+	$Content/Stack/Grid/Cell6/Bonus,
+	$Content/Stack/Grid/Cell7/Bonus,
+	$Content/Stack/Grid/Cell8/Bonus,
+	$Content/Stack/Grid/Cell9/Bonus,
 ]
 @onready var _icons: Array[TextureRect] = [
-	$Grid/Cell1/Frame/Icon,
-	$Grid/Cell2/Frame/Icon,
-	$Grid/Cell3/Frame/Icon,
-	$Grid/Cell4/Frame/Icon,
-	$Grid/Cell5/Frame/Icon,
-	$Grid/Cell6/Frame/Icon,
-	$Grid/Cell7/Frame/Icon,
-	$Grid/Cell8/Frame/Icon,
-	$Grid/Cell9/Frame/Icon,
+	$Content/Stack/Grid/Cell1/Frame/Icon,
+	$Content/Stack/Grid/Cell2/Frame/Icon,
+	$Content/Stack/Grid/Cell3/Frame/Icon,
+	$Content/Stack/Grid/Cell4/Frame/Icon,
+	$Content/Stack/Grid/Cell5/Frame/Icon,
+	$Content/Stack/Grid/Cell6/Frame/Icon,
+	$Content/Stack/Grid/Cell7/Frame/Icon,
+	$Content/Stack/Grid/Cell8/Frame/Icon,
+	$Content/Stack/Grid/Cell9/Frame/Icon,
 ]
 
 var _description_labels: Array[Label] = []

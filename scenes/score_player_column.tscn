@@ -24,12 +24,25 @@ border_width_bottom = 1
 border_color = Color(0.686275, 0.415686, 1, 0.35)
 
 [node name="ScorePlayerColumn" type="VBoxContainer"]
-custom_minimum_size = Vector2(280, 0)
+custom_minimum_size = Vector2(300, 0)
 mouse_filter = 2
 theme_override_constants/separation = 8
 script = ExtResource("2_script")
 
-[node name="Nickname" type="Label" parent="."]
+[node name="Content" type="MarginContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 12
+
+[node name="Stack" type="VBoxContainer" parent="Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Nickname" type="Label" parent="Content/Stack"]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 mouse_filter = 2
@@ -42,14 +55,14 @@ vertical_alignment = 1
 clip_text = true
 text_overrun_behavior = 3
 
-[node name="AvatarFrame" type="Panel" parent="."]
+[node name="AvatarFrame" type="Panel" parent="Content/Stack"]
 custom_minimum_size = Vector2(130, 130)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_avatar")
 
-[node name="Avatar" type="TextureRect" parent="AvatarFrame"]
+[node name="Avatar" type="TextureRect" parent="Content/Stack/AvatarFrame"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -64,20 +77,20 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Grid" type="GridContainer" parent="."]
+[node name="Grid" type="GridContainer" parent="Content/Stack"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 6
 columns = 3
 
-[node name="Cell1" type="VBoxContainer" parent="Grid"]
+[node name="Cell1" type="VBoxContainer" parent="Content/Stack/Grid"]
 custom_minimum_size = Vector2(88, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 2
 
-[node name="Bonus" type="Label" parent="Grid/Cell1"]
+[node name="Bonus" type="Label" parent="Content/Stack/Grid/Cell1"]
 custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 mouse_filter = 2
@@ -87,13 +100,13 @@ theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Frame" type="Panel" parent="Grid/Cell1"]
+[node name="Frame" type="Panel" parent="Content/Stack/Grid/Cell1"]
 custom_minimum_size = Vector2(88, 44)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
 
-[node name="Icon" type="TextureRect" parent="Grid/Cell1/Frame"]
+[node name="Icon" type="TextureRect" parent="Content/Stack/Grid/Cell1/Frame"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -108,13 +121,13 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Cell2" type="VBoxContainer" parent="Grid"]
+[node name="Cell2" type="VBoxContainer" parent="Content/Stack/Grid"]
 custom_minimum_size = Vector2(88, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 2
 
-[node name="Bonus" type="Label" parent="Grid/Cell2"]
+[node name="Bonus" type="Label" parent="Content/Stack/Grid/Cell2"]
 custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 mouse_filter = 2
@@ -124,13 +137,13 @@ theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Frame" type="Panel" parent="Grid/Cell2"]
+[node name="Frame" type="Panel" parent="Content/Stack/Grid/Cell2"]
 custom_minimum_size = Vector2(88, 44)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
 
-[node name="Icon" type="TextureRect" parent="Grid/Cell2/Frame"]
+[node name="Icon" type="TextureRect" parent="Content/Stack/Grid/Cell2/Frame"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -145,13 +158,13 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Cell3" type="VBoxContainer" parent="Grid"]
+[node name="Cell3" type="VBoxContainer" parent="Content/Stack/Grid"]
 custom_minimum_size = Vector2(88, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 2
 
-[node name="Bonus" type="Label" parent="Grid/Cell3"]
+[node name="Bonus" type="Label" parent="Content/Stack/Grid/Cell3"]
 custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 mouse_filter = 2
@@ -161,13 +174,13 @@ theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Frame" type="Panel" parent="Grid/Cell3"]
+[node name="Frame" type="Panel" parent="Content/Stack/Grid/Cell3"]
 custom_minimum_size = Vector2(88, 44)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
 
-[node name="Icon" type="TextureRect" parent="Grid/Cell3/Frame"]
+[node name="Icon" type="TextureRect" parent="Content/Stack/Grid/Cell3/Frame"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -182,13 +195,13 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Cell4" type="VBoxContainer" parent="Grid"]
+[node name="Cell4" type="VBoxContainer" parent="Content/Stack/Grid"]
 custom_minimum_size = Vector2(88, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 2
 
-[node name="Bonus" type="Label" parent="Grid/Cell4"]
+[node name="Bonus" type="Label" parent="Content/Stack/Grid/Cell4"]
 custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 mouse_filter = 2
@@ -198,13 +211,13 @@ theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Frame" type="Panel" parent="Grid/Cell4"]
+[node name="Frame" type="Panel" parent="Content/Stack/Grid/Cell4"]
 custom_minimum_size = Vector2(88, 44)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
 
-[node name="Icon" type="TextureRect" parent="Grid/Cell4/Frame"]
+[node name="Icon" type="TextureRect" parent="Content/Stack/Grid/Cell4/Frame"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -219,13 +232,13 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Cell5" type="VBoxContainer" parent="Grid"]
+[node name="Cell5" type="VBoxContainer" parent="Content/Stack/Grid"]
 custom_minimum_size = Vector2(88, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 2
 
-[node name="Bonus" type="Label" parent="Grid/Cell5"]
+[node name="Bonus" type="Label" parent="Content/Stack/Grid/Cell5"]
 custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 mouse_filter = 2
@@ -235,13 +248,13 @@ theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Frame" type="Panel" parent="Grid/Cell5"]
+[node name="Frame" type="Panel" parent="Content/Stack/Grid/Cell5"]
 custom_minimum_size = Vector2(88, 44)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
 
-[node name="Icon" type="TextureRect" parent="Grid/Cell5/Frame"]
+[node name="Icon" type="TextureRect" parent="Content/Stack/Grid/Cell5/Frame"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -256,13 +269,13 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Cell6" type="VBoxContainer" parent="Grid"]
+[node name="Cell6" type="VBoxContainer" parent="Content/Stack/Grid"]
 custom_minimum_size = Vector2(88, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 2
 
-[node name="Bonus" type="Label" parent="Grid/Cell6"]
+[node name="Bonus" type="Label" parent="Content/Stack/Grid/Cell6"]
 custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 mouse_filter = 2
@@ -272,13 +285,13 @@ theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Frame" type="Panel" parent="Grid/Cell6"]
+[node name="Frame" type="Panel" parent="Content/Stack/Grid/Cell6"]
 custom_minimum_size = Vector2(88, 44)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
 
-[node name="Icon" type="TextureRect" parent="Grid/Cell6/Frame"]
+[node name="Icon" type="TextureRect" parent="Content/Stack/Grid/Cell6/Frame"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -293,13 +306,13 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Cell7" type="VBoxContainer" parent="Grid"]
+[node name="Cell7" type="VBoxContainer" parent="Content/Stack/Grid"]
 custom_minimum_size = Vector2(88, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 2
 
-[node name="Bonus" type="Label" parent="Grid/Cell7"]
+[node name="Bonus" type="Label" parent="Content/Stack/Grid/Cell7"]
 custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 mouse_filter = 2
@@ -309,13 +322,13 @@ theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Frame" type="Panel" parent="Grid/Cell7"]
+[node name="Frame" type="Panel" parent="Content/Stack/Grid/Cell7"]
 custom_minimum_size = Vector2(88, 44)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
 
-[node name="Icon" type="TextureRect" parent="Grid/Cell7/Frame"]
+[node name="Icon" type="TextureRect" parent="Content/Stack/Grid/Cell7/Frame"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -330,13 +343,13 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Cell8" type="VBoxContainer" parent="Grid"]
+[node name="Cell8" type="VBoxContainer" parent="Content/Stack/Grid"]
 custom_minimum_size = Vector2(88, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 2
 
-[node name="Bonus" type="Label" parent="Grid/Cell8"]
+[node name="Bonus" type="Label" parent="Content/Stack/Grid/Cell8"]
 custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 mouse_filter = 2
@@ -346,13 +359,13 @@ theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Frame" type="Panel" parent="Grid/Cell8"]
+[node name="Frame" type="Panel" parent="Content/Stack/Grid/Cell8"]
 custom_minimum_size = Vector2(88, 44)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
 
-[node name="Icon" type="TextureRect" parent="Grid/Cell8/Frame"]
+[node name="Icon" type="TextureRect" parent="Content/Stack/Grid/Cell8/Frame"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -367,13 +380,13 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Cell9" type="VBoxContainer" parent="Grid"]
+[node name="Cell9" type="VBoxContainer" parent="Content/Stack/Grid"]
 custom_minimum_size = Vector2(88, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 2
 
-[node name="Bonus" type="Label" parent="Grid/Cell9"]
+[node name="Bonus" type="Label" parent="Content/Stack/Grid/Cell9"]
 custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 mouse_filter = 2
@@ -383,13 +396,13 @@ theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Frame" type="Panel" parent="Grid/Cell9"]
+[node name="Frame" type="Panel" parent="Content/Stack/Grid/Cell9"]
 custom_minimum_size = Vector2(88, 44)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_cell")
 
-[node name="Icon" type="TextureRect" parent="Grid/Cell9/Frame"]
+[node name="Icon" type="TextureRect" parent="Content/Stack/Grid/Cell9/Frame"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
