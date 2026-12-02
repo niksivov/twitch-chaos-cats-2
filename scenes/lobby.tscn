@@ -236,16 +236,25 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(1, 1, 1, 1)
 
-[node name="SettingsPanel" type="VBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content"]
+[node name="SettingsReveal" type="Control" parent="UILayer/Root/LobbyWindow/Margin/Content"]
 visible = false
+clip_contents = true
 layout_mode = 2
+mouse_filter = 2
+
+[node name="SettingsPanel" type="VBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 192.0
+grow_horizontal = 2
 theme_override_constants/separation = 12
 
-[node name="TimerRow" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel"]
+[node name="TimerRow" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="TimerLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/TimerRow"]
+[node name="TimerLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel/TimerRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -255,7 +264,7 @@ text = "Таймер хода (в секундах, от 5 до 600)"
 autowrap_mode = 3
 vertical_alignment = 1
 
-[node name="TimerInput" type="LineEdit" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/TimerRow"]
+[node name="TimerInput" type="LineEdit" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel/TimerRow"]
 custom_minimum_size = Vector2(120, 56)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -269,11 +278,11 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_input")
 theme_override_styles/focus = SubResource("StyleBoxFlat_input_focus")
 script = ExtResource("7_timer_script")
 
-[node name="BoostersRow" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel"]
+[node name="BoostersRow" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="BoostersLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/BoostersRow"]
+[node name="BoostersLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel/BoostersRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -283,7 +292,7 @@ text = "Количество бустеров в магазине (от 1 до 8
 autowrap_mode = 3
 vertical_alignment = 1
 
-[node name="BoostersInput" type="LineEdit" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/BoostersRow"]
+[node name="BoostersInput" type="LineEdit" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel/BoostersRow"]
 custom_minimum_size = Vector2(120, 56)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -299,11 +308,11 @@ placeholder_text = "1-8"
 max_length = 1
 script = ExtResource("8_boosters_script")
 
-[node name="CoinsRow" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel"]
+[node name="CoinsRow" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="CoinsLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/CoinsRow"]
+[node name="CoinsLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel/CoinsRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -313,7 +322,7 @@ text = "Стартовое количество монет (от 0 до 27)"
 autowrap_mode = 3
 vertical_alignment = 1
 
-[node name="CoinsInput" type="LineEdit" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/CoinsRow"]
+[node name="CoinsInput" type="LineEdit" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel/CoinsRow"]
 custom_minimum_size = Vector2(120, 56)
 layout_mode = 2
 size_flags_horizontal = 0

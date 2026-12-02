@@ -18,14 +18,19 @@ const MAX_SHOP_SIZE := 8
 const DEFAULT_STARTING_COINS := 7
 const MIN_STARTING_COINS := 0
 const MAX_STARTING_COINS := 27
+const WINDOW_HEIGHT_COLLAPSED := 580.0
+const WINDOW_HEIGHT_EXPANDED := 684.0
+const SETTINGS_PANEL_HEIGHT := 192.0
+const SETTINGS_ANIM_TIME := 0.22
 
+@onready var _lobby_window: Control = $UILayer/Root/LobbyWindow
 @onready var _status_label: Label = $UILayer/Root/LobbyWindow/Margin/Content/PlayersLabel
 @onready var _settings_toggle: Button = $UILayer/Root/LobbyWindow/Margin/Content/SettingsToggle
-@onready var _settings_panel: VBoxContainer = $UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel
+@onready var _settings_reveal: Control = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal
 @onready var _settings_arrow: TextureRect = $UILayer/Root/LobbyWindow/Margin/Content/SettingsToggle/ToggleRow/Arrow
-@onready var _timer_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/TimerRow/TimerInput
-@onready var _boosters_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/BoostersRow/BoostersInput
-@onready var _coins_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/CoinsRow/CoinsInput
+@onready var _timer_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel/TimerRow/TimerInput
+@onready var _boosters_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel/BoostersRow/BoostersInput
+@onready var _coins_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel/CoinsRow/CoinsInput
 @onready var _play_button: Button = $UILayer/Root/LobbyWindow/Margin/Content/ButtonsRow/PlayButton
 @onready var _back_button: Button = $UILayer/Root/LobbyWindow/Margin/Content/ButtonsRow/BackButton
 
@@ -35,6 +40,8 @@ var _starting := false
 var _leaving := false
 var _online := false
 var _syncing := false
+var _settings_open := false
+var _settings_tween: Tween
 
 
 func _ready() -> void:
@@ -202,16 +209,44 @@ func _on_network_error(message: String) -> void:
 
 # --- Настройки матча ---------------------------------------------------------
 
-## Раскрывает или сворачивает панель с настройками матча.
+## Раскрывает или сворачивает панель с настройками матча, увеличивая окно вниз.
 func _on_settings_toggle_pressed() -> void:
-	_settings_panel.visible = not _settings_panel.visible
+	_settings_open = not _settings_open
+	_animate_settings_panel()
 	_update_settings_toggle()
+
+
+## Плавно меняет высоту окна и раскрывает панель синхронно с ним.
+func _animate_settings_panel() -> void:
+	if _settings_tween != null and _settings_tween.is_valid():
+		_settings_tween.kill()
+	var target_height := WINDOW_HEIGHT_EXPANDED if _settings_open else WINDOW_HEIGHT_COLLAPSED
+	var target_panel_height := SETTINGS_PANEL_HEIGHT if _settings_open else 0.0
+	_settings_reveal.visible = true
+	_settings_reveal.clip_contents = true
+	_settings_tween = create_tween().set_parallel(true)
+	_settings_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_settings_tween.tween_property(
+		_lobby_window, "offset_bottom", _lobby_window.offset_top + target_height, SETTINGS_ANIM_TIME
+	)
+	_settings_tween.tween_property(
+		_settings_reveal, "custom_minimum_size:y", target_panel_height, SETTINGS_ANIM_TIME
+	)
+	_settings_tween.finished.connect(_on_settings_animation_finished)
+
+
+## После раскрытия снимает обрезку, после сворачивания прячет панель.
+func _on_settings_animation_finished() -> void:
+	if _settings_open:
+		_settings_reveal.clip_contents = false
+	else:
+		_settings_reveal.visible = false
 
 
 ## Стрелка вниз в свёрнутом виде и вверх в раскрытом.
 func _update_settings_toggle() -> void:
 	_settings_arrow.pivot_offset = _settings_arrow.size * 0.5
-	_settings_arrow.rotation_degrees = -90.0 if _settings_panel.visible else 90.0
+	_settings_arrow.rotation_degrees = -90.0 if _settings_open else 90.0
 
 
 # --- Кнопки ------------------------------------------------------------------
