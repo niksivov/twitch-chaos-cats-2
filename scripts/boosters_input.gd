@@ -1,4 +1,4 @@
-extends LineEdit
+extends PasteLineEdit
 
 ## Поле количества бустеров в магазине: только цифры и диапазон 1–8.
 

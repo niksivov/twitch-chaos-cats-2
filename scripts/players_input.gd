@@ -1,4 +1,4 @@
-extends LineEdit
+extends PasteLineEdit
 
 ## Поле максимального количества игроков: только цифры и диапазон 2–8.
 

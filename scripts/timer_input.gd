@@ -1,4 +1,4 @@
-extends LineEdit
+extends PasteLineEdit
 
 ## Поле таймера хода: только цифры и диапазон 5–600.
 
