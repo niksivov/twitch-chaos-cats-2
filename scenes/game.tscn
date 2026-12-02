@@ -375,7 +375,7 @@ theme_override_constants/separation = 8
 layout_mode = 2
 player = ExtResource("14_player_1")
 nickname = "Player1"
-coins = 8
+coins = 7
 avatar_texture = ExtResource("9_avatar")
 theme_override_styles/panel = ExtResource("6_active")
 turn_number = 1
@@ -385,14 +385,14 @@ active = true
 layout_mode = 2
 player = ExtResource("15_player_2")
 nickname = "Player2"
-coins = 8
+coins = 7
 turn_number = 2
 
 [node name="Slot3" parent="UILayer/Root/Zones/TopZone/OrderWindow/Content/OrderContent/SlotsRow" instance=ExtResource("5_slot")]
 layout_mode = 2
 player = ExtResource("16_player_3")
 nickname = "Player3"
-coins = 8
+coins = 7
 avatar_texture = ExtResource("9_avatar")
 turn_number = 3
 
@@ -400,14 +400,14 @@ turn_number = 3
 layout_mode = 2
 player = ExtResource("17_player_4")
 nickname = "Player4"
-coins = 8
+coins = 7
 turn_number = 4
 
 [node name="Slot5" parent="UILayer/Root/Zones/TopZone/OrderWindow/Content/OrderContent/SlotsRow" instance=ExtResource("5_slot")]
 layout_mode = 2
 player = ExtResource("18_player_5")
 nickname = "Player5"
-coins = 8
+coins = 7
 avatar_texture = ExtResource("9_avatar")
 turn_number = 5
 
@@ -415,14 +415,14 @@ turn_number = 5
 layout_mode = 2
 player = ExtResource("19_player_6")
 nickname = "Player6"
-coins = 8
+coins = 7
 turn_number = 6
 
 [node name="Slot7" parent="UILayer/Root/Zones/TopZone/OrderWindow/Content/OrderContent/SlotsRow" instance=ExtResource("5_slot")]
 layout_mode = 2
 player = ExtResource("20_player_7")
 nickname = "Player7"
-coins = 8
+coins = 7
 avatar_texture = ExtResource("9_avatar")
 turn_number = 7
 
@@ -430,7 +430,7 @@ turn_number = 7
 layout_mode = 2
 player = ExtResource("21_player_8")
 nickname = "Player8"
-coins = 8
+coins = 7
 turn_number = 8
 
 [node name="SecondZone" type="Control" parent="UILayer/Root/Zones"]
@@ -600,7 +600,7 @@ theme_override_constants/separation = 8
 layout_mode = 2
 player = ExtResource("14_player_1")
 nickname = "Player1"
-coins = 8
+coins = 7
 avatar_texture = ExtResource("9_avatar")
 booster_icons = Array[Texture2D]([ExtResource("10_spur")])
 
@@ -608,20 +608,20 @@ booster_icons = Array[Texture2D]([ExtResource("10_spur")])
 layout_mode = 2
 player = ExtResource("15_player_2")
 nickname = "Player2"
-coins = 8
+coins = 7
 
 [node name="Player3" parent="UILayer/Root/Zones/MiddleZone/Team1Window/Content/CardsRow" instance=ExtResource("8_team_card")]
 layout_mode = 2
 player = ExtResource("16_player_3")
 nickname = "Player3"
-coins = 8
+coins = 7
 avatar_texture = ExtResource("9_avatar")
 
 [node name="Player4" parent="UILayer/Root/Zones/MiddleZone/Team1Window/Content/CardsRow" instance=ExtResource("8_team_card")]
 layout_mode = 2
 player = ExtResource("17_player_4")
 nickname = "Player4"
-coins = 8
+coins = 7
 
 [node name="Team2Window" type="Control" parent="UILayer/Root/Zones/MiddleZone"]
 layout_mode = 1
@@ -671,27 +671,27 @@ theme_override_constants/separation = 8
 layout_mode = 2
 player = ExtResource("18_player_5")
 nickname = "Player5"
-coins = 8
+coins = 7
 avatar_texture = ExtResource("9_avatar")
 
 [node name="Player2" parent="UILayer/Root/Zones/MiddleZone/Team2Window/Content/CardsRow" instance=ExtResource("8_team_card")]
 layout_mode = 2
 player = ExtResource("19_player_6")
 nickname = "Player6"
-coins = 8
+coins = 7
 
 [node name="Player3" parent="UILayer/Root/Zones/MiddleZone/Team2Window/Content/CardsRow" instance=ExtResource("8_team_card")]
 layout_mode = 2
 player = ExtResource("20_player_7")
 nickname = "Player7"
-coins = 8
+coins = 7
 avatar_texture = ExtResource("9_avatar")
 
 [node name="Player4" parent="UILayer/Root/Zones/MiddleZone/Team2Window/Content/CardsRow" instance=ExtResource("8_team_card")]
 layout_mode = 2
 player = ExtResource("21_player_8")
 nickname = "Player8"
-coins = 8
+coins = 7
 
 [node name="BottomZone" type="Control" parent="UILayer/Root/Zones"]
 layout_mode = 1

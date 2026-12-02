@@ -10,5 +10,5 @@ nickname = "Player4"
 avatar = ExtResource("2_avatar")
 avatar_index = 4
 team = 1
-coins = 8
+coins = 7
 turn_number = 4

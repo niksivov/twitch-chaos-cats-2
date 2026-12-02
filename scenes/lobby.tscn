@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/backgrounds/lobby_bg.webp" id="1_bg"]
 [ext_resource type="FontFile" path="res://assets/fonts/RussoOne-Regular.ttf" id="2_font"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/boosters_input.gd" id="8_boosters_script"]
 [ext_resource type="Script" path="res://scripts/lobby.gd" id="9_lobby_script"]
 [ext_resource type="Texture2D" path="res://assets/ui/arrow_right.svg" id="10_arrow"]
+[ext_resource type="Script" path="res://scripts/coins_input.gd" id="11_coins_script"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_card"]
 shader = ExtResource("3_card")
@@ -240,20 +241,24 @@ visible = false
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="TimerForm" type="VBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel"]
+[node name="TimerRow" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 16
 
-[node name="TimerLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/TimerForm"]
+[node name="TimerLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/TimerRow"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 20
 text = "Таймер хода (в секундах, от 5 до 600)"
+autowrap_mode = 3
+vertical_alignment = 1
 
-[node name="TimerInput" type="LineEdit" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/TimerForm"]
-custom_minimum_size = Vector2(0, 56)
+[node name="TimerInput" type="LineEdit" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/TimerRow"]
+custom_minimum_size = Vector2(120, 56)
 layout_mode = 2
+size_flags_horizontal = 0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_placeholder_color = Color(1, 1, 1, 0.55)
 theme_override_colors/caret_color = Color(0.901961, 0.352941, 0.901961, 1)
@@ -264,20 +269,24 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_input")
 theme_override_styles/focus = SubResource("StyleBoxFlat_input_focus")
 script = ExtResource("7_timer_script")
 
-[node name="BoostersForm" type="VBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel"]
+[node name="BoostersRow" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 16
 
-[node name="BoostersLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/BoostersForm"]
+[node name="BoostersLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/BoostersRow"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 20
 text = "Количество бустеров в магазине (от 1 до 8)"
+autowrap_mode = 3
+vertical_alignment = 1
 
-[node name="BoostersInput" type="LineEdit" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/BoostersForm"]
-custom_minimum_size = Vector2(0, 56)
+[node name="BoostersInput" type="LineEdit" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/BoostersRow"]
+custom_minimum_size = Vector2(120, 56)
 layout_mode = 2
+size_flags_horizontal = 0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_placeholder_color = Color(1, 1, 1, 0.55)
 theme_override_colors/caret_color = Color(0.901961, 0.352941, 0.901961, 1)
@@ -289,6 +298,36 @@ theme_override_styles/focus = SubResource("StyleBoxFlat_input_focus")
 placeholder_text = "1-8"
 max_length = 1
 script = ExtResource("8_boosters_script")
+
+[node name="CoinsRow" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="CoinsLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/CoinsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 20
+text = "Стартовое количество монет (от 0 до 27)"
+autowrap_mode = 3
+vertical_alignment = 1
+
+[node name="CoinsInput" type="LineEdit" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/CoinsRow"]
+custom_minimum_size = Vector2(120, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_placeholder_color = Color(1, 1, 1, 0.55)
+theme_override_colors/caret_color = Color(0.901961, 0.352941, 0.901961, 1)
+theme_override_colors/selection_color = Color(0.690196, 0.415686, 1, 0.35)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_input")
+theme_override_styles/focus = SubResource("StyleBoxFlat_input_focus")
+placeholder_text = "0-27"
+max_length = 2
+script = ExtResource("11_coins_script")
 
 [node name="Divider" type="TextureRect" parent="UILayer/Root/LobbyWindow/Margin/Content"]
 custom_minimum_size = Vector2(0, 3)

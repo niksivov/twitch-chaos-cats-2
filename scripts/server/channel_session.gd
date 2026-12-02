@@ -15,6 +15,9 @@ const MIN_TURN_SECONDS := 5
 const MAX_TURN_SECONDS := 600
 const MIN_SHOP_SIZE := 1
 const MAX_SHOP_SIZE := 8
+const MIN_STARTING_COINS := 0
+const MAX_STARTING_COINS := 27
+const DEFAULT_STARTING_COINS := 7
 
 ## Паузы сервера под анимации клиента.
 const ROUND_START_WAIT := 2.9
@@ -33,6 +36,7 @@ var channel := ""
 var max_players := 8
 var turn_seconds := 60
 var shop_size := 8
+var starting_coins := DEFAULT_STARTING_COINS
 var phase := "lobby"
 var players: Array[PlayerData] = []
 var match_state: MatchState = null
@@ -77,18 +81,25 @@ func has_clients() -> bool:
 # --- Лобби и настройки -------------------------------------------------------
 
 ## Меняет настройки лобби. Сервер сам ограничивает диапазоны.
-func set_settings(new_turn_seconds: int, new_shop_size: int) -> void:
+## Стартовые монеты: -1 — значение не передано, 0 — допустимое значение.
+func set_settings(new_turn_seconds: int, new_shop_size: int, new_starting_coins: int = -1) -> void:
 	if phase != "lobby":
 		return
 	if new_turn_seconds > 0:
 		turn_seconds = clampi(new_turn_seconds, MIN_TURN_SECONDS, MAX_TURN_SECONDS)
 	if new_shop_size > 0:
 		shop_size = clampi(new_shop_size, MIN_SHOP_SIZE, MAX_SHOP_SIZE)
+	if new_starting_coins >= 0:
+		starting_coins = clampi(new_starting_coins, MIN_STARTING_COINS, MAX_STARTING_COINS)
 	state_changed.emit()
 
 
 ## Запускает матч из лобби. Клиенты переключатся на игровую сцену по состоянию.
-func start_match(new_turn_seconds: int = 0, new_shop_size: int = 0) -> void:
+func start_match(
+	new_turn_seconds: int = 0,
+	new_shop_size: int = 0,
+	new_starting_coins: int = -1
+) -> void:
 	if phase != "lobby":
 		return
 	if players.size() < MIN_PLAYERS:
@@ -98,8 +109,10 @@ func start_match(new_turn_seconds: int = 0, new_shop_size: int = 0) -> void:
 		turn_seconds = clampi(new_turn_seconds, MIN_TURN_SECONDS, MAX_TURN_SECONDS)
 	if new_shop_size > 0:
 		shop_size = clampi(new_shop_size, MIN_SHOP_SIZE, MAX_SHOP_SIZE)
+	if new_starting_coins >= 0:
+		starting_coins = clampi(new_starting_coins, MIN_STARTING_COINS, MAX_STARTING_COINS)
 	match_state = MatchState.new()
-	match_state.setup(players, boosters, shop_size)
+	match_state.setup(players, boosters, shop_size, starting_coins)
 	match_state.start_round()
 	phase = "game"
 	_game_generation += 1
@@ -107,8 +120,8 @@ func start_match(new_turn_seconds: int = 0, new_shop_size: int = 0) -> void:
 	_timer_left = 0
 	_pending_command.clear()
 	_awaiting_command = false
-	print("SESSION #%s: старт матча, игроков %d, ход %d с, магазин %d" % [
-		channel, players.size(), turn_seconds, shop_size,
+	print("SESSION #%s: старт матча, игроков %d, ход %d с, магазин %d, монеты %d" % [
+		channel, players.size(), turn_seconds, shop_size, starting_coins,
 	])
 	state_changed.emit()
 	event_fired.emit("round_start", {"round": match_state.round_number})
@@ -158,6 +171,7 @@ func build_state() -> Dictionary:
 			"max_players": max_players,
 			"turn_seconds": turn_seconds,
 			"shop_size": shop_size,
+			"starting_coins": starting_coins,
 			"chat": _chat_status,
 			"chat_error": _chat_error,
 			"players": serialized_players,

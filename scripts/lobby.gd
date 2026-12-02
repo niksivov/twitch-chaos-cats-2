@@ -15,13 +15,17 @@ const MAX_TURN_SECONDS := 600
 const DEFAULT_SHOP_SIZE := 8
 const MIN_SHOP_SIZE := 1
 const MAX_SHOP_SIZE := 8
+const DEFAULT_STARTING_COINS := 7
+const MIN_STARTING_COINS := 0
+const MAX_STARTING_COINS := 27
 
 @onready var _status_label: Label = $UILayer/Root/LobbyWindow/Margin/Content/PlayersLabel
 @onready var _settings_toggle: Button = $UILayer/Root/LobbyWindow/Margin/Content/SettingsToggle
 @onready var _settings_panel: VBoxContainer = $UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel
 @onready var _settings_arrow: TextureRect = $UILayer/Root/LobbyWindow/Margin/Content/SettingsToggle/ToggleRow/Arrow
-@onready var _timer_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/TimerForm/TimerInput
-@onready var _boosters_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/BoostersForm/BoostersInput
+@onready var _timer_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/TimerRow/TimerInput
+@onready var _boosters_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/BoostersRow/BoostersInput
+@onready var _coins_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/CoinsRow/CoinsInput
 @onready var _play_button: Button = $UILayer/Root/LobbyWindow/Margin/Content/ButtonsRow/PlayButton
 @onready var _back_button: Button = $UILayer/Root/LobbyWindow/Margin/Content/ButtonsRow/BackButton
 
@@ -47,6 +51,7 @@ func _ready() -> void:
 	_players = SessionConfig.players
 	_timer_input.text = str(clampi(SessionConfig.turn_seconds, MIN_TURN_SECONDS, MAX_TURN_SECONDS))
 	_boosters_input.text = str(clampi(SessionConfig.shop_size, MIN_SHOP_SIZE, MAX_SHOP_SIZE))
+	_coins_input.text = str(clampi(SessionConfig.starting_coins, MIN_STARTING_COINS, MAX_STARTING_COINS))
 	_play_button.pressed.connect(_on_play_pressed)
 	_back_button.pressed.connect(_on_back_pressed)
 
@@ -94,8 +99,10 @@ func _setup_online() -> void:
 	_back_button.pressed.connect(_on_back_pressed)
 	_timer_input.text_submitted.connect(_on_settings_submitted)
 	_boosters_input.text_submitted.connect(_on_settings_submitted)
+	_coins_input.text_submitted.connect(_on_settings_submitted)
 	_timer_input.focus_exited.connect(_send_settings)
 	_boosters_input.focus_exited.connect(_send_settings)
+	_coins_input.focus_exited.connect(_send_settings)
 	NetworkClient.state_received.connect(_on_network_state)
 	NetworkClient.notice.connect(_on_network_notice)
 	NetworkClient.error.connect(_on_network_error)
@@ -117,14 +124,20 @@ func _apply_network_state(state: Dictionary) -> void:
 	var max_players := int(state.get("max_players", SessionConfig.max_players))
 	var turn_seconds := int(state.get("turn_seconds", DEFAULT_TURN_SECONDS))
 	var shop_size := int(state.get("shop_size", DEFAULT_SHOP_SIZE))
+	var starting_coins := clampi(
+		int(state.get("starting_coins", DEFAULT_STARTING_COINS)), MIN_STARTING_COINS, MAX_STARTING_COINS
+	)
 	SessionConfig.channel = channel
 	SessionConfig.max_players = max_players
 	SessionConfig.turn_seconds = turn_seconds
 	SessionConfig.shop_size = shop_size
+	SessionConfig.starting_coins = starting_coins
 	if not _timer_input.has_focus():
 		_timer_input.text = str(turn_seconds)
 	if not _boosters_input.has_focus():
 		_boosters_input.text = str(shop_size)
+	if not _coins_input.has_focus():
+		_coins_input.text = str(starting_coins)
 
 	var state_players: Array = state.get("players", [])
 	var names: Array[String] = []
@@ -161,14 +174,19 @@ func _send_settings() -> void:
 			return
 		var turn_seconds := _read_number(_timer_input, DEFAULT_TURN_SECONDS, MIN_TURN_SECONDS, MAX_TURN_SECONDS)
 		var shop_size := _read_number(_boosters_input, DEFAULT_SHOP_SIZE, MIN_SHOP_SIZE, MAX_SHOP_SIZE)
+		var starting_coins := _read_number(
+			_coins_input, DEFAULT_STARTING_COINS, MIN_STARTING_COINS, MAX_STARTING_COINS
+		)
 		_syncing = true
 		_timer_input.text = str(turn_seconds)
 		_boosters_input.text = str(shop_size)
+		_coins_input.text = str(starting_coins)
 		_syncing = false
 		NetworkClient.send_command({
 			"c": "settings",
 			"turn_seconds": turn_seconds,
 			"shop_size": shop_size,
+			"starting_coins": starting_coins,
 		})
 
 
@@ -184,7 +202,7 @@ func _on_network_error(message: String) -> void:
 
 # --- Настройки матча ---------------------------------------------------------
 
-## Раскрывает или сворачивает панель с таймером и размером магазина.
+## Раскрывает или сворачивает панель с настройками матча.
 func _on_settings_toggle_pressed() -> void:
 	_settings_panel.visible = not _settings_panel.visible
 	_update_settings_toggle()
@@ -208,13 +226,18 @@ func _on_play_pressed() -> void:
 			return
 		var online_turn := _read_number(_timer_input, DEFAULT_TURN_SECONDS, MIN_TURN_SECONDS, MAX_TURN_SECONDS)
 		var online_shop := _read_number(_boosters_input, DEFAULT_SHOP_SIZE, MIN_SHOP_SIZE, MAX_SHOP_SIZE)
+		var online_coins := _read_number(
+			_coins_input, DEFAULT_STARTING_COINS, MIN_STARTING_COINS, MAX_STARTING_COINS
+		)
 		_timer_input.text = str(online_turn)
 		_boosters_input.text = str(online_shop)
+		_coins_input.text = str(online_coins)
 		_starting = true
 		NetworkClient.send_command({
 			"c": "start",
 			"turn_seconds": online_turn,
 			"shop_size": online_shop,
+			"starting_coins": online_coins,
 		})
 		return
 	if _players.size() < MIN_PLAYERS:
@@ -222,12 +245,19 @@ func _on_play_pressed() -> void:
 		return
 	var turn_seconds := _read_number(_timer_input, DEFAULT_TURN_SECONDS, MIN_TURN_SECONDS, MAX_TURN_SECONDS)
 	var shop_size := _read_number(_boosters_input, DEFAULT_SHOP_SIZE, MIN_SHOP_SIZE, MAX_SHOP_SIZE)
+	var starting_coins := _read_number(
+		_coins_input, DEFAULT_STARTING_COINS, MIN_STARTING_COINS, MAX_STARTING_COINS
+	)
 	_timer_input.text = str(turn_seconds)
 	_boosters_input.text = str(shop_size)
+	_coins_input.text = str(starting_coins)
 	SessionConfig.turn_seconds = turn_seconds
 	SessionConfig.shop_size = shop_size
+	SessionConfig.starting_coins = starting_coins
 	_starting = true
-	print("LOBBY: старт матча, игроков %d, ход %d с, магазин %d" % [_players.size(), turn_seconds, shop_size])
+	print("LOBBY: старт матча, игроков %d, ход %d с, магазин %d, монеты %d" % [
+		_players.size(), turn_seconds, shop_size, starting_coins,
+	])
 	get_tree().change_scene_to_file(GAME_SCENE)
 
 
@@ -249,6 +279,7 @@ func _on_back_pressed() -> void:
 	SessionConfig.max_players = 8
 	SessionConfig.turn_seconds = DEFAULT_TURN_SECONDS
 	SessionConfig.shop_size = DEFAULT_SHOP_SIZE
+	SessionConfig.starting_coins = DEFAULT_STARTING_COINS
 	print("LOBBY: лобби сброшено, возврат в main")
 	get_tree().change_scene_to_file(MAIN_SCENE)
 

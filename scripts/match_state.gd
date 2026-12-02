@@ -11,7 +11,8 @@ enum Phase {
 }
 
 const START_SCORE := 1000000
-const START_COINS := 8
+const START_COINS := 7
+const MAX_START_COINS := 27
 const MAX_ROUNDS := 9
 const WIN_TARGET := 5
 const MAX_SHOP_SIZE := 8
@@ -44,7 +45,12 @@ var scoring_match_minutes: int = 0
 
 
 ## Подготавливает матч: сбрасывает игроков и собирает пул бустеров.
-func setup(new_players: Array[PlayerData], all_boosters: Array[BoosterData], new_shop_size: int = 8) -> void:
+func setup(
+	new_players: Array[PlayerData],
+	all_boosters: Array[BoosterData],
+	new_shop_size: int = 8,
+	new_starting_coins: int = START_COINS
+) -> void:
 	players.assign(new_players)
 	pool.clear()
 	for booster in all_boosters:
@@ -74,7 +80,7 @@ func setup(new_players: Array[PlayerData], all_boosters: Array[BoosterData], new
 	for index in players.size():
 		var player := players[index]
 		player.nick_color = PlayerData.NICK_COLORS[index % PlayerData.NICK_COLORS.size()]
-		player.coins = START_COINS
+		player.coins = clampi(new_starting_coins, 0, MAX_START_COINS)
 		player.boosters.clear()
 		player.booster_rounds.clear()
 		player.round_history.clear()

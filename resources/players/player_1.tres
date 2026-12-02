@@ -10,6 +10,6 @@ nickname = "Player1"
 avatar = ExtResource("2_avatar")
 avatar_index = 1
 team = 1
-coins = 8
+coins = 7
 boosters = Array[String](["spur"])
 turn_number = 1

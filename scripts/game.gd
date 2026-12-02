@@ -38,6 +38,8 @@ var _from_lobby := false
 var _turn_seconds := DEFAULT_TURN_SECONDS
 ## Размер магазина для матча из лобби (1–8).
 var _shop_size := SHOP_SIZE
+## Стартовое количество монет для матча из лобби (0–27).
+var _starting_coins := MatchState.START_COINS
 ## 0 — играть до конца, иначе остановиться после указанного раунда (для записи).
 var _stop_after_round := 0
 ## Сколько демо-игроков брать в матч (по умолчанию все 8; для записи можно задать меньше).
@@ -134,6 +136,7 @@ func _ready() -> void:
 	if _from_lobby:
 		_turn_seconds = clampi(SessionConfig.turn_seconds, MIN_TURN_SECONDS, MAX_TURN_SECONDS)
 		_shop_size = clampi(SessionConfig.shop_size, 1, SHOP_SIZE)
+		_starting_coins = clampi(SessionConfig.starting_coins, 0, MatchState.MAX_START_COINS)
 		players.assign(SessionConfig.players)
 	else:
 		players = _load_players()
@@ -144,11 +147,13 @@ func _ready() -> void:
 	if boosters.is_empty():
 		push_error("Game: не удалось загрузить бустеры")
 		return
-	_match.setup(players, boosters, _shop_size)
+	_match.setup(players, boosters, _shop_size, _starting_coins)
 	_match.start_round()
 	_update_ui()
 	if _from_lobby:
-		print("MATCH START: players=%d boosters=%d turn=%ds shop=%d (lobby)" % [players.size(), boosters.size(), _turn_seconds, _shop_size])
+		print("MATCH START: players=%d boosters=%d turn=%ds shop=%d coins=%d (lobby)" % [
+			players.size(), boosters.size(), _turn_seconds, _shop_size, _starting_coins,
+		])
 	else:
 		print("MATCH START: players=%d boosters=%d turn_delay=%.1f" % [players.size(), boosters.size(), _turn_delay])
 	await _show_round_start()

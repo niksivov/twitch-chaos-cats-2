@@ -184,9 +184,17 @@ func _handle_command(peer_id: int, message: Dictionary) -> void:
 		return
 	match str(message.get("c", "")):
 		"settings":
-			session.set_settings(int(message.get("turn_seconds", 0)), int(message.get("shop_size", 0)))
+			session.set_settings(
+				int(message.get("turn_seconds", 0)),
+				int(message.get("shop_size", 0)),
+				int(message.get("starting_coins", -1)),
+			)
 		"start":
-			session.start_match(int(message.get("turn_seconds", 0)), int(message.get("shop_size", 0)))
+			session.start_match(
+				int(message.get("turn_seconds", 0)),
+				int(message.get("shop_size", 0)),
+				int(message.get("starting_coins", -1)),
+			)
 		"close":
 			session.close()
 		"debug_join":
