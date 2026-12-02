@@ -21,6 +21,11 @@ const PURCHASE_LANDING_HOLD := 0.18
 ## Сколько показывается подсказка ?XY в нижней рамке команды.
 const BOOSTER_INFO_HOLD := 6.0
 const PURCHASE_FALLBACK_COLOR := Color(0.686, 0.416, 1.0, 1.0)
+## Цвет таймера хода: на старте зелёный, к нулю через жёлтый и оранжевый в красный.
+const TIMER_HUE_START := 0.36
+const TIMER_HUE_END := 0.0
+const TIMER_SATURATION := 0.8
+const TIMER_VALUE := 1.0
 const ENDGAME_SCENE := "res://scenes/endgame.tscn"
 const LOBBY_SCENE := "res://scenes/lobby.tscn"
 const DEFAULT_AVATAR: Texture2D = preload("res://assets/avatars/default_avatar.png")
@@ -211,6 +216,7 @@ func _wait_for_turn() -> Dictionary:
 	var remaining := float(_turn_seconds)
 	var shown := _turn_seconds
 	_timer_label.text = _format_timer(shown)
+	_update_timer_color(shown, _turn_seconds)
 	_pending_command.clear()
 	_awaiting_command = true
 	while remaining > 0.0:
@@ -229,6 +235,7 @@ func _wait_for_turn() -> Dictionary:
 		if next_shown != shown:
 			shown = next_shown
 			_timer_label.text = _format_timer(shown)
+			_update_timer_color(shown, _turn_seconds)
 	_awaiting_command = false
 	return {"type": "timeout"}
 
@@ -538,14 +545,18 @@ func _update_ui() -> void:
 	# В онлайн-режиме таймер приходит с сервера, в матче из лобби
 	# стартует с полной длительности хода.
 	if _online:
-		if _match.phase == MatchState.Phase.PURCHASE:
+		if _match.phase == MatchState.Phase.PURCHASE and _online_timer > 0:
 			_timer_label.text = _format_timer(_online_timer)
+			_update_timer_color(_online_timer, _turn_seconds)
 		else:
 			_timer_label.text = "00"
+			_reset_timer_color()
 	elif _from_lobby and _match.phase == MatchState.Phase.PURCHASE:
 		_timer_label.text = _format_timer(_turn_seconds)
+		_update_timer_color(_turn_seconds, _turn_seconds)
 	else:
 		_timer_label.text = "00"
+		_reset_timer_color()
 	_update_info()
 	_update_order_slots()
 	_update_team_cards()
@@ -555,6 +566,20 @@ func _update_ui() -> void:
 
 func _format_timer(seconds: int) -> String:
 	return "%02d" % maxi(0, seconds)
+
+
+## Красит цифры таймера: зелёный на старте хода, красный к нулю.
+func _update_timer_color(seconds_left: int, total_seconds: int) -> void:
+	var ratio := clampf(float(seconds_left) / float(maxi(total_seconds, 1)), 0.0, 1.0)
+	var hue := lerpf(TIMER_HUE_END, TIMER_HUE_START, ratio)
+	_timer_label.add_theme_color_override(
+		"font_color", Color.from_hsv(hue, TIMER_SATURATION, TIMER_VALUE)
+	)
+
+
+## Вне активного хода таймер снова белый.
+func _reset_timer_color() -> void:
+	_timer_label.add_theme_color_override("font_color", Color.WHITE)
 
 
 func _update_info() -> void:
@@ -754,6 +779,9 @@ func _setup_online() -> void:
 ## Обновляет зеркало состояния матча из данных сервера. Сами правила
 ## считает сервер, клиент только показывает.
 func _ingest_online_state(state: Dictionary) -> void:
+	_turn_seconds = clampi(
+		int(state.get("turn_seconds", DEFAULT_TURN_SECONDS)), MIN_TURN_SECONDS, MAX_TURN_SECONDS
+	)
 	var players_in: Array = state.get("players", [])
 	var view_players: Array[PlayerData] = []
 	for player_data in players_in:
@@ -856,6 +884,10 @@ func _on_network_timer(seconds: int) -> void:
 	if not _online_scoring_active and not _online_event_running \
 			and _match.phase == MatchState.Phase.PURCHASE:
 		_timer_label.text = _format_timer(_online_timer)
+		if _online_timer > 0:
+			_update_timer_color(_online_timer, _turn_seconds)
+		else:
+			_reset_timer_color()
 
 
 ## Отпечаток текущего хода: при его смене подсказки ?XY сбрасываются.
