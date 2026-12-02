@@ -1,9 +1,11 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="FontFile" path="res://assets/fonts/RussoOne-Regular.ttf" id="1_font"]
 [ext_resource type="Script" path="res://scripts/purchase_popup.gd" id="2_script"]
 [ext_resource type="Shader" path="res://assets/shaders/neon_card.gdshader" id="3_shader"]
 [ext_resource type="Script" path="res://scripts/neon_card.gd" id="4_card_script"]
+[ext_resource type="Shader" path="res://assets/shaders/avatar_round.gdshader" id="5_avatar_shader"]
+[ext_resource type="Script" path="res://scripts/rounded_avatar.gd" id="6_round"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_popup"]
 shader = ExtResource("3_shader")
@@ -13,6 +15,11 @@ shader_parameter/radius = 36.0
 shader_parameter/fill_top = Color(0.0703125, 0.0351563, 0.135, 1)
 shader_parameter/fill_bottom = Color(0.0292969, 0.0146484, 0.0644531, 1)
 shader_parameter/inner_line_strength = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_avatar"]
+shader = ExtResource("5_avatar_shader")
+shader_parameter/rect_size = Vector2(188, 188)
+shader_parameter/radius = 18.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_avatar"]
 bg_color = Color(0.0313726, 0.0196078, 0.0627451, 1)
@@ -128,6 +135,7 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_avatar")
 
 [node name="Avatar" type="TextureRect" parent="Card/Content/Row/PlayerBox/AvatarFrame"]
+material = SubResource("ShaderMaterial_avatar")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -141,6 +149,7 @@ grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
+script = ExtResource("6_round")
 
 [node name="Action" type="Label" parent="Card/Content/Row"]
 layout_mode = 2

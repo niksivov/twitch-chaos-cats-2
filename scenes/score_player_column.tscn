@@ -1,7 +1,14 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="FontFile" path="res://assets/fonts/RussoOne-Regular.ttf" id="1_font"]
 [ext_resource type="Script" path="res://scripts/score_player_column.gd" id="2_script"]
+[ext_resource type="Shader" path="res://assets/shaders/avatar_round.gdshader" id="3_avatar_shader"]
+[ext_resource type="Script" path="res://scripts/rounded_avatar.gd" id="4_round"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_avatar"]
+shader = ExtResource("3_avatar_shader")
+shader_parameter/rect_size = Vector2(128, 128)
+shader_parameter/radius = 9.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_avatar"]
 bg_color = Color(0.0313726, 0.0196078, 0.0627451, 0.95)
@@ -63,6 +70,7 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_avatar")
 
 [node name="Avatar" type="TextureRect" parent="Content/Stack/AvatarFrame"]
+material = SubResource("ShaderMaterial_avatar")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -76,6 +84,7 @@ grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
+script = ExtResource("4_round")
 
 [node name="Grid" type="GridContainer" parent="Content/Stack"]
 layout_mode = 2
