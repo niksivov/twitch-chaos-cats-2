@@ -17,8 +17,11 @@ const MIN_SHOP_SIZE := 1
 const MAX_SHOP_SIZE := 8
 
 @onready var _status_label: Label = $UILayer/Root/LobbyWindow/Margin/Content/PlayersLabel
-@onready var _timer_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/TimerForm/TimerInput
-@onready var _boosters_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/BoostersForm/BoostersInput
+@onready var _settings_toggle: Button = $UILayer/Root/LobbyWindow/Margin/Content/SettingsToggle
+@onready var _settings_panel: VBoxContainer = $UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel
+@onready var _settings_arrow: TextureRect = $UILayer/Root/LobbyWindow/Margin/Content/SettingsToggle/ToggleRow/Arrow
+@onready var _timer_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/TimerForm/TimerInput
+@onready var _boosters_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/BoostersForm/BoostersInput
 @onready var _play_button: Button = $UILayer/Root/LobbyWindow/Margin/Content/ButtonsRow/PlayButton
 @onready var _back_button: Button = $UILayer/Root/LobbyWindow/Margin/Content/ButtonsRow/BackButton
 
@@ -32,6 +35,9 @@ var _syncing := false
 
 func _ready() -> void:
 	_online = NetworkClient.is_online()
+	_settings_toggle.pressed.connect(_on_settings_toggle_pressed)
+	_settings_arrow.resized.connect(_update_settings_toggle)
+	_update_settings_toggle.call_deferred()
 	if _online:
 		_setup_online()
 		return
@@ -174,6 +180,20 @@ func _on_network_notice(message: String) -> void:
 func _on_network_error(message: String) -> void:
 	_starting = false
 	_status_label.text = message
+
+
+# --- Настройки матча ---------------------------------------------------------
+
+## Раскрывает или сворачивает панель с таймером и размером магазина.
+func _on_settings_toggle_pressed() -> void:
+	_settings_panel.visible = not _settings_panel.visible
+	_update_settings_toggle()
+
+
+## Стрелка вниз в свёрнутом виде и вверх в раскрытом.
+func _update_settings_toggle() -> void:
+	_settings_arrow.pivot_offset = _settings_arrow.size * 0.5
+	_settings_arrow.rotation_degrees = -90.0 if _settings_panel.visible else 90.0
 
 
 # --- Кнопки ------------------------------------------------------------------

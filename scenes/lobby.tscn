@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/backgrounds/lobby_bg.webp" id="1_bg"]
 [ext_resource type="FontFile" path="res://assets/fonts/RussoOne-Regular.ttf" id="2_font"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/timer_input.gd" id="7_timer_script"]
 [ext_resource type="Script" path="res://scripts/boosters_input.gd" id="8_boosters_script"]
 [ext_resource type="Script" path="res://scripts/lobby.gd" id="9_lobby_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/arrow_right.svg" id="10_arrow"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_card"]
 shader = ExtResource("3_card")
@@ -141,83 +142,7 @@ theme_override_constants/margin_bottom = 72
 [node name="Content" type="VBoxContainer" parent="UILayer/Root/LobbyWindow/Margin"]
 layout_mode = 2
 theme_override_constants/separation = 12
-alignment = 1
-
-[node name="Title" type="RichTextLabel" parent="UILayer/Root/LobbyWindow/Margin/Content"]
-custom_minimum_size = Vector2(0, 58)
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/default_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0.054902, 0.0196078, 0.109804, 0.95)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.55)
-theme_override_constants/outline_size = 4
-theme_override_constants/shadow_offset_x = 0
-theme_override_constants/shadow_offset_y = 3
-theme_override_constants/shadow_outline_size = 2
-theme_override_fonts/normal_font = ExtResource("2_font")
-theme_override_font_sizes/normal_font_size = 44
-bbcode_enabled = true
-text = "[center]Настройка матча[/center]"
-fit_content = true
-scroll_active = false
-
-[node name="Divider" type="TextureRect" parent="UILayer/Root/LobbyWindow/Margin/Content"]
-custom_minimum_size = Vector2(0, 3)
-layout_mode = 2
-mouse_filter = 2
-texture = SubResource("GradientTexture2D_divider")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="TimerForm" type="VBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="TimerLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/TimerForm"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 20
-text = "Таймер хода (в секундах, от 5 до 600)"
-
-[node name="TimerInput" type="LineEdit" parent="UILayer/Root/LobbyWindow/Margin/Content/TimerForm"]
-custom_minimum_size = Vector2(0, 56)
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_placeholder_color = Color(1, 1, 1, 0.55)
-theme_override_colors/caret_color = Color(0.901961, 0.352941, 0.901961, 1)
-theme_override_colors/selection_color = Color(0.690196, 0.415686, 1, 0.35)
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 22
-theme_override_styles/normal = SubResource("StyleBoxFlat_input")
-theme_override_styles/focus = SubResource("StyleBoxFlat_input_focus")
-script = ExtResource("7_timer_script")
-
-[node name="BoostersForm" type="VBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="BoostersLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/BoostersForm"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 20
-text = "Количество бустеров в магазине (от 1 до 8)"
-
-[node name="BoostersInput" type="LineEdit" parent="UILayer/Root/LobbyWindow/Margin/Content/BoostersForm"]
-custom_minimum_size = Vector2(0, 56)
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_placeholder_color = Color(1, 1, 1, 0.55)
-theme_override_colors/caret_color = Color(0.901961, 0.352941, 0.901961, 1)
-theme_override_colors/selection_color = Color(0.690196, 0.415686, 1, 0.35)
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 22
-theme_override_styles/normal = SubResource("StyleBoxFlat_input")
-theme_override_styles/focus = SubResource("StyleBoxFlat_input_focus")
-placeholder_text = "1-8"
-max_length = 1
-script = ExtResource("8_boosters_script")
+alignment = 0
 
 [node name="PlayersLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content"]
 layout_mode = 2
@@ -226,6 +151,11 @@ theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 16
 text = "Напишите в чат !join. Игроки (0):"
 autowrap_mode = 3
+
+[node name="Spacer" type="Control" parent="UILayer/Root/LobbyWindow/Margin/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
 
 [node name="ButtonsRow" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content"]
 layout_mode = 2
@@ -304,3 +234,109 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(1, 1, 1, 1)
+
+[node name="SettingsPanel" type="VBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TimerForm" type="VBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TimerLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/TimerForm"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 20
+text = "Таймер хода (в секундах, от 5 до 600)"
+
+[node name="TimerInput" type="LineEdit" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/TimerForm"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_placeholder_color = Color(1, 1, 1, 0.55)
+theme_override_colors/caret_color = Color(0.901961, 0.352941, 0.901961, 1)
+theme_override_colors/selection_color = Color(0.690196, 0.415686, 1, 0.35)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_input")
+theme_override_styles/focus = SubResource("StyleBoxFlat_input_focus")
+script = ExtResource("7_timer_script")
+
+[node name="BoostersForm" type="VBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BoostersLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/BoostersForm"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 20
+text = "Количество бустеров в магазине (от 1 до 8)"
+
+[node name="BoostersInput" type="LineEdit" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsPanel/BoostersForm"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_placeholder_color = Color(1, 1, 1, 0.55)
+theme_override_colors/caret_color = Color(0.901961, 0.352941, 0.901961, 1)
+theme_override_colors/selection_color = Color(0.690196, 0.415686, 1, 0.35)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_input")
+theme_override_styles/focus = SubResource("StyleBoxFlat_input_focus")
+placeholder_text = "1-8"
+max_length = 1
+script = ExtResource("8_boosters_script")
+
+[node name="Divider" type="TextureRect" parent="UILayer/Root/LobbyWindow/Margin/Content"]
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_divider")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="SettingsToggle" type="Button" parent="UILayer/Root/LobbyWindow/Margin/Content"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxEmpty_button")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_button")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_button")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_button")
+
+[node name="ToggleRow" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsToggle"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Arrow" type="TextureRect" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsToggle/ToggleRow"]
+custom_minimum_size = Vector2(20, 10)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("10_arrow")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ToggleLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsToggle/ToggleRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 20
+text = "Настройка матча"
