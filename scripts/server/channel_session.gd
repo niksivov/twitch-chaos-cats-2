@@ -37,6 +37,7 @@ var max_players := 8
 var turn_seconds := 60
 var shop_size := 8
 var starting_coins := DEFAULT_STARTING_COINS
+var turn_order_mode := MatchState.TurnOrderMode.COINS_THEN_WINS
 var phase := "lobby"
 var players: Array[PlayerData] = []
 var match_state: MatchState = null
@@ -82,7 +83,13 @@ func has_clients() -> bool:
 
 ## Меняет настройки лобби. Сервер сам ограничивает диапазоны.
 ## Стартовые монеты: -1 — значение не передано, 0 — допустимое значение.
-func set_settings(new_turn_seconds: int, new_shop_size: int, new_starting_coins: int = -1) -> void:
+## Принцип очереди: -1 — значение не передано.
+func set_settings(
+	new_turn_seconds: int,
+	new_shop_size: int,
+	new_starting_coins: int = -1,
+	new_turn_order_mode: int = -1
+) -> void:
 	if phase != "lobby":
 		return
 	if new_turn_seconds > 0:
@@ -91,14 +98,22 @@ func set_settings(new_turn_seconds: int, new_shop_size: int, new_starting_coins:
 		shop_size = clampi(new_shop_size, MIN_SHOP_SIZE, MAX_SHOP_SIZE)
 	if new_starting_coins >= 0:
 		starting_coins = clampi(new_starting_coins, MIN_STARTING_COINS, MAX_STARTING_COINS)
+	if new_turn_order_mode >= 0:
+		turn_order_mode = _normalize_turn_order_mode(new_turn_order_mode)
 	state_changed.emit()
+
+
+## Ограничивает принцип очереди двумя допустимыми значениями.
+func _normalize_turn_order_mode(mode: int) -> int:
+	return mode if mode == MatchState.TurnOrderMode.WINS_THEN_COINS else MatchState.TurnOrderMode.COINS_THEN_WINS
 
 
 ## Запускает матч из лобби. Клиенты переключатся на игровую сцену по состоянию.
 func start_match(
 	new_turn_seconds: int = 0,
 	new_shop_size: int = 0,
-	new_starting_coins: int = -1
+	new_starting_coins: int = -1,
+	new_turn_order_mode: int = -1
 ) -> void:
 	if phase != "lobby":
 		return
@@ -111,8 +126,10 @@ func start_match(
 		shop_size = clampi(new_shop_size, MIN_SHOP_SIZE, MAX_SHOP_SIZE)
 	if new_starting_coins >= 0:
 		starting_coins = clampi(new_starting_coins, MIN_STARTING_COINS, MAX_STARTING_COINS)
+	if new_turn_order_mode >= 0:
+		turn_order_mode = _normalize_turn_order_mode(new_turn_order_mode)
 	match_state = MatchState.new()
-	match_state.setup(players, boosters, shop_size, starting_coins)
+	match_state.setup(players, boosters, shop_size, starting_coins, turn_order_mode)
 	match_state.start_round()
 	phase = "game"
 	_game_generation += 1
@@ -120,8 +137,8 @@ func start_match(
 	_timer_left = 0
 	_pending_command.clear()
 	_awaiting_command = false
-	print("SESSION #%s: старт матча, игроков %d, ход %d с, магазин %d, монеты %d" % [
-		channel, players.size(), turn_seconds, shop_size, starting_coins,
+	print("SESSION #%s: старт матча, игроков %d, ход %d с, магазин %d, монеты %d, очередь %d" % [
+		channel, players.size(), turn_seconds, shop_size, starting_coins, turn_order_mode,
 	])
 	state_changed.emit()
 	event_fired.emit("round_start", {"round": match_state.round_number})
@@ -172,6 +189,7 @@ func build_state() -> Dictionary:
 			"turn_seconds": turn_seconds,
 			"shop_size": shop_size,
 			"starting_coins": starting_coins,
+			"turn_order_mode": turn_order_mode,
 			"chat": _chat_status,
 			"chat_error": _chat_error,
 			"players": serialized_players,

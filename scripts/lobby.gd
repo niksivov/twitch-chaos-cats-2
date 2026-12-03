@@ -7,6 +7,7 @@ extends Node2D
 const MAIN_SCENE := "res://scenes/main.tscn"
 const GAME_SCENE := "res://scenes/game.tscn"
 const DEFAULT_AVATAR: Texture2D = preload("res://assets/avatars/default_avatar.png")
+const UI_FONT: FontFile = preload("res://assets/fonts/RussoOne-Regular.ttf")
 const JOIN_COMMAND := "!join"
 const MIN_PLAYERS := 2
 const DEFAULT_TURN_SECONDS := 60
@@ -18,9 +19,10 @@ const MAX_SHOP_SIZE := 8
 const DEFAULT_STARTING_COINS := 7
 const MIN_STARTING_COINS := 0
 const MAX_STARTING_COINS := 27
+const DEFAULT_TURN_ORDER_MODE := MatchState.TurnOrderMode.COINS_THEN_WINS
 const WINDOW_HEIGHT_COLLAPSED := 580.0
 const WINDOW_HEIGHT_EXPANDED := 684.0
-const SETTINGS_PANEL_HEIGHT := 192.0
+const SETTINGS_PANEL_HEIGHT := 260.0
 const SETTINGS_ANIM_TIME := 0.22
 
 @onready var _lobby_window: Control = $UILayer/Root/LobbyWindow
@@ -31,6 +33,7 @@ const SETTINGS_ANIM_TIME := 0.22
 @onready var _timer_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel/TimerRow/TimerInput
 @onready var _boosters_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel/BoostersRow/BoostersInput
 @onready var _coins_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel/CoinsRow/CoinsInput
+@onready var _turn_order_option: OptionButton = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel/TurnOrderRow/TurnOrderOption
 @onready var _play_button: Button = $UILayer/Root/LobbyWindow/Margin/Content/ButtonsRow/PlayButton
 @onready var _back_button: Button = $UILayer/Root/LobbyWindow/Margin/Content/ButtonsRow/BackButton
 
@@ -48,6 +51,9 @@ func _ready() -> void:
 	_online = NetworkClient.is_online()
 	_settings_toggle.pressed.connect(_on_settings_toggle_pressed)
 	_settings_arrow.resized.connect(_update_settings_toggle)
+	_turn_order_option.item_selected.connect(_on_turn_order_selected)
+	_style_turn_order_popup()
+	_turn_order_option.selected = _clamp_turn_order_mode(SessionConfig.turn_order_mode)
 	_update_settings_toggle.call_deferred()
 	if _online:
 		_setup_online()
@@ -134,17 +140,23 @@ func _apply_network_state(state: Dictionary) -> void:
 	var starting_coins := clampi(
 		int(state.get("starting_coins", DEFAULT_STARTING_COINS)), MIN_STARTING_COINS, MAX_STARTING_COINS
 	)
+	var turn_order_mode := _clamp_turn_order_mode(
+		int(state.get("turn_order_mode", SessionConfig.turn_order_mode))
+	)
 	SessionConfig.channel = channel
 	SessionConfig.max_players = max_players
 	SessionConfig.turn_seconds = turn_seconds
 	SessionConfig.shop_size = shop_size
 	SessionConfig.starting_coins = starting_coins
+	SessionConfig.turn_order_mode = turn_order_mode
 	if not _timer_input.has_focus():
 		_timer_input.text = str(turn_seconds)
 	if not _boosters_input.has_focus():
 		_boosters_input.text = str(shop_size)
 	if not _coins_input.has_focus():
 		_coins_input.text = str(starting_coins)
+	if _turn_order_option.selected != turn_order_mode:
+		_turn_order_option.selected = turn_order_mode
 
 	var state_players: Array = state.get("players", [])
 	var names: Array[String] = []
@@ -184,6 +196,7 @@ func _send_settings() -> void:
 		var starting_coins := _read_number(
 			_coins_input, DEFAULT_STARTING_COINS, MIN_STARTING_COINS, MAX_STARTING_COINS
 		)
+		var turn_order_mode := _clamp_turn_order_mode(_turn_order_option.selected)
 		_syncing = true
 		_timer_input.text = str(turn_seconds)
 		_boosters_input.text = str(shop_size)
@@ -194,6 +207,7 @@ func _send_settings() -> void:
 			"turn_seconds": turn_seconds,
 			"shop_size": shop_size,
 			"starting_coins": starting_coins,
+			"turn_order_mode": turn_order_mode,
 		})
 
 
@@ -208,6 +222,43 @@ func _on_network_error(message: String) -> void:
 
 
 # --- Настройки матча ---------------------------------------------------------
+
+## Оформляет выпадающий список очереди в стиле остальных полей.
+func _style_turn_order_popup() -> void:
+	var popup := _turn_order_option.get_popup()
+	popup.add_theme_font_override("font", UI_FONT)
+	popup.add_theme_font_size_override("font_size", 20)
+	popup.add_theme_color_override("font_color", Color.WHITE)
+	popup.add_theme_color_override("font_hover_color", Color.WHITE)
+	popup.add_theme_color_override("font_accelerator_color", Color(1, 1, 1, 0.6))
+	popup.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.4))
+	popup.add_theme_constant_override("item_start_padding", 18)
+	popup.add_theme_constant_override("item_end_padding", 18)
+	popup.add_theme_constant_override("v_separation", 6)
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = Color(0.0470588, 0.027451, 0.0980392, 0.98)
+	panel.border_color = Color(0.568627, 0.27451, 1, 0.55)
+	panel.set_border_width_all(1)
+	panel.set_corner_radius_all(10)
+	popup.add_theme_stylebox_override("panel", panel)
+	var hover := StyleBoxFlat.new()
+	hover.bg_color = Color(0.2, 0.1, 0.34, 0.95)
+	hover.border_color = Color(0.686275, 0.415686, 1, 0.8)
+	hover.set_border_width_all(2)
+	hover.set_corner_radius_all(6)
+	popup.add_theme_stylebox_override("hover", hover)
+
+
+## Выбор принципа очереди: сразу сохраняется в сессии и уходит на сервер.
+func _on_turn_order_selected(index: int) -> void:
+	SessionConfig.turn_order_mode = _clamp_turn_order_mode(index)
+	if _online:
+		_send_settings()
+
+
+func _clamp_turn_order_mode(mode: int) -> int:
+	return mode if mode == MatchState.TurnOrderMode.WINS_THEN_COINS else DEFAULT_TURN_ORDER_MODE
+
 
 ## Раскрывает или сворачивает панель с настройками матча, увеличивая окно вниз.
 func _on_settings_toggle_pressed() -> void:
@@ -264,6 +315,7 @@ func _on_play_pressed() -> void:
 		var online_coins := _read_number(
 			_coins_input, DEFAULT_STARTING_COINS, MIN_STARTING_COINS, MAX_STARTING_COINS
 		)
+		var online_mode := _clamp_turn_order_mode(_turn_order_option.selected)
 		_timer_input.text = str(online_turn)
 		_boosters_input.text = str(online_shop)
 		_coins_input.text = str(online_coins)
@@ -273,6 +325,7 @@ func _on_play_pressed() -> void:
 			"turn_seconds": online_turn,
 			"shop_size": online_shop,
 			"starting_coins": online_coins,
+			"turn_order_mode": online_mode,
 		})
 		return
 	if _players.size() < MIN_PLAYERS:
@@ -289,9 +342,10 @@ func _on_play_pressed() -> void:
 	SessionConfig.turn_seconds = turn_seconds
 	SessionConfig.shop_size = shop_size
 	SessionConfig.starting_coins = starting_coins
+	SessionConfig.turn_order_mode = _clamp_turn_order_mode(_turn_order_option.selected)
 	_starting = true
-	print("LOBBY: старт матча, игроков %d, ход %d с, магазин %d, монеты %d" % [
-		_players.size(), turn_seconds, shop_size, starting_coins,
+	print("LOBBY: старт матча, игроков %d, ход %d с, магазин %d, монеты %d, очередь %d" % [
+		_players.size(), turn_seconds, shop_size, starting_coins, SessionConfig.turn_order_mode,
 	])
 	get_tree().change_scene_to_file(GAME_SCENE)
 
@@ -315,6 +369,7 @@ func _on_back_pressed() -> void:
 	SessionConfig.turn_seconds = DEFAULT_TURN_SECONDS
 	SessionConfig.shop_size = DEFAULT_SHOP_SIZE
 	SessionConfig.starting_coins = DEFAULT_STARTING_COINS
+	SessionConfig.turn_order_mode = DEFAULT_TURN_ORDER_MODE
 	print("LOBBY: лобби сброшено, возврат в main")
 	get_tree().change_scene_to_file(MAIN_SCENE)
 

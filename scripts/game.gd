@@ -133,10 +133,12 @@ func _ready() -> void:
 	if not ChatService.chat_error.is_connected(_on_chat_error):
 		ChatService.chat_error.connect(_on_chat_error)
 	var players: Array[PlayerData] = []
+	var turn_order_mode := MatchState.TurnOrderMode.COINS_THEN_WINS
 	if _from_lobby:
 		_turn_seconds = clampi(SessionConfig.turn_seconds, MIN_TURN_SECONDS, MAX_TURN_SECONDS)
 		_shop_size = clampi(SessionConfig.shop_size, 1, SHOP_SIZE)
 		_starting_coins = clampi(SessionConfig.starting_coins, 0, MatchState.MAX_START_COINS)
+		turn_order_mode = SessionConfig.turn_order_mode
 		players.assign(SessionConfig.players)
 	else:
 		players = _load_players()
@@ -147,12 +149,12 @@ func _ready() -> void:
 	if boosters.is_empty():
 		push_error("Game: не удалось загрузить бустеры")
 		return
-	_match.setup(players, boosters, _shop_size, _starting_coins)
+	_match.setup(players, boosters, _shop_size, _starting_coins, turn_order_mode)
 	_match.start_round()
 	_update_ui()
 	if _from_lobby:
-		print("MATCH START: players=%d boosters=%d turn=%ds shop=%d coins=%d (lobby)" % [
-			players.size(), boosters.size(), _turn_seconds, _shop_size, _starting_coins,
+		print("MATCH START: players=%d boosters=%d turn=%ds shop=%d coins=%d turn_order=%d (lobby)" % [
+			players.size(), boosters.size(), _turn_seconds, _shop_size, _starting_coins, turn_order_mode,
 		])
 	else:
 		print("MATCH START: players=%d boosters=%d turn_delay=%.1f" % [players.size(), boosters.size(), _turn_delay])

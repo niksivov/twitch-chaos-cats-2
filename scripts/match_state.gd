@@ -10,6 +10,14 @@ enum Phase {
 	GAME_OVER,
 }
 
+## Принцип формирования очереди хода со второго раунда.
+## COINS_THEN_WINS — больше монет, затем меньше побед;
+## WINS_THEN_COINS — меньше побед, затем больше монет.
+enum TurnOrderMode {
+	COINS_THEN_WINS,
+	WINS_THEN_COINS,
+}
+
 const START_SCORE := 1000000
 const START_COINS := 7
 const MAX_START_COINS := 27
@@ -22,6 +30,7 @@ var pool: Array[BoosterData] = []
 var shop: Array[BoosterData] = []
 var catalog: Dictionary = {}
 var shop_size: int = 8
+var turn_order_mode: int = TurnOrderMode.COINS_THEN_WINS
 var round_number: int = 0
 var turn_order: Array[PlayerData] = []
 var turn_index: int = 0
@@ -49,9 +58,14 @@ func setup(
 	new_players: Array[PlayerData],
 	all_boosters: Array[BoosterData],
 	new_shop_size: int = 8,
-	new_starting_coins: int = START_COINS
+	new_starting_coins: int = START_COINS,
+	new_turn_order_mode: int = TurnOrderMode.COINS_THEN_WINS
 ) -> void:
 	players.assign(new_players)
+	if new_turn_order_mode == TurnOrderMode.WINS_THEN_COINS:
+		turn_order_mode = TurnOrderMode.WINS_THEN_COINS
+	else:
+		turn_order_mode = TurnOrderMode.COINS_THEN_WINS
 	pool.clear()
 	for booster in all_boosters:
 		pool.append(booster)
@@ -869,10 +883,18 @@ func _build_turn_order() -> void:
 
 
 func _compare_turn_order(a: PlayerData, b: PlayerData, random_keys: Dictionary) -> bool:
-	if a.coins != b.coins:
-		return a.coins > b.coins
-	if a.wins != b.wins:
-		return a.wins < b.wins
+	# Первые два ключа зависят от выбранного в лобби принципа очереди.
+	if turn_order_mode == TurnOrderMode.WINS_THEN_COINS:
+		if a.wins != b.wins:
+			return a.wins < b.wins
+		if a.coins != b.coins:
+			return a.coins > b.coins
+	else:
+		if a.coins != b.coins:
+			return a.coins > b.coins
+		if a.wins != b.wins:
+			return a.wins < b.wins
+	# Дальше оба режима совпадают: проигравший в прошлом раунде — раньше.
 	var a_lost := previous_losers.has(a)
 	var b_lost := previous_losers.has(b)
 	if a_lost != b_lost:
