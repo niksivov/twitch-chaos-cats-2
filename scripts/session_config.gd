@@ -14,4 +14,6 @@ static var starting_coins: int = 7
 static var turn_order_mode: int = MatchState.TurnOrderMode.COINS_THEN_WINS
 ## 0 — случайная покупка бустера; 1 — пропуск хода; 2 — исключение из игры.
 static var afk_mode: int = MatchState.AfkMode.RANDOM_PURCHASE
+## 0 — ручной первый раунд; 1 — автоматический (пустой магазин и автопокупки).
+static var first_round_mode: int = MatchState.FirstRoundMode.MANUAL
 static var players: Array[PlayerData] = []

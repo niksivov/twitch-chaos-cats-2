@@ -27,6 +27,14 @@ enum AfkMode {
 	ELIMINATE,
 }
 
+## Как проходит первый раунд.
+## MANUAL — обычные ходы и магазин; AUTO — пустой магазин и автопокупка
+## по одному случайному бустеру из пула каждому игроку.
+enum FirstRoundMode {
+	MANUAL,
+	AUTO,
+}
+
 const START_SCORE := 1000000
 const START_COINS := 7
 const MIN_START_COINS := 6
@@ -38,10 +46,15 @@ const MAX_SHOP_SIZE := 8
 var players: Array[PlayerData] = []
 var pool: Array[BoosterData] = []
 var shop: Array[BoosterData] = []
+## Снимок пула на начало автоматического первого раунда: автопокупки
+## выбирают бустеры только из него, а возвращённые копии особых бустеров
+## становятся доступны со следующего раунда, как и в обычном магазине.
+var _auto_pool: Array[BoosterData] = []
 var catalog: Dictionary = {}
 var shop_size: int = 8
 var turn_order_mode: int = TurnOrderMode.COINS_THEN_WINS
 var afk_mode: int = AfkMode.RANDOM_PURCHASE
+var first_round_mode: int = FirstRoundMode.MANUAL
 var round_number: int = 0
 var turn_order: Array[PlayerData] = []
 var turn_index: int = 0
@@ -74,7 +87,8 @@ func setup(
 	new_shop_size: int = 8,
 	new_starting_coins: int = START_COINS,
 	new_turn_order_mode: int = TurnOrderMode.COINS_THEN_WINS,
-	new_afk_mode: int = AfkMode.RANDOM_PURCHASE
+	new_afk_mode: int = AfkMode.RANDOM_PURCHASE,
+	new_first_round_mode: int = FirstRoundMode.MANUAL
 ) -> void:
 	players.assign(new_players)
 	if new_turn_order_mode == TurnOrderMode.WINS_THEN_COINS:
@@ -82,7 +96,9 @@ func setup(
 	else:
 		turn_order_mode = TurnOrderMode.COINS_THEN_WINS
 	afk_mode = _normalize_afk_mode(new_afk_mode)
+	first_round_mode = _normalize_first_round_mode(new_first_round_mode)
 	pool.clear()
+	_auto_pool.clear()
 	for booster in all_boosters:
 		pool.append(booster)
 	shop_size = clampi(new_shop_size, 1, MAX_SHOP_SIZE)
@@ -130,6 +146,16 @@ func _normalize_afk_mode(mode: int) -> int:
 	return AfkMode.RANDOM_PURCHASE
 
 
+## Ограничивает режим первого раунда двумя допустимыми значениями.
+func _normalize_first_round_mode(mode: int) -> int:
+	return mode if mode == FirstRoundMode.AUTO else FirstRoundMode.MANUAL
+
+
+## Идёт ли автоматический первый раунд.
+func is_auto_first_round() -> bool:
+	return round_number == 1 and first_round_mode == FirstRoundMode.AUTO
+
+
 ## Начинает новый раунд: команды, очередь хода и магазин.
 func start_round() -> void:
 	if phase == Phase.GAME_OVER or game_winner != null:
@@ -151,7 +177,14 @@ func start_round() -> void:
 		return
 	_assign_teams()
 	_build_turn_order()
-	_form_shop()
+	if is_auto_first_round():
+		# В автоматическом первом раунде магазин пустой: каждый игрок
+		# получает случайный бустер прямо из пула.
+		shop.clear()
+		_auto_pool.assign(pool)
+	else:
+		_auto_pool.clear()
+		_form_shop()
 	turn_index = 0
 	# Если ходить некому, раунд сразу переходит к подсчёту очков.
 	phase = Phase.PURCHASE if not turn_order.is_empty() else Phase.SCORING
@@ -361,12 +394,10 @@ func resolve_timeout_action(allow_elimination: bool = true) -> Dictionary:
 	return {"type": "skip"}
 
 
-## Покупка бустера текущим игроком. Возвращает false, если ход невозможен.
-func buy_from_slot(slot_index: int) -> bool:
-	if not can_buy_slot(slot_index):
-		return false
-	var booster: BoosterData = shop[slot_index]
-	var player := get_current_player()
+## Общая часть покупки: превращения, списание монет и эффекты «при покупке».
+## Возвращает полученный бустер и индекс занятого слота (-1, если бустер
+## не занимает слот, например «Штамп-карта»). Пустой словарь — покупка не удалась.
+func _complete_purchase(player: PlayerData, booster: BoosterData) -> Dictionary:
 	# «Ртуть» может превратиться в копию покупки прошлого раунда, тогда
 	# срабатывают эффекты именно этой копии (например, монеты за «Слиток»).
 	var acquired := _resolve_purchased_booster(player, booster)
@@ -381,7 +412,7 @@ func buy_from_slot(slot_index: int) -> bool:
 	var acquired_index := -1
 	if occupies_slot:
 		if not player.add_booster(acquired.id, round_number):
-			return false
+			return {}
 		acquired_index = player.boosters.size() - 1
 	last_purchase_player = player
 	last_purchase_index = acquired_index
@@ -400,19 +431,85 @@ func buy_from_slot(slot_index: int) -> bool:
 				player.boosters[acquired_index] = stolen.id
 				player.set_booster_round(acquired_index, round_number)
 			_apply_purchase_effects(player, stolen, owned_boosters_before, acquired_index)
-	shop[slot_index] = null
-	if acquired.returns_copy_to_pool:
-		pool.append(acquired)
 	player.set_round_purchase(round_number, acquired.id)
 	for index in pending_plasticines:
 		player.boosters[index] = acquired.id
 		player.set_booster_round(index, round_number)
 		_apply_purchase_effects(player, acquired, _count_owned_boosters(player), index)
+	return {"acquired": acquired, "target_index": acquired_index}
+
+
+## Покупка бустера текущим игроком. Возвращает false, если ход невозможен.
+func buy_from_slot(slot_index: int) -> bool:
+	if not can_buy_slot(slot_index):
+		return false
+	var booster: BoosterData = shop[slot_index]
+	var player := get_current_player()
+	var purchase := _complete_purchase(player, booster)
+	if purchase.is_empty():
+		return false
+	var acquired: BoosterData = purchase.get("acquired")
+	shop[slot_index] = null
+	if acquired.returns_copy_to_pool:
+		pool.append(acquired)
 	# «Корона» и её копии могут сразу принести победный порог: игра
 	# заканчивается немедленно, без подсчёта очков и ходов остальных игроков.
 	if not _check_win_target():
 		_advance_turn()
 	return true
+
+
+## Случайный бустер из пула, который текущий игрок может оплатить и взять.
+func find_random_auto_booster() -> BoosterData:
+	var player := get_current_player()
+	if player == null:
+		return null
+	var candidates: Array[BoosterData] = []
+	for booster in _auto_pool:
+		if booster == null or booster.id.is_empty():
+			continue
+		if booster.price > player.coins:
+			continue
+		if booster.fills_empty_slots_on_purchase:
+			if _count_owned_boosters(player) >= PlayerData.MAX_BOOSTERS:
+				continue
+		elif not player.has_free_booster_slot():
+			continue
+		candidates.append(booster)
+	if candidates.is_empty():
+		return null
+	return candidates[randi() % candidates.size()]
+
+
+## Автопокупка в автоматическом первом раунде: текущий игрок покупает
+## случайный доступный бустер из пула. Возвращает данные для анимации
+## или пустой словарь, если ход пришлось пропустить.
+func auto_buy_for_current_player() -> Dictionary:
+	if phase != Phase.PURCHASE or not is_auto_first_round():
+		return {}
+	var player := get_current_player()
+	if player == null:
+		return {}
+	var booster := find_random_auto_booster()
+	if booster == null:
+		_advance_turn()
+		return {}
+	var purchase := _complete_purchase(player, booster)
+	if purchase.is_empty():
+		_advance_turn()
+		return {}
+	pool.erase(booster)
+	_auto_pool.erase(booster)
+	var acquired: BoosterData = purchase.get("acquired")
+	if acquired.returns_copy_to_pool:
+		pool.append(acquired)
+	if not _check_win_target():
+		_advance_turn()
+	return {
+		"booster": booster,
+		"acquired": acquired,
+		"target_index": int(purchase.get("target_index", -1)),
+	}
 
 
 ## Забирает случайный бустер у игрока противоположной команды. Слот

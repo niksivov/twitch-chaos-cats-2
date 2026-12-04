@@ -22,6 +22,8 @@ const DEFAULT_STARTING_COINS := 7
 ## Паузы сервера под анимации клиента.
 const ROUND_START_WAIT := 2.9
 const PURCHASE_WAIT := 4.6
+## Автопокупка в первом раунде: только поп-ап покупки без анимации доставки.
+const AUTO_PURCHASE_WAIT := 3.8
 const SCORING_PRE_WAIT := 0.5
 const SCORING_NET_BUFFER := 0.8
 const ROUND_RESULTS_WAIT := 5.8
@@ -39,6 +41,7 @@ var shop_size := 8
 var starting_coins := DEFAULT_STARTING_COINS
 var turn_order_mode := MatchState.TurnOrderMode.COINS_THEN_WINS
 var afk_mode := MatchState.AfkMode.RANDOM_PURCHASE
+var first_round_mode := MatchState.FirstRoundMode.MANUAL
 var phase := "lobby"
 var players: Array[PlayerData] = []
 var match_state: MatchState = null
@@ -85,12 +88,14 @@ func has_clients() -> bool:
 ## Меняет настройки лобби. Сервер сам ограничивает диапазоны.
 ## Стартовые монеты: -1 — значение не передано, 0 — допустимое значение.
 ## Принцип очереди: -1 — значение не передано. Режим АФК: -1 — не передан.
+## Режим первого раунда: -1 — не передан.
 func set_settings(
 	new_turn_seconds: int,
 	new_shop_size: int,
 	new_starting_coins: int = -1,
 	new_turn_order_mode: int = -1,
-	new_afk_mode: int = -1
+	new_afk_mode: int = -1,
+	new_first_round_mode: int = -1
 ) -> void:
 	if phase != "lobby":
 		return
@@ -104,6 +109,8 @@ func set_settings(
 		turn_order_mode = _normalize_turn_order_mode(new_turn_order_mode)
 	if new_afk_mode >= 0:
 		afk_mode = _normalize_afk_mode(new_afk_mode)
+	if new_first_round_mode >= 0:
+		first_round_mode = _normalize_first_round_mode(new_first_round_mode)
 	state_changed.emit()
 
 
@@ -119,13 +126,19 @@ func _normalize_afk_mode(mode: int) -> int:
 	return MatchState.AfkMode.RANDOM_PURCHASE
 
 
+## Ограничивает режим первого раунда двумя допустимыми значениями.
+func _normalize_first_round_mode(mode: int) -> int:
+	return mode if mode == MatchState.FirstRoundMode.AUTO else MatchState.FirstRoundMode.MANUAL
+
+
 ## Запускает матч из лобби. Клиенты переключатся на игровую сцену по состоянию.
 func start_match(
 	new_turn_seconds: int = 0,
 	new_shop_size: int = 0,
 	new_starting_coins: int = -1,
 	new_turn_order_mode: int = -1,
-	new_afk_mode: int = -1
+	new_afk_mode: int = -1,
+	new_first_round_mode: int = -1
 ) -> void:
 	if phase != "lobby":
 		return
@@ -142,8 +155,10 @@ func start_match(
 		turn_order_mode = _normalize_turn_order_mode(new_turn_order_mode)
 	if new_afk_mode >= 0:
 		afk_mode = _normalize_afk_mode(new_afk_mode)
+	if new_first_round_mode >= 0:
+		first_round_mode = _normalize_first_round_mode(new_first_round_mode)
 	match_state = MatchState.new()
-	match_state.setup(players, boosters, shop_size, starting_coins, turn_order_mode, afk_mode)
+	match_state.setup(players, boosters, shop_size, starting_coins, turn_order_mode, afk_mode, first_round_mode)
 	match_state.start_round()
 	phase = "game"
 	_game_generation += 1
@@ -151,8 +166,9 @@ func start_match(
 	_timer_left = 0
 	_pending_command.clear()
 	_awaiting_command = false
-	print("SESSION #%s: старт матча, игроков %d, ход %d с, магазин %d, монеты %d, очередь %d, АФК %d" % [
-		channel, players.size(), turn_seconds, shop_size, starting_coins, turn_order_mode, afk_mode,
+	print("SESSION #%s: старт матча, игроков %d, ход %d с, магазин %d, монеты %d, очередь %d, первый раунд %d, АФК %d" % [
+		channel, players.size(), turn_seconds, shop_size, starting_coins,
+		turn_order_mode, first_round_mode, afk_mode,
 	])
 	state_changed.emit()
 	event_fired.emit("round_start", {"round": match_state.round_number})
@@ -204,6 +220,7 @@ func build_state() -> Dictionary:
 			"shop_size": shop_size,
 			"starting_coins": starting_coins,
 			"turn_order_mode": turn_order_mode,
+			"first_round_mode": first_round_mode,
 			"afk_mode": afk_mode,
 			"chat": _chat_status,
 			"chat_error": _chat_error,
@@ -441,11 +458,46 @@ func _run_match(generation: int) -> void:
 		return
 	while generation == _game_generation and match_state != null:
 		if match_state.phase == MatchState.Phase.PURCHASE:
-			await _play_turn(generation)
+			if match_state.is_auto_first_round():
+				await _auto_purchase_round(generation)
+			else:
+				await _play_turn(generation)
 		elif match_state.phase == MatchState.Phase.SCORING:
 			await _resolve_round(generation)
 		else:
 			await _finish_game(generation)
+			return
+
+
+## Автоматический первый раунд: по одному игроку в порядке хода покупают
+## случайный доступный бустер из пула. Магазин всё время пустой.
+func _auto_purchase_round(generation: int) -> void:
+	while generation == _game_generation and match_state != null \
+			and match_state.phase == MatchState.Phase.PURCHASE \
+			and match_state.is_auto_first_round():
+		var player := match_state.get_current_player()
+		if player == null:
+			return
+		var purchase := match_state.auto_buy_for_current_player()
+		if purchase.is_empty():
+			state_changed.emit()
+			continue
+		var acquired: BoosterData = purchase.get("acquired")
+		var source: BoosterData = purchase.get("booster")
+		print("R1 AUTO: %s покупает %s (монеты %d)" % [
+			player.nickname, acquired.display_name, player.coins,
+		])
+		event_fired.emit("purchase", {
+			"buyer": _player_id(player),
+			"shop_slot": -1,
+			"shop_booster": source.id if source != null else acquired.id,
+			"acquired": acquired.id,
+			"target_index": int(purchase.get("target_index", -1)),
+			"auto": true,
+			"timeout": false,
+		})
+		state_changed.emit()
+		if not await _wait(AUTO_PURCHASE_WAIT, generation):
 			return
 
 

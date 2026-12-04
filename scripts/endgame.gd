@@ -18,6 +18,7 @@ const DEFAULT_SHOP_SIZE := 8
 const DEFAULT_STARTING_COINS := 7
 const DEFAULT_TURN_ORDER_MODE := MatchState.TurnOrderMode.COINS_THEN_WINS
 const DEFAULT_AFK_MODE := MatchState.AfkMode.RANDOM_PURCHASE
+const DEFAULT_FIRST_ROUND_MODE := MatchState.FirstRoundMode.MANUAL
 
 @onready var _winner_nickname: Label = $UILayer/Root/Table/Content/Columns/WinnerColumn/WinnerNickname
 @onready var _winner_avatar: TextureRect = $UILayer/Root/Table/Content/Columns/WinnerColumn/WinnerAvatarFrame/WinnerAvatar
@@ -152,6 +153,7 @@ func _on_continue_pressed() -> void:
 	SessionConfig.shop_size = DEFAULT_SHOP_SIZE
 	SessionConfig.starting_coins = DEFAULT_STARTING_COINS
 	SessionConfig.turn_order_mode = DEFAULT_TURN_ORDER_MODE
+	SessionConfig.first_round_mode = DEFAULT_FIRST_ROUND_MODE
 	SessionConfig.afk_mode = DEFAULT_AFK_MODE
 	ChatService.disconnect_chat()
 	print("ENDGAME: история матча очищена, возврат в main")

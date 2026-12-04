@@ -21,6 +21,7 @@ const MIN_STARTING_COINS := 6
 const MAX_STARTING_COINS := 27
 const DEFAULT_TURN_ORDER_MODE := MatchState.TurnOrderMode.COINS_THEN_WINS
 const DEFAULT_AFK_MODE := MatchState.AfkMode.RANDOM_PURCHASE
+const DEFAULT_FIRST_ROUND_MODE := MatchState.FirstRoundMode.MANUAL
 const WINDOW_HEIGHT_COLLAPSED := 580.0
 const WINDOW_MARGIN_VERTICAL := 144.0
 const CONTENT_SEPARATION := 12.0
@@ -39,6 +40,7 @@ const SETTINGS_ANIM_TIME := 0.22
 @onready var _boosters_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/BoostersRow/BoostersInput
 @onready var _coins_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/CoinsRow/CoinsInput
 @onready var _turn_order_option: OptionButton = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/TurnOrderRow/TurnOrderOption
+@onready var _first_round_option: OptionButton = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/FirstRoundRow/FirstRoundOption
 @onready var _afk_option: OptionButton = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/AfkRow/AfkOption
 @onready var _play_button: Button = $UILayer/Root/LobbyWindow/Margin/Content/ButtonsRow/PlayButton
 @onready var _back_button: Button = $UILayer/Root/LobbyWindow/Margin/Content/ButtonsRow/BackButton
@@ -58,10 +60,13 @@ func _ready() -> void:
 	_settings_toggle.pressed.connect(_on_settings_toggle_pressed)
 	_settings_arrow.resized.connect(_update_settings_toggle)
 	_turn_order_option.item_selected.connect(_on_turn_order_selected)
+	_first_round_option.item_selected.connect(_on_first_round_selected)
 	_afk_option.item_selected.connect(_on_afk_selected)
 	_style_turn_order_popup()
+	_style_first_round_popup()
 	_style_afk_popup()
 	_turn_order_option.selected = _clamp_turn_order_mode(SessionConfig.turn_order_mode)
+	_first_round_option.selected = _clamp_first_round_mode(SessionConfig.first_round_mode)
 	_afk_option.selected = _clamp_afk_mode(SessionConfig.afk_mode)
 	_update_settings_toggle.call_deferred()
 	if _online:
@@ -152,6 +157,9 @@ func _apply_network_state(state: Dictionary) -> void:
 	var turn_order_mode := _clamp_turn_order_mode(
 		int(state.get("turn_order_mode", SessionConfig.turn_order_mode))
 	)
+	var first_round_mode := _clamp_first_round_mode(
+		int(state.get("first_round_mode", SessionConfig.first_round_mode))
+	)
 	var afk_mode := _clamp_afk_mode(int(state.get("afk_mode", SessionConfig.afk_mode)))
 	SessionConfig.channel = channel
 	SessionConfig.max_players = max_players
@@ -159,6 +167,7 @@ func _apply_network_state(state: Dictionary) -> void:
 	SessionConfig.shop_size = shop_size
 	SessionConfig.starting_coins = starting_coins
 	SessionConfig.turn_order_mode = turn_order_mode
+	SessionConfig.first_round_mode = first_round_mode
 	SessionConfig.afk_mode = afk_mode
 	if not _timer_input.has_focus():
 		_timer_input.text = str(turn_seconds)
@@ -168,6 +177,8 @@ func _apply_network_state(state: Dictionary) -> void:
 		_coins_input.text = str(starting_coins)
 	if _turn_order_option.selected != turn_order_mode:
 		_turn_order_option.selected = turn_order_mode
+	if _first_round_option.selected != first_round_mode:
+		_first_round_option.selected = first_round_mode
 	if _afk_option.selected != afk_mode:
 		_afk_option.selected = afk_mode
 
@@ -210,6 +221,7 @@ func _send_settings() -> void:
 			_coins_input, DEFAULT_STARTING_COINS, MIN_STARTING_COINS, MAX_STARTING_COINS
 		)
 		var turn_order_mode := _clamp_turn_order_mode(_turn_order_option.selected)
+		var first_round_mode := _clamp_first_round_mode(_first_round_option.selected)
 		var afk_mode := _clamp_afk_mode(_afk_option.selected)
 		_syncing = true
 		_timer_input.text = str(turn_seconds)
@@ -222,6 +234,7 @@ func _send_settings() -> void:
 			"shop_size": shop_size,
 			"starting_coins": starting_coins,
 			"turn_order_mode": turn_order_mode,
+			"first_round_mode": first_round_mode,
 			"afk_mode": afk_mode,
 		})
 
@@ -241,6 +254,11 @@ func _on_network_error(message: String) -> void:
 ## Оформляет выпадающий список очереди в стиле остальных полей.
 func _style_turn_order_popup() -> void:
 	_style_option_popup(_turn_order_option)
+
+
+## Оформляет выпадающий список первого раунда в стиле остальных полей.
+func _style_first_round_popup() -> void:
+	_style_option_popup(_first_round_option)
 
 
 ## Оформляет выпадающий список АФК в стиле остальных полей.
@@ -280,6 +298,13 @@ func _on_turn_order_selected(index: int) -> void:
 		_send_settings()
 
 
+## Выбор режима первого раунда: сразу сохраняется в сессии и уходит на сервер.
+func _on_first_round_selected(index: int) -> void:
+	SessionConfig.first_round_mode = _clamp_first_round_mode(index)
+	if _online:
+		_send_settings()
+
+
 ## Выбор режима АФК: сразу сохраняется в сессии и уходит на сервер.
 func _on_afk_selected(index: int) -> void:
 	SessionConfig.afk_mode = _clamp_afk_mode(index)
@@ -289,6 +314,10 @@ func _on_afk_selected(index: int) -> void:
 
 func _clamp_turn_order_mode(mode: int) -> int:
 	return mode if mode == MatchState.TurnOrderMode.WINS_THEN_COINS else DEFAULT_TURN_ORDER_MODE
+
+
+func _clamp_first_round_mode(mode: int) -> int:
+	return mode if mode == MatchState.FirstRoundMode.AUTO else DEFAULT_FIRST_ROUND_MODE
 
 
 func _clamp_afk_mode(mode: int) -> int:
@@ -378,6 +407,7 @@ func _on_play_pressed() -> void:
 			_coins_input, DEFAULT_STARTING_COINS, MIN_STARTING_COINS, MAX_STARTING_COINS
 		)
 		var online_mode := _clamp_turn_order_mode(_turn_order_option.selected)
+		var online_first_round := _clamp_first_round_mode(_first_round_option.selected)
 		var online_afk := _clamp_afk_mode(_afk_option.selected)
 		_timer_input.text = str(online_turn)
 		_boosters_input.text = str(online_shop)
@@ -389,6 +419,7 @@ func _on_play_pressed() -> void:
 			"shop_size": online_shop,
 			"starting_coins": online_coins,
 			"turn_order_mode": online_mode,
+			"first_round_mode": online_first_round,
 			"afk_mode": online_afk,
 		})
 		return
@@ -407,11 +438,12 @@ func _on_play_pressed() -> void:
 	SessionConfig.shop_size = shop_size
 	SessionConfig.starting_coins = starting_coins
 	SessionConfig.turn_order_mode = _clamp_turn_order_mode(_turn_order_option.selected)
+	SessionConfig.first_round_mode = _clamp_first_round_mode(_first_round_option.selected)
 	SessionConfig.afk_mode = _clamp_afk_mode(_afk_option.selected)
 	_starting = true
-	print("LOBBY: старт матча, игроков %d, ход %d с, магазин %d, монеты %d, очередь %d, АФК %d" % [
+	print("LOBBY: старт матча, игроков %d, ход %d с, магазин %d, монеты %d, очередь %d, первый раунд %d, АФК %d" % [
 		_players.size(), turn_seconds, shop_size, starting_coins,
-		SessionConfig.turn_order_mode, SessionConfig.afk_mode,
+		SessionConfig.turn_order_mode, SessionConfig.first_round_mode, SessionConfig.afk_mode,
 	])
 	get_tree().change_scene_to_file(GAME_SCENE)
 
@@ -436,6 +468,7 @@ func _on_back_pressed() -> void:
 	SessionConfig.shop_size = DEFAULT_SHOP_SIZE
 	SessionConfig.starting_coins = DEFAULT_STARTING_COINS
 	SessionConfig.turn_order_mode = DEFAULT_TURN_ORDER_MODE
+	SessionConfig.first_round_mode = DEFAULT_FIRST_ROUND_MODE
 	SessionConfig.afk_mode = DEFAULT_AFK_MODE
 	print("LOBBY: лобби сброшено, возврат в main")
 	get_tree().change_scene_to_file(MAIN_SCENE)

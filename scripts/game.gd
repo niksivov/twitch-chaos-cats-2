@@ -135,12 +135,14 @@ func _ready() -> void:
 	var players: Array[PlayerData] = []
 	var turn_order_mode := MatchState.TurnOrderMode.COINS_THEN_WINS
 	var afk_mode := MatchState.AfkMode.RANDOM_PURCHASE
+	var first_round_mode := MatchState.FirstRoundMode.MANUAL
 	if _from_lobby:
 		_turn_seconds = clampi(SessionConfig.turn_seconds, MIN_TURN_SECONDS, MAX_TURN_SECONDS)
 		_shop_size = clampi(SessionConfig.shop_size, 1, SHOP_SIZE)
 		_starting_coins = clampi(SessionConfig.starting_coins, MatchState.MIN_START_COINS, MatchState.MAX_START_COINS)
 		turn_order_mode = SessionConfig.turn_order_mode
 		afk_mode = SessionConfig.afk_mode
+		first_round_mode = SessionConfig.first_round_mode
 		players.assign(SessionConfig.players)
 	else:
 		players = _load_players()
@@ -151,12 +153,15 @@ func _ready() -> void:
 	if boosters.is_empty():
 		push_error("Game: не удалось загрузить бустеры")
 		return
-	_match.setup(players, boosters, _shop_size, _starting_coins, turn_order_mode, afk_mode)
+	_match.setup(
+		players, boosters, _shop_size, _starting_coins, turn_order_mode, afk_mode, first_round_mode
+	)
 	_match.start_round()
 	_update_ui()
 	if _from_lobby:
-		print("MATCH START: players=%d boosters=%d turn=%ds shop=%d coins=%d turn_order=%d afk=%d (lobby)" % [
-			players.size(), boosters.size(), _turn_seconds, _shop_size, _starting_coins, turn_order_mode, afk_mode,
+		print("MATCH START: players=%d boosters=%d turn=%ds shop=%d coins=%d turn_order=%d first_round=%d afk=%d (lobby)" % [
+			players.size(), boosters.size(), _turn_seconds, _shop_size, _starting_coins,
+			turn_order_mode, first_round_mode, afk_mode,
 		])
 	else:
 		print("MATCH START: players=%d boosters=%d turn_delay=%.1f" % [players.size(), boosters.size(), _turn_delay])
@@ -201,6 +206,11 @@ func _autoplay_loop() -> void:
 			get_tree().change_scene_to_file(ENDGAME_SCENE)
 			return
 		if _match.phase == MatchState.Phase.PURCHASE:
+			if _match.is_auto_first_round():
+				await _auto_purchase_round()
+				if _match.phase == MatchState.Phase.SCORING:
+					await _resolve_round()
+				continue
 			_update_ui()
 			var action: Dictionary = await _wait_for_turn()
 			if not _autoplay_running or not is_inside_tree() or action.is_empty():
@@ -212,6 +222,52 @@ func _autoplay_loop() -> void:
 			await _resolve_round()
 		else:
 			return
+
+
+## Автоматический первый раунд в локальной игре: каждый игрок по очереди
+## покупает случайный доступный бустер из пула. Без анимации доставки,
+## только обычный поп-ап покупки. Магазин в этом раунде пустой.
+func _auto_purchase_round() -> void:
+	while _autoplay_running and is_inside_tree() \
+			and _match.phase == MatchState.Phase.PURCHASE \
+			and _match.is_auto_first_round():
+		_update_ui()
+		var player := _match.get_current_player()
+		if player == null:
+			return
+		var purchase := _match.auto_buy_for_current_player()
+		if purchase.is_empty():
+			continue
+		var acquired: BoosterData = purchase.get("acquired")
+		if acquired == null:
+			continue
+		_refresh_buyer_card(player)
+		_booster_tooltip.hide_tooltip()
+		print("R1 AUTO: %s buys %s (coins %d)" % [
+			player.nickname, acquired.display_name, player.coins,
+		])
+		_purchase_popup.show_purchase(
+			player.avatar,
+			player.nickname,
+			player.nick_color,
+			acquired.display_name,
+			acquired.icon,
+			acquired.description,
+		)
+		await _purchase_popup.display_finished
+		if not _autoplay_running or not is_inside_tree():
+			return
+	_update_ui()
+
+
+## Обновляет карточку покупателя после автопокупки, не меняя активного
+## игрока и не трогая остальной UI.
+func _refresh_buyer_card(player: PlayerData) -> void:
+	var card := _find_player_card(player)
+	if card == null:
+		return
+	_prepare_buyer_card(card, player, -1)
+	card.highlighted_booster_index = _match.get_last_purchase_index(player)
 
 
 ## Ждёт ход: в демо-режиме — фиксированная задержка, в матче из лобби —
@@ -569,7 +625,8 @@ func _update_ui() -> void:
 		else:
 			_timer_label.text = "00"
 			_reset_timer_color()
-	elif _from_lobby and _match.phase == MatchState.Phase.PURCHASE:
+	elif _from_lobby and _match.phase == MatchState.Phase.PURCHASE \
+			and not _match.is_auto_first_round():
 		_timer_label.text = _format_timer(_turn_seconds)
 		_update_timer_color(_turn_seconds, _turn_seconds)
 	else:
@@ -619,8 +676,13 @@ func _update_info() -> void:
 		_player_name.text = "—"
 		_player_name.add_theme_color_override("font_color", Color.WHITE)
 		return
-	_turn_label.text = "ХОД ИГРОКА"
 	var current := _match.get_current_player()
+	if _match.is_auto_first_round():
+		_turn_label.text = "АВТОПОКУПКА"
+		_player_name.text = current.nickname if current != null else "—"
+		_player_name.add_theme_color_override("font_color", current.nick_color if current != null else Color.WHITE)
+		return
+	_turn_label.text = "ХОД ИГРОКА"
 	_player_name.text = current.nickname if current != null else "—"
 	_player_name.add_theme_color_override("font_color", current.nick_color if current != null else Color.WHITE)
 
@@ -800,6 +862,7 @@ func _ingest_online_state(state: Dictionary) -> void:
 	_turn_seconds = clampi(
 		int(state.get("turn_seconds", DEFAULT_TURN_SECONDS)), MIN_TURN_SECONDS, MAX_TURN_SECONDS
 	)
+	_match.first_round_mode = int(state.get("first_round_mode", MatchState.FirstRoundMode.MANUAL))
 	var players_in: Array = state.get("players", [])
 	var view_players: Array[PlayerData] = []
 	for player_data in players_in:
@@ -1002,7 +1065,14 @@ func _handle_online_purchase(data: Dictionary) -> void:
 		while buyer.boosters.size() <= target_index:
 			buyer.boosters.append("")
 		buyer.boosters[target_index] = acquired_id
-	await _play_purchase_animation(shop_slot, buyer_card, buyer, acquired, target_index)
+	if bool(data.get("auto", false)):
+		# Автопокупка первого раунда: без анимации доставки, сразу поп-ап.
+		_booster_tooltip.hide_tooltip()
+		_refresh_buyer_card(buyer)
+		if buyer_card != null:
+			buyer_card.highlighted_booster_index = target_index
+	else:
+		await _play_purchase_animation(shop_slot, buyer_card, buyer, acquired, target_index)
 	if not is_inside_tree():
 		return
 	_purchase_popup.show_purchase(
