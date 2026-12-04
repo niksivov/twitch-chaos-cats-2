@@ -340,7 +340,7 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 20
-text = "Стартовое количество монет (от 0 до 27)"
+text = "Стартовое количество монет (от 6 до 27)"
 autowrap_mode = 3
 vertical_alignment = 1
 
@@ -356,7 +356,7 @@ theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("StyleBoxFlat_input")
 theme_override_styles/focus = SubResource("StyleBoxFlat_input_focus")
-placeholder_text = "0-27"
+placeholder_text = "6-27"
 max_length = 2
 script = ExtResource("11_coins_script")
 

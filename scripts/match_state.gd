@@ -29,6 +29,7 @@ enum AfkMode {
 
 const START_SCORE := 1000000
 const START_COINS := 7
+const MIN_START_COINS := 6
 const MAX_START_COINS := 27
 const MAX_ROUNDS := 9
 const WIN_TARGET := 5
@@ -110,7 +111,7 @@ func setup(
 	for index in players.size():
 		var player := players[index]
 		player.nick_color = PlayerData.NICK_COLORS[index % PlayerData.NICK_COLORS.size()]
-		player.coins = clampi(new_starting_coins, 0, MAX_START_COINS)
+		player.coins = clampi(new_starting_coins, MIN_START_COINS, MAX_START_COINS)
 		player.boosters.clear()
 		player.booster_rounds.clear()
 		player.round_history.clear()

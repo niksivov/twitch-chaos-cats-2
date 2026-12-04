@@ -38,7 +38,7 @@ var _from_lobby := false
 var _turn_seconds := DEFAULT_TURN_SECONDS
 ## Размер магазина для матча из лобби (1–8).
 var _shop_size := SHOP_SIZE
-## Стартовое количество монет для матча из лобби (0–27).
+## Стартовое количество монет для матча из лобби (6–27).
 var _starting_coins := MatchState.START_COINS
 ## 0 — играть до конца, иначе остановиться после указанного раунда (для записи).
 var _stop_after_round := 0
@@ -138,7 +138,7 @@ func _ready() -> void:
 	if _from_lobby:
 		_turn_seconds = clampi(SessionConfig.turn_seconds, MIN_TURN_SECONDS, MAX_TURN_SECONDS)
 		_shop_size = clampi(SessionConfig.shop_size, 1, SHOP_SIZE)
-		_starting_coins = clampi(SessionConfig.starting_coins, 0, MatchState.MAX_START_COINS)
+		_starting_coins = clampi(SessionConfig.starting_coins, MatchState.MIN_START_COINS, MatchState.MAX_START_COINS)
 		turn_order_mode = SessionConfig.turn_order_mode
 		afk_mode = SessionConfig.afk_mode
 		players.assign(SessionConfig.players)
