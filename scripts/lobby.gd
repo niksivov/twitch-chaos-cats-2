@@ -20,20 +20,26 @@ const DEFAULT_STARTING_COINS := 7
 const MIN_STARTING_COINS := 0
 const MAX_STARTING_COINS := 27
 const DEFAULT_TURN_ORDER_MODE := MatchState.TurnOrderMode.COINS_THEN_WINS
+const DEFAULT_AFK_MODE := MatchState.AfkMode.RANDOM_PURCHASE
 const WINDOW_HEIGHT_COLLAPSED := 580.0
-const WINDOW_HEIGHT_EXPANDED := 684.0
-const SETTINGS_PANEL_HEIGHT := 260.0
+const WINDOW_MARGIN_VERTICAL := 144.0
+const CONTENT_SEPARATION := 12.0
+const CONTENT_GAPS := 5.0
 const SETTINGS_ANIM_TIME := 0.22
 
 @onready var _lobby_window: Control = $UILayer/Root/LobbyWindow
 @onready var _status_label: Label = $UILayer/Root/LobbyWindow/Margin/Content/PlayersLabel
+@onready var _buttons_row: HBoxContainer = $UILayer/Root/LobbyWindow/Margin/Content/ButtonsRow
+@onready var _divider: TextureRect = $UILayer/Root/LobbyWindow/Margin/Content/Divider
 @onready var _settings_toggle: Button = $UILayer/Root/LobbyWindow/Margin/Content/SettingsToggle
 @onready var _settings_reveal: Control = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal
+@onready var _settings_scroll: ScrollContainer = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll
 @onready var _settings_arrow: TextureRect = $UILayer/Root/LobbyWindow/Margin/Content/SettingsToggle/ToggleRow/Arrow
-@onready var _timer_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel/TimerRow/TimerInput
-@onready var _boosters_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel/BoostersRow/BoostersInput
-@onready var _coins_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel/CoinsRow/CoinsInput
-@onready var _turn_order_option: OptionButton = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel/TurnOrderRow/TurnOrderOption
+@onready var _timer_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/TimerRow/TimerInput
+@onready var _boosters_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/BoostersRow/BoostersInput
+@onready var _coins_input: LineEdit = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/CoinsRow/CoinsInput
+@onready var _turn_order_option: OptionButton = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/TurnOrderRow/TurnOrderOption
+@onready var _afk_option: OptionButton = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/AfkRow/AfkOption
 @onready var _play_button: Button = $UILayer/Root/LobbyWindow/Margin/Content/ButtonsRow/PlayButton
 @onready var _back_button: Button = $UILayer/Root/LobbyWindow/Margin/Content/ButtonsRow/BackButton
 
@@ -52,8 +58,11 @@ func _ready() -> void:
 	_settings_toggle.pressed.connect(_on_settings_toggle_pressed)
 	_settings_arrow.resized.connect(_update_settings_toggle)
 	_turn_order_option.item_selected.connect(_on_turn_order_selected)
+	_afk_option.item_selected.connect(_on_afk_selected)
 	_style_turn_order_popup()
+	_style_afk_popup()
 	_turn_order_option.selected = _clamp_turn_order_mode(SessionConfig.turn_order_mode)
+	_afk_option.selected = _clamp_afk_mode(SessionConfig.afk_mode)
 	_update_settings_toggle.call_deferred()
 	if _online:
 		_setup_online()
@@ -143,12 +152,14 @@ func _apply_network_state(state: Dictionary) -> void:
 	var turn_order_mode := _clamp_turn_order_mode(
 		int(state.get("turn_order_mode", SessionConfig.turn_order_mode))
 	)
+	var afk_mode := _clamp_afk_mode(int(state.get("afk_mode", SessionConfig.afk_mode)))
 	SessionConfig.channel = channel
 	SessionConfig.max_players = max_players
 	SessionConfig.turn_seconds = turn_seconds
 	SessionConfig.shop_size = shop_size
 	SessionConfig.starting_coins = starting_coins
 	SessionConfig.turn_order_mode = turn_order_mode
+	SessionConfig.afk_mode = afk_mode
 	if not _timer_input.has_focus():
 		_timer_input.text = str(turn_seconds)
 	if not _boosters_input.has_focus():
@@ -157,6 +168,8 @@ func _apply_network_state(state: Dictionary) -> void:
 		_coins_input.text = str(starting_coins)
 	if _turn_order_option.selected != turn_order_mode:
 		_turn_order_option.selected = turn_order_mode
+	if _afk_option.selected != afk_mode:
+		_afk_option.selected = afk_mode
 
 	var state_players: Array = state.get("players", [])
 	var names: Array[String] = []
@@ -197,6 +210,7 @@ func _send_settings() -> void:
 			_coins_input, DEFAULT_STARTING_COINS, MIN_STARTING_COINS, MAX_STARTING_COINS
 		)
 		var turn_order_mode := _clamp_turn_order_mode(_turn_order_option.selected)
+		var afk_mode := _clamp_afk_mode(_afk_option.selected)
 		_syncing = true
 		_timer_input.text = str(turn_seconds)
 		_boosters_input.text = str(shop_size)
@@ -208,6 +222,7 @@ func _send_settings() -> void:
 			"shop_size": shop_size,
 			"starting_coins": starting_coins,
 			"turn_order_mode": turn_order_mode,
+			"afk_mode": afk_mode,
 		})
 
 
@@ -225,7 +240,16 @@ func _on_network_error(message: String) -> void:
 
 ## Оформляет выпадающий список очереди в стиле остальных полей.
 func _style_turn_order_popup() -> void:
-	var popup := _turn_order_option.get_popup()
+	_style_option_popup(_turn_order_option)
+
+
+## Оформляет выпадающий список АФК в стиле остальных полей.
+func _style_afk_popup() -> void:
+	_style_option_popup(_afk_option)
+
+
+func _style_option_popup(option: OptionButton) -> void:
+	var popup := option.get_popup()
 	popup.add_theme_font_override("font", UI_FONT)
 	popup.add_theme_font_size_override("font_size", 20)
 	popup.add_theme_color_override("font_color", Color.WHITE)
@@ -256,34 +280,71 @@ func _on_turn_order_selected(index: int) -> void:
 		_send_settings()
 
 
+## Выбор режима АФК: сразу сохраняется в сессии и уходит на сервер.
+func _on_afk_selected(index: int) -> void:
+	SessionConfig.afk_mode = _clamp_afk_mode(index)
+	if _online:
+		_send_settings()
+
+
 func _clamp_turn_order_mode(mode: int) -> int:
 	return mode if mode == MatchState.TurnOrderMode.WINS_THEN_COINS else DEFAULT_TURN_ORDER_MODE
 
 
-## Раскрывает или сворачивает панель с настройками матча, увеличивая окно вниз.
+func _clamp_afk_mode(mode: int) -> int:
+	if mode == MatchState.AfkMode.SKIP or mode == MatchState.AfkMode.ELIMINATE:
+		return mode
+	return DEFAULT_AFK_MODE
+
+
+## Раскрывает или сворачивает панель с настройками матча, увеличивая окно
+## до всей высоты экрана.
 func _on_settings_toggle_pressed() -> void:
 	_settings_open = not _settings_open
 	_animate_settings_panel()
 	_update_settings_toggle()
 
 
-## Плавно меняет высоту окна и раскрывает панель синхронно с ним.
+## Плавно меняет высоту окна; панель настроек занимает всё свободное место,
+## а её содержимое при нехватке высоты прокручивается.
 func _animate_settings_panel() -> void:
 	if _settings_tween != null and _settings_tween.is_valid():
 		_settings_tween.kill()
-	var target_height := WINDOW_HEIGHT_EXPANDED if _settings_open else WINDOW_HEIGHT_COLLAPSED
-	var target_panel_height := SETTINGS_PANEL_HEIGHT if _settings_open else 0.0
+	var target_height := WINDOW_HEIGHT_COLLAPSED
+	var target_panel_height := 0.0
+	if _settings_open:
+		# Настройки раскрываются на всю высоту экрана и остаются по центру.
+		target_height = maxf(WINDOW_HEIGHT_COLLAPSED, get_viewport_rect().size.y)
+		target_panel_height = _get_expanded_panel_height(target_height)
+	var half_height := target_height * 0.5
+	var panel_height := _settings_reveal.size.y
 	_settings_reveal.visible = true
 	_settings_reveal.clip_contents = true
+	_settings_reveal.size_flags_vertical = Control.SIZE_FILL
+	_settings_reveal.custom_minimum_size = Vector2(0, panel_height)
+	if _settings_open:
+		_settings_scroll.scroll_vertical = 0
 	_settings_tween = create_tween().set_parallel(true)
 	_settings_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_settings_tween.tween_property(
-		_lobby_window, "offset_bottom", _lobby_window.offset_top + target_height, SETTINGS_ANIM_TIME
-	)
-	_settings_tween.tween_property(
 		_settings_reveal, "custom_minimum_size:y", target_panel_height, SETTINGS_ANIM_TIME
 	)
+	_settings_tween.tween_property(
+		_lobby_window, "offset_top", -half_height, SETTINGS_ANIM_TIME
+	)
+	_settings_tween.tween_property(
+		_lobby_window, "offset_bottom", half_height, SETTINGS_ANIM_TIME
+	)
 	_settings_tween.finished.connect(_on_settings_animation_finished)
+
+
+## Сколько высоты остаётся панели настроек в раскрытом окне: всё, что не
+## заняли подпись игроков, кнопки, разделитель и переключатель.
+func _get_expanded_panel_height(window_height: float) -> float:
+	var fixed_height := _status_label.size.y + _buttons_row.size.y \
+		+ _divider.size.y + _settings_toggle.size.y \
+		+ CONTENT_SEPARATION * CONTENT_GAPS
+	return maxf(0.0, window_height - WINDOW_MARGIN_VERTICAL - fixed_height)
 
 
 ## После раскрытия снимает обрезку, после сворачивания прячет панель.
@@ -292,6 +353,7 @@ func _on_settings_animation_finished() -> void:
 		_settings_reveal.clip_contents = false
 	else:
 		_settings_reveal.visible = false
+		_settings_reveal.custom_minimum_size = Vector2.ZERO
 
 
 ## Стрелка вниз в свёрнутом виде и вверх в раскрытом.
@@ -316,6 +378,7 @@ func _on_play_pressed() -> void:
 			_coins_input, DEFAULT_STARTING_COINS, MIN_STARTING_COINS, MAX_STARTING_COINS
 		)
 		var online_mode := _clamp_turn_order_mode(_turn_order_option.selected)
+		var online_afk := _clamp_afk_mode(_afk_option.selected)
 		_timer_input.text = str(online_turn)
 		_boosters_input.text = str(online_shop)
 		_coins_input.text = str(online_coins)
@@ -326,6 +389,7 @@ func _on_play_pressed() -> void:
 			"shop_size": online_shop,
 			"starting_coins": online_coins,
 			"turn_order_mode": online_mode,
+			"afk_mode": online_afk,
 		})
 		return
 	if _players.size() < MIN_PLAYERS:
@@ -343,9 +407,11 @@ func _on_play_pressed() -> void:
 	SessionConfig.shop_size = shop_size
 	SessionConfig.starting_coins = starting_coins
 	SessionConfig.turn_order_mode = _clamp_turn_order_mode(_turn_order_option.selected)
+	SessionConfig.afk_mode = _clamp_afk_mode(_afk_option.selected)
 	_starting = true
-	print("LOBBY: старт матча, игроков %d, ход %d с, магазин %d, монеты %d, очередь %d" % [
-		_players.size(), turn_seconds, shop_size, starting_coins, SessionConfig.turn_order_mode,
+	print("LOBBY: старт матча, игроков %d, ход %d с, магазин %d, монеты %d, очередь %d, АФК %d" % [
+		_players.size(), turn_seconds, shop_size, starting_coins,
+		SessionConfig.turn_order_mode, SessionConfig.afk_mode,
 	])
 	get_tree().change_scene_to_file(GAME_SCENE)
 
@@ -370,6 +436,7 @@ func _on_back_pressed() -> void:
 	SessionConfig.shop_size = DEFAULT_SHOP_SIZE
 	SessionConfig.starting_coins = DEFAULT_STARTING_COINS
 	SessionConfig.turn_order_mode = DEFAULT_TURN_ORDER_MODE
+	SessionConfig.afk_mode = DEFAULT_AFK_MODE
 	print("LOBBY: лобби сброшено, возврат в main")
 	get_tree().change_scene_to_file(MAIN_SCENE)
 

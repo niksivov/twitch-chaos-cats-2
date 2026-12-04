@@ -12,4 +12,6 @@ static var shop_size: int = 8
 static var starting_coins: int = 7
 ## 0 — монеты, потом победы; 1 — победы, потом монеты.
 static var turn_order_mode: int = MatchState.TurnOrderMode.COINS_THEN_WINS
+## 0 — случайная покупка бустера; 1 — пропуск хода; 2 — исключение из игры.
+static var afk_mode: int = MatchState.AfkMode.RANDOM_PURCHASE
 static var players: Array[PlayerData] = []

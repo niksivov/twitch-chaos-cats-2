@@ -17,6 +17,7 @@ const DEFAULT_TURN_SECONDS := 60
 const DEFAULT_SHOP_SIZE := 8
 const DEFAULT_STARTING_COINS := 7
 const DEFAULT_TURN_ORDER_MODE := MatchState.TurnOrderMode.COINS_THEN_WINS
+const DEFAULT_AFK_MODE := MatchState.AfkMode.RANDOM_PURCHASE
 
 @onready var _winner_nickname: Label = $UILayer/Root/Table/Content/Columns/WinnerColumn/WinnerNickname
 @onready var _winner_avatar: TextureRect = $UILayer/Root/Table/Content/Columns/WinnerColumn/WinnerAvatarFrame/WinnerAvatar
@@ -99,6 +100,7 @@ func _setup_online() -> void:
 		for booster_id in info.get("boosters", []):
 			player.boosters.append(str(booster_id))
 		player.turn_number = int(info.get("turn", 0))
+		player.eliminated = bool(info.get("eliminated", false))
 		player.nick_color = NetProtocol.color_from_hex(str(info.get("color", "")))
 		var avatar_index := int(info.get("avatar_index", 0))
 		player.avatar_index = avatar_index
@@ -150,6 +152,7 @@ func _on_continue_pressed() -> void:
 	SessionConfig.shop_size = DEFAULT_SHOP_SIZE
 	SessionConfig.starting_coins = DEFAULT_STARTING_COINS
 	SessionConfig.turn_order_mode = DEFAULT_TURN_ORDER_MODE
+	SessionConfig.afk_mode = DEFAULT_AFK_MODE
 	ChatService.disconnect_chat()
 	print("ENDGAME: история матча очищена, возврат в main")
 	get_tree().change_scene_to_file(MAIN_SCENE)
@@ -190,8 +193,11 @@ func _create_cell_price_styles() -> void:
 func _show_other_players(state: MatchState) -> void:
 	var others: Array[PlayerData] = []
 	for player in state.players:
-		if player != state.game_winner:
-			others.append(player)
+		if player == state.game_winner:
+			continue
+		if player.eliminated:
+			continue
+		others.append(player)
 	others.sort_custom(_sort_players)
 	for player in others:
 		var row := ROW_SCENE.instantiate()

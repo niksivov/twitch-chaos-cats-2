@@ -189,6 +189,7 @@ func _handle_command(peer_id: int, message: Dictionary) -> void:
 				int(message.get("shop_size", 0)),
 				int(message.get("starting_coins", -1)),
 				int(message.get("turn_order_mode", -1)),
+				int(message.get("afk_mode", -1)),
 			)
 		"start":
 			session.start_match(
@@ -196,6 +197,7 @@ func _handle_command(peer_id: int, message: Dictionary) -> void:
 				int(message.get("shop_size", 0)),
 				int(message.get("starting_coins", -1)),
 				int(message.get("turn_order_mode", -1)),
+				int(message.get("afk_mode", -1)),
 			)
 		"close":
 			session.close()

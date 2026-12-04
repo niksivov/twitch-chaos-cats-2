@@ -258,19 +258,25 @@ clip_contents = true
 layout_mode = 2
 mouse_filter = 2
 
-[node name="SettingsPanel" type="VBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal"]
+[node name="SettingsScroll" type="ScrollContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal"]
 layout_mode = 1
-anchors_preset = 10
+anchors_preset = 15
 anchor_right = 1.0
-offset_bottom = 260.0
+anchor_bottom = 1.0
 grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="SettingsPanel" type="VBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="TimerRow" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel"]
+[node name="TimerRow" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="TimerLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel/TimerRow"]
+[node name="TimerLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/TimerRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -280,7 +286,7 @@ text = "Таймер хода (в секундах, от 5 до 600)"
 autowrap_mode = 3
 vertical_alignment = 1
 
-[node name="TimerInput" type="LineEdit" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel/TimerRow"]
+[node name="TimerInput" type="LineEdit" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/TimerRow"]
 custom_minimum_size = Vector2(120, 56)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -294,11 +300,11 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_input")
 theme_override_styles/focus = SubResource("StyleBoxFlat_input_focus")
 script = ExtResource("7_timer_script")
 
-[node name="BoostersRow" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel"]
+[node name="BoostersRow" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="BoostersLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel/BoostersRow"]
+[node name="BoostersLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/BoostersRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -308,7 +314,7 @@ text = "Количество бустеров в магазине (от 1 до 8
 autowrap_mode = 3
 vertical_alignment = 1
 
-[node name="BoostersInput" type="LineEdit" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel/BoostersRow"]
+[node name="BoostersInput" type="LineEdit" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/BoostersRow"]
 custom_minimum_size = Vector2(120, 56)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -324,11 +330,11 @@ placeholder_text = "1-8"
 max_length = 1
 script = ExtResource("8_boosters_script")
 
-[node name="CoinsRow" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel"]
+[node name="CoinsRow" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="CoinsLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel/CoinsRow"]
+[node name="CoinsLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/CoinsRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -338,7 +344,7 @@ text = "Стартовое количество монет (от 0 до 27)"
 autowrap_mode = 3
 vertical_alignment = 1
 
-[node name="CoinsInput" type="LineEdit" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel/CoinsRow"]
+[node name="CoinsInput" type="LineEdit" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/CoinsRow"]
 custom_minimum_size = Vector2(120, 56)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -354,11 +360,11 @@ placeholder_text = "0-27"
 max_length = 2
 script = ExtResource("11_coins_script")
 
-[node name="TurnOrderRow" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel"]
+[node name="TurnOrderRow" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="TurnOrderLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel/TurnOrderRow"]
+[node name="TurnOrderLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/TurnOrderRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -368,7 +374,7 @@ text = "Формирование очереди"
 autowrap_mode = 3
 vertical_alignment = 1
 
-[node name="TurnOrderOption" type="OptionButton" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsPanel/TurnOrderRow"]
+[node name="TurnOrderOption" type="OptionButton" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/TurnOrderRow"]
 custom_minimum_size = Vector2(320, 56)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -392,6 +398,48 @@ popup/item_0/text = "Монеты, потом победы"
 popup/item_0/id = 0
 popup/item_1/text = "Победы, потом монеты"
 popup/item_1/id = 1
+selected = 0
+
+[node name="AfkRow" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="AfkLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/AfkRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 20
+text = "Что делать с АФК игроком?"
+autowrap_mode = 3
+vertical_alignment = 1
+
+[node name="AfkOption" type="OptionButton" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/AfkRow"]
+custom_minimum_size = Vector2(320, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_normal_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_focus_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_input")
+theme_override_styles/hover = SubResource("StyleBoxFlat_input_focus")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_input_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_option_focus")
+item_count = 3
+popup/item_0/text = "Случайная покупка бустера"
+popup/item_0/id = 0
+popup/item_1/text = "Пропуск хода"
+popup/item_1/id = 1
+popup/item_2/text = "Исключение из игры"
+popup/item_2/id = 2
 selected = 0
 
 [node name="Divider" type="TextureRect" parent="UILayer/Root/LobbyWindow/Margin/Content"]

@@ -18,6 +18,15 @@ enum TurnOrderMode {
 	WINS_THEN_COINS,
 }
 
+## Что делать с игроком, у которого истёк таймер хода.
+## RANDOM_PURCHASE — случайная доступная покупка; SKIP — пропуск хода;
+## ELIMINATE — пропуск хода и исключение из игры со следующего раунда.
+enum AfkMode {
+	RANDOM_PURCHASE,
+	SKIP,
+	ELIMINATE,
+}
+
 const START_SCORE := 1000000
 const START_COINS := 7
 const MAX_START_COINS := 27
@@ -31,6 +40,7 @@ var shop: Array[BoosterData] = []
 var catalog: Dictionary = {}
 var shop_size: int = 8
 var turn_order_mode: int = TurnOrderMode.COINS_THEN_WINS
+var afk_mode: int = AfkMode.RANDOM_PURCHASE
 var round_number: int = 0
 var turn_order: Array[PlayerData] = []
 var turn_index: int = 0
@@ -51,6 +61,9 @@ var last_purchase_id: String = ""
 ## на начало текущего подсчёта очков.
 var match_start_msec: int = 0
 var scoring_match_minutes: int = 0
+## Игроки, которые провалили ход по таймеру в режиме ELIMINATE и будут
+## исключены в начале следующего раунда.
+var _pending_afk_elimination: Array[PlayerData] = []
 
 
 ## Подготавливает матч: сбрасывает игроков и собирает пул бустеров.
@@ -59,13 +72,15 @@ func setup(
 	all_boosters: Array[BoosterData],
 	new_shop_size: int = 8,
 	new_starting_coins: int = START_COINS,
-	new_turn_order_mode: int = TurnOrderMode.COINS_THEN_WINS
+	new_turn_order_mode: int = TurnOrderMode.COINS_THEN_WINS,
+	new_afk_mode: int = AfkMode.RANDOM_PURCHASE
 ) -> void:
 	players.assign(new_players)
 	if new_turn_order_mode == TurnOrderMode.WINS_THEN_COINS:
 		turn_order_mode = TurnOrderMode.WINS_THEN_COINS
 	else:
 		turn_order_mode = TurnOrderMode.COINS_THEN_WINS
+	afk_mode = _normalize_afk_mode(new_afk_mode)
 	pool.clear()
 	for booster in all_boosters:
 		pool.append(booster)
@@ -87,6 +102,7 @@ func setup(
 	winners.clear()
 	losers.clear()
 	is_draw = false
+	_pending_afk_elimination.clear()
 	team_scores = {1: START_SCORE, 2: START_SCORE}
 	match_start_msec = Time.get_ticks_msec()
 	scoring_match_minutes = 0
@@ -102,7 +118,15 @@ func setup(
 		player.team = 0
 		player.turn_number = 0
 		player.turn_excluded = false
+		player.eliminated = false
 		player.bonus_wins = 0
+
+
+## Ограничивает режим АФК тремя допустимыми значениями.
+func _normalize_afk_mode(mode: int) -> int:
+	if mode == AfkMode.SKIP or mode == AfkMode.ELIMINATE:
+		return mode
+	return AfkMode.RANDOM_PURCHASE
 
 
 ## Начинает новый раунд: команды, очередь хода и магазин.
@@ -112,6 +136,16 @@ func start_round() -> void:
 	round_number += 1
 	if round_number > MAX_ROUNDS:
 		game_winner = _choose_winner_by_wins(players)
+		phase = Phase.GAME_OVER
+		return
+	# АФК-игроки исключаются именно со следующего раунда: в раунде, где
+	# истёк их таймер, они ещё считаются обычными участниками.
+	_apply_pending_eliminations()
+	var active_players := _get_active_players()
+	if active_players.size() <= 1:
+		# Остался один — он победитель. Не осталось никого — побеждает тот,
+		# у кого больше побед, затем монет, затем случайный из лидеров.
+		game_winner = active_players[0] if not active_players.is_empty() else _choose_winner_by_wins(players)
 		phase = Phase.GAME_OVER
 		return
 	_assign_teams()
@@ -138,6 +172,8 @@ func get_current_player() -> PlayerData:
 func get_team_players(team: int) -> Array[PlayerData]:
 	var result: Array[PlayerData] = []
 	for player in players:
+		if player.eliminated:
+			continue
 		if player.team == team:
 			result.append(player)
 	return result
@@ -153,6 +189,8 @@ func get_team_players_in_turn_order(team: int) -> Array[PlayerData]:
 		if player.team == team:
 			result.append(player)
 	for player in players:
+		if player.eliminated:
+			continue
 		if player.team == team and player.turn_number == 0:
 			result.append(player)
 	return result
@@ -301,6 +339,27 @@ func find_first_affordable_slot() -> int:
 	return -1
 
 
+## Действие по истёкшему таймеру хода с учётом настройки «Что делать с АФК
+## игроком?». allow_elimination=false (например, при обрыве чата) не исключает
+## игрока, а просто пропускает ход. В режиме ELIMINATE исключение применяется
+## в начале следующего раунда, в текущем игрок остаётся обычным участником.
+func resolve_timeout_action(allow_elimination: bool = true) -> Dictionary:
+	var player := get_current_player()
+	if player == null:
+		return {"type": "skip"}
+	match afk_mode:
+		AfkMode.SKIP:
+			return {"type": "skip"}
+		AfkMode.ELIMINATE:
+			if allow_elimination and not _pending_afk_elimination.has(player):
+				_pending_afk_elimination.append(player)
+			return {"type": "skip"}
+	var slot := find_random_affordable_slot()
+	if slot >= 0:
+		return {"type": "buy", "slot": slot}
+	return {"type": "skip"}
+
+
 ## Покупка бустера текущим игроком. Возвращает false, если ход невозможен.
 func buy_from_slot(slot_index: int) -> bool:
 	if not can_buy_slot(slot_index):
@@ -414,6 +473,8 @@ func _apply_purchase_effects(player: PlayerData, booster: BoosterData, owned_boo
 		player.coins += booster.coins_per_opponent_win_on_purchase * _count_opponent_wins(player)
 	if booster.steal_coins_on_purchase > 0:
 		for other in players:
+			if other.eliminated:
+				continue
 			if other.coins >= 1:
 				var stolen := mini(booster.steal_coins_on_purchase, other.coins)
 				other.coins -= stolen
@@ -514,7 +575,7 @@ func _collect_fill_candidates(player: PlayerData) -> Array[BoosterData]:
 	for booster in shop:
 		_add_fill_candidate(candidates, booster)
 	for other in players:
-		if other == player:
+		if other == player or other.eliminated:
 			continue
 		for booster_id in other.boosters:
 			var data: BoosterData = catalog.get(booster_id)
@@ -575,6 +636,8 @@ func _collect_booster_copies_by_price(price: int) -> Array[BoosterData]:
 		if booster != null and booster.price == price:
 			candidates.append(booster)
 	for other in players:
+		if other.eliminated:
+			continue
 		for booster_id in other.boosters:
 			if booster_id.is_empty():
 				continue
@@ -624,6 +687,8 @@ func finish_round() -> Dictionary:
 	var green_boosters_in_game := 0
 	var purple_boosters_in_game := 0
 	for player in players:
+		if player.eliminated:
+			continue
 		total_boosters += _count_owned_boosters(player)
 		var owner_has_brush := _has_greening_booster(player)
 		var owner_has_roller := _has_purpling_booster(player)
@@ -642,6 +707,8 @@ func finish_round() -> Dictionary:
 	# Сколько копий каждого «распределяемого» бустера есть у всех игроков.
 	var distributed_copies := {}
 	for player in players:
+		if player.eliminated:
+			continue
 		for booster_id in player.boosters:
 			if booster_id.is_empty():
 				continue
@@ -654,6 +721,8 @@ func finish_round() -> Dictionary:
 	var player_multipliers := {}
 	var team_counts := {1: 0, 2: 0}
 	for player in players:
+		if player.eliminated:
+			continue
 		var team := player.team
 		if team != 1 and team != 2:
 			continue
@@ -787,12 +856,16 @@ func finish_round() -> Dictionary:
 	# Значения до наград нужны поп-апу итогов раунда для стрелок «было → стало».
 	var player_changes := {}
 	for player in players:
+		if player.eliminated:
+			continue
 		player_changes[player] = {
 			"wins_before": player.wins,
 			"coins_before": player.coins,
 		}
 
 	for player in players:
+		if player.eliminated:
+			continue
 		var player_won := is_draw or player.team == winning_team
 		var result := PlayerData.RoundResult.WIN if player_won else PlayerData.RoundResult.LOSS
 		player.set_round_result(round_number, result)
@@ -807,6 +880,8 @@ func finish_round() -> Dictionary:
 		player.coins += 5
 
 	for player in players:
+		if player.eliminated or not player_changes.has(player):
+			continue
 		var change: Dictionary = player_changes[player]
 		change["wins_after"] = player.wins
 		change["coins_after"] = player.coins
@@ -835,6 +910,26 @@ func finish_round() -> Dictionary:
 	}
 
 
+## Активные участники матча: исключённые за АФК в расчётах не участвуют.
+func _get_active_players() -> Array[PlayerData]:
+	var result: Array[PlayerData] = []
+	for player in players:
+		if not player.eliminated:
+			result.append(player)
+	return result
+
+
+## Применяет исключения, накопленные по таймерам прошлого раунда.
+func _apply_pending_eliminations() -> void:
+	if _pending_afk_elimination.is_empty():
+		return
+	for player in _pending_afk_elimination:
+		player.eliminated = true
+		player.team = 0
+		player.turn_number = 0
+	_pending_afk_elimination.clear()
+
+
 func _advance_turn() -> void:
 	turn_index += 1
 	if turn_index >= turn_order.size():
@@ -847,19 +942,27 @@ func _advance_turn() -> void:
 ## случайной команде (например, 5 игроков делятся как 3 против 2 или 2 против 3).
 ## Вызывается заново в начале каждого раунда, поэтому составы каждый раунд новые.
 func _assign_teams() -> void:
+	var active_players := _get_active_players()
 	var shuffled: Array[PlayerData] = []
-	shuffled.assign(players)
+	shuffled.assign(active_players)
 	shuffled.shuffle()
-	var team1_count: int = players.size() / 2
-	if players.size() % 2 == 1 and randi() % 2 == 0:
+	var team1_count: int = active_players.size() / 2
+	if active_players.size() % 2 == 1 and randi() % 2 == 0:
 		team1_count += 1
 	for index in shuffled.size():
 		shuffled[index].team = 1 if index < team1_count else 2
+	for player in players:
+		if player.eliminated:
+			player.team = 0
+			player.turn_number = 0
 
 
 func _build_turn_order() -> void:
 	turn_order.clear()
 	for player in players:
+		if player.eliminated:
+			player.turn_number = 0
+			continue
 		if player.turn_excluded:
 			player.turn_number = 0
 			continue
@@ -934,6 +1037,8 @@ func _form_shop() -> void:
 func _check_win_target() -> bool:
 	var reached: Array[PlayerData] = []
 	for player in players:
+		if player.eliminated:
+			continue
 		if player.wins >= WIN_TARGET:
 			reached.append(player)
 	if reached.is_empty():
@@ -946,11 +1051,19 @@ func _check_win_target() -> bool:
 func _choose_winner_by_wins(candidates: Array[PlayerData]) -> PlayerData:
 	if candidates.is_empty():
 		return null
-	var max_wins := -1
+	# Исключённые за АФК не могут победить, пока в игре есть активные
+	# участники. Если активных не осталось, выбираем среди всех.
+	var pool: Array[PlayerData] = []
 	for player in candidates:
+		if not player.eliminated:
+			pool.append(player)
+	if pool.is_empty():
+		pool.assign(candidates)
+	var max_wins := -1
+	for player in pool:
 		max_wins = max(max_wins, player.wins)
 	var top: Array[PlayerData] = []
-	for player in candidates:
+	for player in pool:
 		if player.wins == max_wins:
 			top.append(player)
 	return _choose_winner_by_coins(top)

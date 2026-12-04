@@ -134,11 +134,13 @@ func _ready() -> void:
 		ChatService.chat_error.connect(_on_chat_error)
 	var players: Array[PlayerData] = []
 	var turn_order_mode := MatchState.TurnOrderMode.COINS_THEN_WINS
+	var afk_mode := MatchState.AfkMode.RANDOM_PURCHASE
 	if _from_lobby:
 		_turn_seconds = clampi(SessionConfig.turn_seconds, MIN_TURN_SECONDS, MAX_TURN_SECONDS)
 		_shop_size = clampi(SessionConfig.shop_size, 1, SHOP_SIZE)
 		_starting_coins = clampi(SessionConfig.starting_coins, 0, MatchState.MAX_START_COINS)
 		turn_order_mode = SessionConfig.turn_order_mode
+		afk_mode = SessionConfig.afk_mode
 		players.assign(SessionConfig.players)
 	else:
 		players = _load_players()
@@ -149,12 +151,12 @@ func _ready() -> void:
 	if boosters.is_empty():
 		push_error("Game: не удалось загрузить бустеры")
 		return
-	_match.setup(players, boosters, _shop_size, _starting_coins, turn_order_mode)
+	_match.setup(players, boosters, _shop_size, _starting_coins, turn_order_mode, afk_mode)
 	_match.start_round()
 	_update_ui()
 	if _from_lobby:
-		print("MATCH START: players=%d boosters=%d turn=%ds shop=%d coins=%d turn_order=%d (lobby)" % [
-			players.size(), boosters.size(), _turn_seconds, _shop_size, _starting_coins, turn_order_mode,
+		print("MATCH START: players=%d boosters=%d turn=%ds shop=%d coins=%d turn_order=%d afk=%d (lobby)" % [
+			players.size(), boosters.size(), _turn_seconds, _shop_size, _starting_coins, turn_order_mode, afk_mode,
 		])
 	else:
 		print("MATCH START: players=%d boosters=%d turn_delay=%.1f" % [players.size(), boosters.size(), _turn_delay])
@@ -263,7 +265,12 @@ func _take_turn(action: Dictionary) -> void:
 		"skip":
 			turn_note = " (!0)"
 		"timeout":
-			slot = _match.find_random_affordable_slot()
+			# Режим АФК решает ядро матча. При обрыве чата исключение
+			# не применяется: ход просто пропускается.
+			var timeout_action := _match.resolve_timeout_action(ChatService.is_chat_connected())
+			action_type = str(timeout_action.get("type", "skip"))
+			if action_type == "buy":
+				slot = int(timeout_action.get("slot", -1))
 			turn_note = " (timeout)"
 		_:
 			# Демо-автопилот покупает случайный бустер, на который хватает монет.
@@ -458,6 +465,10 @@ func _resolve_round() -> void:
 		return
 	_match.start_round()
 	_update_ui()
+	# После исключения АФК-игроков в игре мог остаться один участник:
+	# тогда раунд не начинается, а матч сразу завершается.
+	if _match.is_game_over():
+		return
 	await _show_round_start()
 	if not _autoplay_running or not is_inside_tree():
 		return
@@ -815,6 +826,7 @@ func _ingest_online_state(state: Dictionary) -> void:
 		player.booster_rounds.clear()
 		player.turn_number = int(info.get("turn", 0))
 		player.turn_excluded = bool(info.get("excluded", false))
+		player.eliminated = bool(info.get("eliminated", false))
 		player.nick_color = NetProtocol.color_from_hex(str(info.get("color", "")))
 		var avatar_index := int(info.get("avatar_index", 0))
 		player.avatar_index = avatar_index

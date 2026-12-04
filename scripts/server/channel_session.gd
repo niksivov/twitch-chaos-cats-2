@@ -38,6 +38,7 @@ var turn_seconds := 60
 var shop_size := 8
 var starting_coins := DEFAULT_STARTING_COINS
 var turn_order_mode := MatchState.TurnOrderMode.COINS_THEN_WINS
+var afk_mode := MatchState.AfkMode.RANDOM_PURCHASE
 var phase := "lobby"
 var players: Array[PlayerData] = []
 var match_state: MatchState = null
@@ -83,12 +84,13 @@ func has_clients() -> bool:
 
 ## Меняет настройки лобби. Сервер сам ограничивает диапазоны.
 ## Стартовые монеты: -1 — значение не передано, 0 — допустимое значение.
-## Принцип очереди: -1 — значение не передано.
+## Принцип очереди: -1 — значение не передано. Режим АФК: -1 — не передан.
 func set_settings(
 	new_turn_seconds: int,
 	new_shop_size: int,
 	new_starting_coins: int = -1,
-	new_turn_order_mode: int = -1
+	new_turn_order_mode: int = -1,
+	new_afk_mode: int = -1
 ) -> void:
 	if phase != "lobby":
 		return
@@ -100,6 +102,8 @@ func set_settings(
 		starting_coins = clampi(new_starting_coins, MIN_STARTING_COINS, MAX_STARTING_COINS)
 	if new_turn_order_mode >= 0:
 		turn_order_mode = _normalize_turn_order_mode(new_turn_order_mode)
+	if new_afk_mode >= 0:
+		afk_mode = _normalize_afk_mode(new_afk_mode)
 	state_changed.emit()
 
 
@@ -108,12 +112,20 @@ func _normalize_turn_order_mode(mode: int) -> int:
 	return mode if mode == MatchState.TurnOrderMode.WINS_THEN_COINS else MatchState.TurnOrderMode.COINS_THEN_WINS
 
 
+## Ограничивает режим АФК тремя допустимыми значениями.
+func _normalize_afk_mode(mode: int) -> int:
+	if mode == MatchState.AfkMode.SKIP or mode == MatchState.AfkMode.ELIMINATE:
+		return mode
+	return MatchState.AfkMode.RANDOM_PURCHASE
+
+
 ## Запускает матч из лобби. Клиенты переключатся на игровую сцену по состоянию.
 func start_match(
 	new_turn_seconds: int = 0,
 	new_shop_size: int = 0,
 	new_starting_coins: int = -1,
-	new_turn_order_mode: int = -1
+	new_turn_order_mode: int = -1,
+	new_afk_mode: int = -1
 ) -> void:
 	if phase != "lobby":
 		return
@@ -128,8 +140,10 @@ func start_match(
 		starting_coins = clampi(new_starting_coins, MIN_STARTING_COINS, MAX_STARTING_COINS)
 	if new_turn_order_mode >= 0:
 		turn_order_mode = _normalize_turn_order_mode(new_turn_order_mode)
+	if new_afk_mode >= 0:
+		afk_mode = _normalize_afk_mode(new_afk_mode)
 	match_state = MatchState.new()
-	match_state.setup(players, boosters, shop_size, starting_coins, turn_order_mode)
+	match_state.setup(players, boosters, shop_size, starting_coins, turn_order_mode, afk_mode)
 	match_state.start_round()
 	phase = "game"
 	_game_generation += 1
@@ -137,8 +151,8 @@ func start_match(
 	_timer_left = 0
 	_pending_command.clear()
 	_awaiting_command = false
-	print("SESSION #%s: старт матча, игроков %d, ход %d с, магазин %d, монеты %d, очередь %d" % [
-		channel, players.size(), turn_seconds, shop_size, starting_coins, turn_order_mode,
+	print("SESSION #%s: старт матча, игроков %d, ход %d с, магазин %d, монеты %d, очередь %d, АФК %d" % [
+		channel, players.size(), turn_seconds, shop_size, starting_coins, turn_order_mode, afk_mode,
 	])
 	state_changed.emit()
 	event_fired.emit("round_start", {"round": match_state.round_number})
@@ -190,6 +204,7 @@ func build_state() -> Dictionary:
 			"shop_size": shop_size,
 			"starting_coins": starting_coins,
 			"turn_order_mode": turn_order_mode,
+			"afk_mode": afk_mode,
 			"chat": _chat_status,
 			"chat_error": _chat_error,
 			"players": serialized_players,
@@ -209,6 +224,7 @@ func _serialize_player(player: PlayerData) -> Dictionary:
 		"boosters": player.boosters.duplicate(),
 		"turn": player.turn_number,
 		"excluded": player.turn_excluded,
+		"eliminated": player.eliminated,
 		"color": NetProtocol.color_to_hex(player.nick_color),
 		"avatar": player.avatar != null,
 		"avatar_index": player.avatar_index,
@@ -472,6 +488,7 @@ func _execute_turn(action: Dictionary, generation: int) -> void:
 	var round_number := match_state.round_number
 	var turn_number := match_state.turn_index + 1
 	var action_type := str(action.get("type", "timeout"))
+	var timed_out := action_type == "timeout"
 	var slot := -1
 	match action_type:
 		"buy":
@@ -479,18 +496,29 @@ func _execute_turn(action: Dictionary, generation: int) -> void:
 		"skip":
 			pass
 		"timeout":
-			slot = match_state.find_random_affordable_slot()
+			# Режим АФК решает ядро матча. Если чат отключён, игрока
+			# не исключаем — просто пропускаем ход.
+			action = match_state.resolve_timeout_action(_chat_status == "connected")
+			action_type = str(action.get("type", "skip"))
+			if action_type == "buy":
+				slot = int(action.get("slot", -1))
 		_:
 			slot = match_state.find_first_affordable_slot()
 	if action_type == "skip" or slot < 0:
-		print("R%d T%d: %s пропускает (монеты %d)" % [round_number, turn_number, player.nickname, player.coins])
+		print("R%d T%d: %s пропускает (монеты %d)%s" % [
+			round_number, turn_number, player.nickname, player.coins,
+			" (timeout)" if timed_out else "",
+		])
 		match_state.skip_turn()
 		_timer_left = turn_seconds if match_state.phase == MatchState.Phase.PURCHASE else 0
 		state_changed.emit()
 		return
 	var shop_booster: BoosterData = match_state.shop[slot]
 	if not match_state.buy_from_slot(slot):
-		print("R%d T%d: %s пропускает (покупка отклонена)" % [round_number, turn_number, player.nickname])
+		print("R%d T%d: %s пропускает (покупка отклонена)%s" % [
+			round_number, turn_number, player.nickname,
+			" (timeout)" if timed_out else "",
+		])
 		match_state.skip_turn()
 		_timer_left = turn_seconds if match_state.phase == MatchState.Phase.PURCHASE else 0
 		state_changed.emit()
@@ -503,7 +531,7 @@ func _execute_turn(action: Dictionary, generation: int) -> void:
 		player.nickname,
 		shop_booster.display_name,
 		player.coins,
-		" (timeout)" if action_type == "timeout" else "",
+		" (timeout)" if timed_out else "",
 	])
 	event_fired.emit("purchase", {
 		"buyer": _player_id(player),
@@ -540,6 +568,10 @@ func _resolve_round(generation: int) -> void:
 		return
 	match_state.start_round()
 	state_changed.emit()
+	# После исключения АФК-игроков мог остаться один участник — тогда
+	# раунд не начинается, а матч сразу завершается.
+	if match_state.phase == MatchState.Phase.GAME_OVER:
+		return
 	event_fired.emit("round_start", {"round": match_state.round_number})
 	if not await _wait(ROUND_START_WAIT, generation):
 		return
