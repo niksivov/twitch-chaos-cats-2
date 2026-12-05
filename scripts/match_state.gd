@@ -321,6 +321,33 @@ func _has_purpling_booster(player: PlayerData) -> bool:
 	return false
 
 
+## Считает фиолетовые бустеры в игре, которые при текущем подсчёте дают
+## не меньше min_bonus процентов. Копии бустеров с эффектом «Посоха»
+## не учитываются, чтобы эффект не считал сам себя.
+func _count_qualifying_purple_boosters(bonuses_by_player: Dictionary, min_bonus: float) -> int:
+	var count := 0
+	for player in players:
+		if player.eliminated:
+			continue
+		var has_roller := _has_purpling_booster(player)
+		var bonuses: Array = bonuses_by_player.get(player, [])
+		for booster_index in player.boosters.size():
+			var booster_id := player.boosters[booster_index]
+			if booster_id.is_empty():
+				continue
+			var data: BoosterData = catalog.get(booster_id)
+			if data == null or data.bonus_per_qualifying_purple_booster_in_game > 0.0:
+				continue
+			if data.purple_units_with_roller(has_roller) == 0:
+				continue
+			var bonus := 0.0
+			if booster_index < bonuses.size():
+				bonus = float(bonuses[booster_index])
+			if bonus >= min_bonus:
+				count += 1
+	return count
+
+
 ## Добавляет цвета бустера в список для цветовых эффектов. Если у владельца
 ## есть «Кисть», незеленый бустер дополнительно считается зеленым; если есть
 ## «Валик», нефиолетовый бустер дополнительно считается фиолетовым.
@@ -867,8 +894,8 @@ func finish_round() -> Dictionary:
 		booster_bonuses.resize(player.boosters.size())
 		booster_bonuses.fill(0.0)
 		var player_multiplier := 1.0
-		# Сначала считаем все бустеры, кроме «Трости»: её бонус зависит от того,
-		# сколько других бустеров владельца дают 0%.
+		# Сначала считаем все бустеры, кроме «Трости» и «Посоха»: их бонусы
+		# зависят от бонусов других бустеров.
 		for booster_index in player.boosters.size():
 			var booster_id := player.boosters[booster_index]
 			if booster_id.is_empty():
@@ -878,6 +905,8 @@ func finish_round() -> Dictionary:
 				push_warning("Unknown booster id: %s" % booster_id)
 				continue
 			if data.bonus_per_zero_owner_booster > 0.0:
+				continue
+			if data.bonus_per_qualifying_purple_booster_in_game > 0.0:
 				continue
 			var bonus := 0.0
 			if data.distributed_bonus_percent > 0.0:
@@ -898,7 +927,12 @@ func finish_round() -> Dictionary:
 			if player.boosters[booster_index].is_empty():
 				continue
 			var zero_data: BoosterData = catalog.get(player.boosters[booster_index])
-			if zero_data == null or zero_data.bonus_per_zero_owner_booster > 0.0:
+			if zero_data == null:
+				continue
+			if zero_data.bonus_per_zero_owner_booster > 0.0:
+				continue
+			# «Посох» считается позже и не должен попадать в нулевые бустеры.
+			if zero_data.bonus_per_qualifying_purple_booster_in_game > 0.0:
 				continue
 			if is_zero_approx(booster_bonuses[booster_index]):
 				zero_boosters += 1
@@ -916,6 +950,30 @@ func finish_round() -> Dictionary:
 			player_multiplier *= factor
 		bonuses_by_player[player] = booster_bonuses
 		player_multipliers[player] = player_multiplier
+
+	# «Посох» даёт процент за каждый другой фиолетовый бустер в игре,
+	# который при текущем подсчёте даёт не меньше своего порога.
+	for player in players:
+		if player.eliminated:
+			continue
+		var team := player.team
+		if team != 1 and team != 2:
+			continue
+		var player_bonuses: Array = bonuses_by_player.get(player, [])
+		for booster_index in player.boosters.size():
+			var booster_id := player.boosters[booster_index]
+			if booster_id.is_empty():
+				continue
+			var data: BoosterData = catalog.get(booster_id)
+			if data == null or data.bonus_per_qualifying_purple_booster_in_game <= 0.0:
+				continue
+			var qualifying := _count_qualifying_purple_boosters(bonuses_by_player, data.qualifying_purple_booster_min_bonus)
+			var bonus := roundf(data.bonus_per_qualifying_purple_booster_in_game * float(qualifying) * 10.0) / 10.0
+			if booster_index < player_bonuses.size():
+				player_bonuses[booster_index] = bonus
+			var factor := 1.0 + bonus / 100.0
+			multipliers[team] *= factor
+			player_multipliers[player] = float(player_multipliers.get(player, 1.0)) * factor
 
 	# Если команды неравны, команда в меньшинстве получает компенсацию:
 	# её счёт умножается на средний итоговый множитель её игроков

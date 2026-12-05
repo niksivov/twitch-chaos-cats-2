@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BoosterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/booster_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "stick"
+display_name = "Посох"
+description = "5% за каждый другой фиолетовый бустер с 10+% в игре"
+icon_path = "res://assets/boosters/stick.png"
+price = 4
+bonus_percent = 0
+bonus_per_qualifying_purple_booster_in_game = 5.0
+qualifying_purple_booster_min_bonus = 10.0
+colors = 16
+returns_copy_to_pool = false
