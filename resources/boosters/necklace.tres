@@ -6,10 +6,10 @@
 script = ExtResource("1_script")
 id = "necklace"
 display_name = "Ожерелье"
-description = "1.5% за каждый зеленый бустер у Вас"
+description = "3% за каждый зеленый бустер у Вас"
 icon_path = "res://assets/boosters/necklace.png"
 price = 6
 bonus_percent = 0
 bonus_per_owner_colors = 2
-bonus_per_owner_color_percent = 1.5
+bonus_per_owner_color_percent = 3.0
 colors = 2
