@@ -115,6 +115,7 @@ func _apply_inputs() -> String:
 	SessionConfig.channel = channel
 	SessionConfig.max_players = max_players
 	SessionConfig.players.clear()
+	SessionConfig.disabled_booster_ids.clear()
 	_channel_input.text = channel
 	_players_input.text = str(max_players)
 	_hide_error()

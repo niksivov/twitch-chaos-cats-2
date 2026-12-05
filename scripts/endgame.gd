@@ -144,6 +144,8 @@ func _on_continue_pressed() -> void:
 		if not NetworkClient.send_command({"c": "close"}):
 			_leaving = false
 			_continue_button.disabled = false
+			return
+		SessionConfig.disabled_booster_ids.clear()
 		return
 	MatchResults.match_state = null
 	SessionConfig.players.clear()
@@ -155,6 +157,7 @@ func _on_continue_pressed() -> void:
 	SessionConfig.turn_order_mode = DEFAULT_TURN_ORDER_MODE
 	SessionConfig.first_round_mode = DEFAULT_FIRST_ROUND_MODE
 	SessionConfig.afk_mode = DEFAULT_AFK_MODE
+	SessionConfig.disabled_booster_ids.clear()
 	ChatService.disconnect_chat()
 	print("ENDGAME: история матча очищена, возврат в main")
 	get_tree().change_scene_to_file(MAIN_SCENE)

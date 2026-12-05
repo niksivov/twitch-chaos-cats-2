@@ -6,6 +6,7 @@ extends Node2D
 
 const MAIN_SCENE := "res://scenes/main.tscn"
 const GAME_SCENE := "res://scenes/game.tscn"
+const BOOSTER_ROW_SCENE: PackedScene = preload("res://scenes/booster_settings_row.tscn")
 const DEFAULT_AVATAR: Texture2D = preload("res://assets/avatars/default_avatar.png")
 const UI_FONT: FontFile = preload("res://assets/fonts/RussoOne-Regular.ttf")
 const JOIN_COMMAND := "!join"
@@ -42,10 +43,14 @@ const SETTINGS_ANIM_TIME := 0.22
 @onready var _turn_order_option: OptionButton = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/TurnOrderRow/TurnOrderOption
 @onready var _first_round_option: OptionButton = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/FirstRoundRow/FirstRoundOption
 @onready var _afk_option: OptionButton = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/AfkRow/AfkOption
+@onready var _boosters_header: Label = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/BoostersHeader
+@onready var _boosters_list: VBoxContainer = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/BoostersList
 @onready var _play_button: Button = $UILayer/Root/LobbyWindow/Margin/Content/ButtonsRow/PlayButton
 @onready var _back_button: Button = $UILayer/Root/LobbyWindow/Margin/Content/ButtonsRow/BackButton
 
 var _players: Array[PlayerData] = []
+var _booster_catalog: Array[BoosterData] = []
+var _booster_rows: Dictionary = {}
 var _chat_connected := false
 var _starting := false
 var _leaving := false
@@ -69,6 +74,7 @@ func _ready() -> void:
 	_first_round_option.selected = _clamp_first_round_mode(SessionConfig.first_round_mode)
 	_afk_option.selected = _clamp_afk_mode(SessionConfig.afk_mode)
 	_update_settings_toggle.call_deferred()
+	_build_booster_list()
 	if _online:
 		_setup_online()
 		return
@@ -181,6 +187,10 @@ func _apply_network_state(state: Dictionary) -> void:
 		_first_round_option.selected = first_round_mode
 	if _afk_option.selected != afk_mode:
 		_afk_option.selected = afk_mode
+	if state.has("disabled_booster_ids"):
+		var disabled := _parse_disabled_booster_ids(state.get("disabled_booster_ids"))
+		SessionConfig.disabled_booster_ids.assign(disabled)
+		_apply_booster_checkboxes(disabled)
 
 	var state_players: Array = state.get("players", [])
 	var names: Array[String] = []
@@ -215,6 +225,7 @@ func _send_settings() -> void:
 	if _online:
 		if _syncing or _leaving:
 			return
+		_sync_booster_settings()
 		var turn_seconds := _read_number(_timer_input, DEFAULT_TURN_SECONDS, MIN_TURN_SECONDS, MAX_TURN_SECONDS)
 		var shop_size := _read_number(_boosters_input, DEFAULT_SHOP_SIZE, MIN_SHOP_SIZE, MAX_SHOP_SIZE)
 		var starting_coins := _read_number(
@@ -236,6 +247,7 @@ func _send_settings() -> void:
 			"turn_order_mode": turn_order_mode,
 			"first_round_mode": first_round_mode,
 			"afk_mode": afk_mode,
+			"disabled_booster_ids": SessionConfig.disabled_booster_ids.duplicate(),
 		})
 
 
@@ -326,6 +338,98 @@ func _clamp_afk_mode(mode: int) -> int:
 	return DEFAULT_AFK_MODE
 
 
+# --- Бустеры в пуле ----------------------------------------------------------
+
+## Строит список всех бустеров: по умолчанию включены все, снятые с пула
+## хранятся в SessionConfig.disabled_booster_ids.
+func _build_booster_list() -> void:
+	_booster_catalog = NetProtocol.load_all_boosters()
+	_booster_catalog.sort_custom(
+		func(a: BoosterData, b: BoosterData) -> bool:
+			return a.display_name.naturalnocasecmp_to(b.display_name) < 0
+	)
+	var known := {}
+	for booster in _booster_catalog:
+		known[booster.id] = true
+	var valid_disabled: Array[String] = []
+	for booster_id in SessionConfig.disabled_booster_ids:
+		if known.has(booster_id) and not valid_disabled.has(booster_id):
+			valid_disabled.append(booster_id)
+	# В пуле всегда должен остаться хотя бы один бустер.
+	if not _booster_catalog.is_empty() and valid_disabled.size() >= _booster_catalog.size():
+		valid_disabled.pop_back()
+	SessionConfig.disabled_booster_ids.assign(valid_disabled)
+	for booster in _booster_catalog:
+		var row = BOOSTER_ROW_SCENE.instantiate()
+		_boosters_list.add_child(row)
+		row.setup(booster, not SessionConfig.disabled_booster_ids.has(booster.id))
+		row.booster_toggled.connect(_on_booster_toggled)
+		_booster_rows[booster.id] = row
+	_update_boosters_header()
+
+
+## Обновляет заголовок «Бустеры в пуле (N из M)».
+func _update_boosters_header() -> void:
+	_boosters_header.text = "Бустеры в пуле (%d из %d)" % [
+		_checked_booster_count(), _booster_catalog.size()
+	]
+
+
+func _checked_booster_count() -> int:
+	var count := 0
+	for booster_id in _booster_rows.keys():
+		var row = _booster_rows[booster_id]
+		if row.is_checked():
+			count += 1
+	return count
+
+
+## Снятие галочки сразу убирает бустер из SessionConfig; последний бустер
+## снять нельзя, иначе матч начнётся с пустым магазином.
+func _on_booster_toggled(booster_id: String, enabled: bool) -> void:
+	if not enabled and _checked_booster_count() == 0:
+		var row = _booster_rows.get(booster_id)
+		if row != null:
+			row.set_checked(true)
+		return
+	if enabled:
+		SessionConfig.disabled_booster_ids.erase(booster_id)
+	elif not SessionConfig.disabled_booster_ids.has(booster_id):
+		SessionConfig.disabled_booster_ids.append(booster_id)
+	_update_boosters_header()
+	if _online:
+		_send_settings()
+
+
+## Считывает текущее состояние галочек в SessionConfig перед стартом/отправкой.
+func _sync_booster_settings() -> void:
+	var disabled: Array[String] = []
+	for booster_id in _booster_rows.keys():
+		var row = _booster_rows[booster_id]
+		if not row.is_checked():
+			disabled.append(str(booster_id))
+	SessionConfig.disabled_booster_ids.assign(disabled)
+	_update_boosters_header()
+
+
+func _parse_disabled_booster_ids(value: Variant) -> Array[String]:
+	var result: Array[String] = []
+	if typeof(value) != TYPE_ARRAY:
+		return result
+	for raw_id in value:
+		var booster_id := str(raw_id)
+		if _booster_rows.has(booster_id) and not result.has(booster_id):
+			result.append(booster_id)
+	return result
+
+
+func _apply_booster_checkboxes(disabled: Array[String]) -> void:
+	for booster_id in _booster_rows.keys():
+		var row = _booster_rows[booster_id]
+		row.set_checked(not disabled.has(str(booster_id)))
+	_update_boosters_header()
+
+
 ## Раскрывает или сворачивает панель с настройками матча, увеличивая окно
 ## до всей высоты экрана.
 func _on_settings_toggle_pressed() -> void:
@@ -401,6 +505,10 @@ func _on_play_pressed() -> void:
 		if state_players.size() < MIN_PLAYERS:
 			_status_label.text = "Для старта нужно минимум %d игрока. Сейчас %d." % [MIN_PLAYERS, state_players.size()]
 			return
+		if _checked_booster_count() == 0:
+			_status_label.text = "Включите хотя бы один бустер в настройках."
+			return
+		_sync_booster_settings()
 		var online_turn := _read_number(_timer_input, DEFAULT_TURN_SECONDS, MIN_TURN_SECONDS, MAX_TURN_SECONDS)
 		var online_shop := _read_number(_boosters_input, DEFAULT_SHOP_SIZE, MIN_SHOP_SIZE, MAX_SHOP_SIZE)
 		var online_coins := _read_number(
@@ -421,11 +529,16 @@ func _on_play_pressed() -> void:
 			"turn_order_mode": online_mode,
 			"first_round_mode": online_first_round,
 			"afk_mode": online_afk,
+			"disabled_booster_ids": SessionConfig.disabled_booster_ids.duplicate(),
 		})
 		return
 	if _players.size() < MIN_PLAYERS:
 		_status_label.text = "Для старта нужно минимум %d игрока. Сейчас %d." % [MIN_PLAYERS, _players.size()]
 		return
+	if _checked_booster_count() == 0:
+		_status_label.text = "Включите хотя бы один бустер в настройках."
+		return
+	_sync_booster_settings()
 	var turn_seconds := _read_number(_timer_input, DEFAULT_TURN_SECONDS, MIN_TURN_SECONDS, MAX_TURN_SECONDS)
 	var shop_size := _read_number(_boosters_input, DEFAULT_SHOP_SIZE, MIN_SHOP_SIZE, MAX_SHOP_SIZE)
 	var starting_coins := _read_number(
@@ -455,6 +568,7 @@ func _on_back_pressed() -> void:
 	if _online:
 		_leaving = true
 		_status_label.text = "Возврат…"
+		SessionConfig.disabled_booster_ids.clear()
 		NetworkClient.send_command({"c": "close"})
 		return
 	_leaving = true
@@ -470,6 +584,7 @@ func _on_back_pressed() -> void:
 	SessionConfig.turn_order_mode = DEFAULT_TURN_ORDER_MODE
 	SessionConfig.first_round_mode = DEFAULT_FIRST_ROUND_MODE
 	SessionConfig.afk_mode = DEFAULT_AFK_MODE
+	SessionConfig.disabled_booster_ids.clear()
 	print("LOBBY: лобби сброшено, возврат в main")
 	get_tree().change_scene_to_file(MAIN_SCENE)
 

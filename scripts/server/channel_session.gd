@@ -42,6 +42,8 @@ var starting_coins := DEFAULT_STARTING_COINS
 var turn_order_mode := MatchState.TurnOrderMode.COINS_THEN_WINS
 var afk_mode := MatchState.AfkMode.RANDOM_PURCHASE
 var first_round_mode := MatchState.FirstRoundMode.MANUAL
+## ID бустеров, снятых с пула в настройках лобби.
+var disabled_booster_ids: Array[String] = []
 var phase := "lobby"
 var players: Array[PlayerData] = []
 var match_state: MatchState = null
@@ -88,14 +90,16 @@ func has_clients() -> bool:
 ## Меняет настройки лобби. Сервер сам ограничивает диапазоны.
 ## Стартовые монеты: -1 — значение не передано, 0 — допустимое значение.
 ## Принцип очереди: -1 — значение не передано. Режим АФК: -1 — не передан.
-## Режим первого раунда: -1 — не передан.
+## Режим первого раунда: -1 — не передан. Список снятых бустеров:
+## null — не передан, пустой массив — все бустеры включены.
 func set_settings(
 	new_turn_seconds: int,
 	new_shop_size: int,
 	new_starting_coins: int = -1,
 	new_turn_order_mode: int = -1,
 	new_afk_mode: int = -1,
-	new_first_round_mode: int = -1
+	new_first_round_mode: int = -1,
+	new_disabled_booster_ids: Variant = null
 ) -> void:
 	if phase != "lobby":
 		return
@@ -111,6 +115,8 @@ func set_settings(
 		afk_mode = _normalize_afk_mode(new_afk_mode)
 	if new_first_round_mode >= 0:
 		first_round_mode = _normalize_first_round_mode(new_first_round_mode)
+	if new_disabled_booster_ids != null:
+		disabled_booster_ids = _normalize_disabled_booster_ids(new_disabled_booster_ids)
 	state_changed.emit()
 
 
@@ -131,6 +137,25 @@ func _normalize_first_round_mode(mode: int) -> int:
 	return mode if mode == MatchState.FirstRoundMode.AUTO else MatchState.FirstRoundMode.MANUAL
 
 
+## Оставляет только известные id без дублей. Минимум один бустер должен
+## остаться в пуле, поэтому снять все галочки нельзя.
+func _normalize_disabled_booster_ids(value: Variant) -> Array[String]:
+	var result: Array[String] = []
+	if typeof(value) != TYPE_ARRAY:
+		return result
+	var known := {}
+	for booster in boosters:
+		if booster != null:
+			known[booster.id] = true
+	for raw_id in value:
+		var booster_id := str(raw_id)
+		if known.has(booster_id) and not result.has(booster_id):
+			result.append(booster_id)
+	if not known.is_empty() and result.size() >= known.size():
+		result.pop_back()
+	return result
+
+
 ## Запускает матч из лобби. Клиенты переключатся на игровую сцену по состоянию.
 func start_match(
 	new_turn_seconds: int = 0,
@@ -138,7 +163,8 @@ func start_match(
 	new_starting_coins: int = -1,
 	new_turn_order_mode: int = -1,
 	new_afk_mode: int = -1,
-	new_first_round_mode: int = -1
+	new_first_round_mode: int = -1,
+	new_disabled_booster_ids: Variant = null
 ) -> void:
 	if phase != "lobby":
 		return
@@ -157,8 +183,14 @@ func start_match(
 		afk_mode = _normalize_afk_mode(new_afk_mode)
 	if new_first_round_mode >= 0:
 		first_round_mode = _normalize_first_round_mode(new_first_round_mode)
+	if new_disabled_booster_ids != null:
+		disabled_booster_ids = _normalize_disabled_booster_ids(new_disabled_booster_ids)
+	var enabled_boosters: Array[BoosterData] = []
+	for booster in boosters:
+		if booster != null and not disabled_booster_ids.has(booster.id):
+			enabled_boosters.append(booster)
 	match_state = MatchState.new()
-	match_state.setup(players, boosters, shop_size, starting_coins, turn_order_mode, afk_mode, first_round_mode)
+	match_state.setup(players, enabled_boosters, shop_size, starting_coins, turn_order_mode, afk_mode, first_round_mode)
 	match_state.start_round()
 	phase = "game"
 	_game_generation += 1
@@ -166,8 +198,8 @@ func start_match(
 	_timer_left = 0
 	_pending_command.clear()
 	_awaiting_command = false
-	print("SESSION #%s: старт матча, игроков %d, ход %d с, магазин %d, монеты %d, очередь %d, первый раунд %d, АФК %d" % [
-		channel, players.size(), turn_seconds, shop_size, starting_coins,
+	print("SESSION #%s: старт матча, игроков %d, бустеров %d, ход %d с, магазин %d, монеты %d, очередь %d, первый раунд %d, АФК %d" % [
+		channel, players.size(), enabled_boosters.size(), turn_seconds, shop_size, starting_coins,
 		turn_order_mode, first_round_mode, afk_mode,
 	])
 	state_changed.emit()
@@ -222,6 +254,7 @@ func build_state() -> Dictionary:
 			"turn_order_mode": turn_order_mode,
 			"first_round_mode": first_round_mode,
 			"afk_mode": afk_mode,
+			"disabled_booster_ids": disabled_booster_ids.duplicate(),
 			"chat": _chat_status,
 			"chat_error": _chat_error,
 			"players": serialized_players,

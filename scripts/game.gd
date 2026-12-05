@@ -147,6 +147,12 @@ func _ready() -> void:
 	else:
 		players = _load_players()
 	var boosters := _load_boosters()
+	if _from_lobby and not SessionConfig.disabled_booster_ids.is_empty():
+		var enabled_boosters: Array[BoosterData] = []
+		for booster in boosters:
+			if booster != null and not SessionConfig.disabled_booster_ids.has(booster.id):
+				enabled_boosters.append(booster)
+		boosters = enabled_boosters
 	if players.is_empty():
 		push_error("Game: не удалось загрузить игроков")
 		return

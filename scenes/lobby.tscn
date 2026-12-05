@@ -482,6 +482,26 @@ popup/item_2/text = "Исключение из игры"
 popup/item_2/id = 2
 selected = 0
 
+[node name="BoostersDivider" type="TextureRect" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel"]
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_divider")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="BoostersHeader" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 16
+text = "Бустеры в пуле"
+autowrap_mode = 3
+
+[node name="BoostersList" type="VBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
 [node name="Divider" type="TextureRect" parent="UILayer/Root/LobbyWindow/Margin/Content"]
 custom_minimum_size = Vector2(0, 3)
 layout_mode = 2
