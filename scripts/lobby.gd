@@ -269,7 +269,7 @@ func _style_afk_popup() -> void:
 func _style_option_popup(option: OptionButton) -> void:
 	var popup := option.get_popup()
 	popup.add_theme_font_override("font", UI_FONT)
-	popup.add_theme_font_size_override("font_size", 20)
+	popup.add_theme_font_size_override("font_size", 16)
 	popup.add_theme_color_override("font_color", Color.WHITE)
 	popup.add_theme_color_override("font_hover_color", Color.WHITE)
 	popup.add_theme_color_override("font_accelerator_color", Color(1, 1, 1, 0.6))
