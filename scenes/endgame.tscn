@@ -499,50 +499,6 @@ mouse_filter = 2
 theme_override_constants/separation = 8
 alignment = 1
 
-[node name="RankingTitle" type="Label" parent="UILayer/Root/Table/Content/Columns/RankingColumn"]
-custom_minimum_size = Vector2(0, 22)
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.78, 0.66, 1, 1)
-theme_override_fonts/font = ExtResource("4_font")
-theme_override_font_sizes/font_size = 16
-text = "ОСТАЛЬНЫЕ УЧАСТНИКИ"
-
-[node name="HeaderRow" type="HBoxContainer" parent="UILayer/Root/Table/Content/Columns/RankingColumn"]
-custom_minimum_size = Vector2(0, 22)
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 12
-
-[node name="PlayerHeader" type="Label" parent="UILayer/Root/Table/Content/Columns/RankingColumn/HeaderRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.68, 0.58, 0.86, 1)
-theme_override_fonts/font = ExtResource("4_font")
-theme_override_font_sizes/font_size = 12
-text = "УЧАСТНИК"
-
-[node name="WinsHeader" type="Label" parent="UILayer/Root/Table/Content/Columns/RankingColumn/HeaderRow"]
-custom_minimum_size = Vector2(90, 0)
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.68, 0.58, 0.86, 1)
-theme_override_fonts/font = ExtResource("4_font")
-theme_override_font_sizes/font_size = 12
-text = "ПОБЕДЫ"
-horizontal_alignment = 1
-
-[node name="CoinsHeader" type="Label" parent="UILayer/Root/Table/Content/Columns/RankingColumn/HeaderRow"]
-custom_minimum_size = Vector2(100, 0)
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.68, 0.58, 0.86, 1)
-theme_override_fonts/font = ExtResource("4_font")
-theme_override_font_sizes/font_size = 12
-text = "МОНЕТЫ"
-horizontal_alignment = 1
-
 [node name="Rows" type="VBoxContainer" parent="UILayer/Root/Table/Content/Columns/RankingColumn"]
 layout_mode = 2
 size_flags_horizontal = 3
