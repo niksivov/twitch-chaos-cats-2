@@ -962,7 +962,11 @@ func _on_network_state(state: Dictionary) -> void:
 	var match_data: Dictionary = state.get("match", {})
 	if str(match_data.get("phase", "")) == "scoring":
 		_online_scoring_active = true
-	if _online_scoring_active or _online_event_running or _online_draining:
+	if _online_event_running or _online_draining:
+		return
+	# Состояние до наград можно показать: на экране ещё нет итогов раунда.
+	# Состояние с наградами ждёт поп-апа подсчёта очков.
+	if _online_scoring_active and _match.round_resolved:
 		return
 	_update_ui()
 
@@ -1096,7 +1100,9 @@ func _handle_online_purchase(data: Dictionary) -> void:
 	# очищенный слот магазина и ход следующего игрока.
 	if _online_state_count == state_mark:
 		await _wait_for_online_state(state_mark, 2.0)
-	if is_inside_tree():
+	# Если раунд уже завершён, итоги покажет поп-ап подсчёта очков,
+	# а не обновление игрового экрана.
+	if is_inside_tree() and not _match.round_resolved:
 		_update_ui()
 
 
@@ -1124,7 +1130,6 @@ func _handle_online_scoring(data: Dictionary) -> void:
 
 
 func _handle_online_round_results(data: Dictionary) -> void:
-	_online_scoring_active = false
 	_clear_booster_info()
 	var winners: Array[PlayerData] = []
 	for player_id in data.get("winners", []):
@@ -1150,6 +1155,7 @@ func _handle_online_round_results(data: Dictionary) -> void:
 	_booster_tooltip.hide_tooltip()
 	_round_results_popup.show_results(winners, losers, changes)
 	await _round_results_popup.display_finished
+	_online_scoring_active = false
 	if is_inside_tree():
 		_update_ui()
 
