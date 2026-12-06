@@ -68,6 +68,7 @@ const SECTION_CORNER_RADIUS := 12
 @onready var _avatar: TextureRect = $Content/Stack/AvatarFrame/Avatar
 @onready var _avatar_frame: Panel = $Content/Stack/AvatarFrame
 @onready var _nickname: Label = $Content/Stack/Nickname
+@onready var _result_label: Label = $Content/Stack/Result
 @onready var _cells: Array[VBoxContainer] = [
 	$Content/Stack/Grid/Cell1,
 	$Content/Stack/Grid/Cell2,
@@ -120,6 +121,9 @@ var _tint_bg := Color.TRANSPARENT
 var _tint_border := Color.WHITE
 var _focused := false
 var _focus_tween: Tween
+var _filled_booster_count := 0
+var _applied_booster_count := 0
+var _result_percent := 0.0
 
 
 func _ready() -> void:
@@ -219,22 +223,33 @@ func _tint_panel(panel: Panel, bg: Color, border: Color) -> void:
 
 
 func _apply_boosters() -> void:
+	_filled_booster_count = 0
+	var result_multiplier := 1.0
 	for index in _icons.size():
 		var icon: Texture2D = booster_icons[index] if index < booster_icons.size() else null
 		_icons[index].texture = icon
 		var description: String = booster_descriptions[index] if index < booster_descriptions.size() else ""
 		_description_labels[index].text = description if icon else ""
 		if icon:
+			_filled_booster_count += 1
 			var bonus: float = booster_bonuses[index] if index < booster_bonuses.size() else 0.0
 			var bonus_sign := "+" if bonus >= 0.0 else ""
 			_bonus_labels[index].text = "%s%s%%" % [bonus_sign, _format_bonus(bonus)]
+			result_multiplier *= 1.0 + bonus / 100.0
 		else:
 			_bonus_labels[index].text = ""
+	_result_percent = (result_multiplier - 1.0) * 100.0
+	_update_result_text()
 	reset_bonus_colors()
 
 
 ## Сбрасывает бонусы в белый цвет — эффекты ещё не применены.
 func reset_bonus_colors() -> void:
+	_applied_booster_count = 0
+	_result_label.scale = Vector2.ONE
+	# Игрок без бустеров ничего не применяет — его вклад сразу итоговый.
+	var result_color := BONUS_APPLIED_COLOR if _filled_booster_count == 0 else BONUS_PENDING_COLOR
+	_result_label.add_theme_color_override("font_color", result_color)
 	for label in _bonus_labels:
 		label.add_theme_color_override("font_color", BONUS_PENDING_COLOR)
 		label.scale = Vector2.ONE
@@ -245,6 +260,8 @@ func reset_bonus_colors() -> void:
 ## Красит бонус указанной ячейки в зелёный — эффект применён.
 func mark_bonus_applied(index: int) -> void:
 	if index < 0 or index >= _bonus_labels.size():
+		return
+	if _icons[index].texture == null:
 		return
 	var label: Label = _bonus_labels[index]
 	label.pivot_offset = label.size * 0.5
@@ -258,10 +275,34 @@ func mark_bonus_applied(index: int) -> void:
 	frame.modulate = Color(1.65, 1.65, 1.65, 1)
 	var frame_tween := create_tween()
 	frame_tween.tween_property(frame, "modulate", Color.WHITE, 0.35)
+	_applied_booster_count += 1
+	if _applied_booster_count >= _filled_booster_count:
+		_play_result_applied()
 
 
 func _apply_bonus_color(color: Color, label: Label) -> void:
 	label.add_theme_color_override("font_color", color)
+
+
+## Подсвечивает итоговый вклад игрока, когда применены все его бустеры.
+func _play_result_applied() -> void:
+	var color_tween := create_tween()
+	color_tween.tween_method(_apply_result_color, BONUS_PENDING_COLOR, BONUS_APPLIED_COLOR, 0.22)
+	_result_label.pivot_offset = _result_label.size * 0.5
+	_result_label.scale = Vector2(1.2, 1.2)
+	var scale_tween := create_tween()
+	scale_tween.tween_property(_result_label, "scale", Vector2.ONE, 0.25) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _apply_result_color(color: Color) -> void:
+	_result_label.add_theme_color_override("font_color", color)
+
+
+func _update_result_text() -> void:
+	var rounded := snappedf(_result_percent, 0.1)
+	var sign := "+" if rounded >= 0.0 else ""
+	_result_label.text = "%s%s%%" % [sign, _format_bonus(rounded)]
 
 
 ## Очищает колонку для скрытого слота.
@@ -275,6 +316,8 @@ func clear() -> void:
 	booster_icons = empty_icons
 	booster_bonuses = empty_bonuses
 	booster_descriptions = empty_descriptions
+	_result_percent = 0.0
+	_update_result_text()
 	clear_focus()
 
 
