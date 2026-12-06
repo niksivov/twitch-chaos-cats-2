@@ -6,10 +6,10 @@
 script = ExtResource("1_script")
 id = "chopsticks"
 display_name = "Палочки для еды"
-description = "1.5% за каждый зеленый бустер у союзников"
+description = "3% за каждый зеленый бустер у союзников"
 icon_path = "res://assets/boosters/chopsticks.png"
 price = 6
 bonus_percent = 0
 bonus_per_ally_colors = 2
-bonus_per_ally_color_percent = 1.5
+bonus_per_ally_color_percent = 3.0
 colors = 2

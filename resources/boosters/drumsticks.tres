@@ -6,11 +6,11 @@
 script = ExtResource("1_script")
 id = "drumsticks"
 display_name = "Барабанные палочки"
-description = "1% за каждый зеленый бустер у союзников"
+description = "2% за каждый зеленый бустер у союзников"
 icon_path = "res://assets/boosters/drumsticks.png"
 price = 4
 bonus_percent = 0
 bonus_per_ally_colors = 2
-bonus_per_ally_color_percent = 1.0
+bonus_per_ally_color_percent = 2.0
 colors = 2
 returns_copy_to_pool = false

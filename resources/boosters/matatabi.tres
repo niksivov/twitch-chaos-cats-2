@@ -6,10 +6,10 @@
 script = ExtResource("1_script")
 id = "matatabi"
 display_name = "Палочки мататаби"
-description = "0.5% за каждый зеленый бустер у союзников"
+description = "1% за каждый зеленый бустер у союзников"
 icon_path = "res://assets/boosters/matatabi.png"
 price = 2
 bonus_percent = 0
 bonus_per_ally_colors = 2
-bonus_per_ally_color_percent = 0.5
+bonus_per_ally_color_percent = 1.0
 colors = 2
