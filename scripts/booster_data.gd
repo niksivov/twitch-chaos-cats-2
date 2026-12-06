@@ -239,7 +239,8 @@ func roll_bonus_percent(maximize: bool = false) -> float:
 	if maximize:
 		return max_value
 	var steps := maxi(0, roundi((max_value - min_value) * 10.0))
-	return min_value + float(randi_range(0, steps)) / 10.0
+	# Диапазон может начинаться не с шага сетки (например, 0.75): не выходим за максимум.
+	return minf(min_value + float(randi_range(0, steps)) / 10.0, max_value)
 
 
 ## Итоговый бонус с учётом команды владельца, побед противоположной команды
