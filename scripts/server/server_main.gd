@@ -191,6 +191,7 @@ func _handle_command(peer_id: int, message: Dictionary) -> void:
 				int(message.get("turn_order_mode", -1)),
 				int(message.get("afk_mode", -1)),
 				int(message.get("first_round_mode", -1)),
+				int(message.get("team_mode", -1)),
 				message.get("disabled_booster_ids", null)
 			)
 		"start":
@@ -201,6 +202,7 @@ func _handle_command(peer_id: int, message: Dictionary) -> void:
 				int(message.get("turn_order_mode", -1)),
 				int(message.get("afk_mode", -1)),
 				int(message.get("first_round_mode", -1)),
+				int(message.get("team_mode", -1)),
 				message.get("disabled_booster_ids", null)
 			)
 		"close":

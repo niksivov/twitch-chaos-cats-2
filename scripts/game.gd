@@ -136,6 +136,7 @@ func _ready() -> void:
 	var turn_order_mode := MatchState.TurnOrderMode.COINS_THEN_WINS
 	var afk_mode := MatchState.AfkMode.RANDOM_PURCHASE
 	var first_round_mode := MatchState.FirstRoundMode.MANUAL
+	var team_mode := MatchState.TeamMode.CHANGE_EACH_ROUND
 	if _from_lobby:
 		_turn_seconds = clampi(SessionConfig.turn_seconds, MIN_TURN_SECONDS, MAX_TURN_SECONDS)
 		_shop_size = clampi(SessionConfig.shop_size, 1, SHOP_SIZE)
@@ -143,6 +144,7 @@ func _ready() -> void:
 		turn_order_mode = SessionConfig.turn_order_mode
 		afk_mode = SessionConfig.afk_mode
 		first_round_mode = SessionConfig.first_round_mode
+		team_mode = SessionConfig.team_mode
 		players.assign(SessionConfig.players)
 	else:
 		players = _load_players()
@@ -160,14 +162,15 @@ func _ready() -> void:
 		push_error("Game: не удалось загрузить бустеры")
 		return
 	_match.setup(
-		players, boosters, _shop_size, _starting_coins, turn_order_mode, afk_mode, first_round_mode
+		players, boosters, _shop_size, _starting_coins, turn_order_mode, afk_mode, first_round_mode,
+		team_mode
 	)
 	_match.start_round()
 	_update_ui()
 	if _from_lobby:
-		print("MATCH START: players=%d boosters=%d turn=%ds shop=%d coins=%d turn_order=%d first_round=%d afk=%d (lobby)" % [
+		print("MATCH START: players=%d boosters=%d turn=%ds shop=%d coins=%d turn_order=%d first_round=%d afk=%d teams=%d (lobby)" % [
 			players.size(), boosters.size(), _turn_seconds, _shop_size, _starting_coins,
-			turn_order_mode, first_round_mode, afk_mode,
+			turn_order_mode, first_round_mode, afk_mode, team_mode,
 		])
 	else:
 		print("MATCH START: players=%d boosters=%d turn_delay=%.1f" % [players.size(), boosters.size(), _turn_delay])

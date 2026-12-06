@@ -16,6 +16,8 @@ static var turn_order_mode: int = MatchState.TurnOrderMode.COINS_THEN_WINS
 static var afk_mode: int = MatchState.AfkMode.RANDOM_PURCHASE
 ## 0 — ручной первый раунд; 1 — автоматический (пустой магазин и автопокупки).
 static var first_round_mode: int = MatchState.FirstRoundMode.MANUAL
+## 0 — команды меняются каждый раунд; 1 — не меняются до конца игры.
+static var team_mode: int = MatchState.TeamMode.CHANGE_EACH_ROUND
 ## ID бустеров, снятых с пула в настройках лобби. Пустой список — все включены.
 static var disabled_booster_ids: Array[String] = []
 static var players: Array[PlayerData] = []

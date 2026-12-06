@@ -23,6 +23,7 @@ const MAX_STARTING_COINS := 27
 const DEFAULT_TURN_ORDER_MODE := MatchState.TurnOrderMode.COINS_THEN_WINS
 const DEFAULT_AFK_MODE := MatchState.AfkMode.RANDOM_PURCHASE
 const DEFAULT_FIRST_ROUND_MODE := MatchState.FirstRoundMode.MANUAL
+const DEFAULT_TEAM_MODE := MatchState.TeamMode.CHANGE_EACH_ROUND
 const WINDOW_HEIGHT_COLLAPSED := 580.0
 const WINDOW_MARGIN_VERTICAL := 144.0
 const CONTENT_SEPARATION := 12.0
@@ -43,6 +44,7 @@ const SETTINGS_ANIM_TIME := 0.22
 @onready var _turn_order_option: OptionButton = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/TurnOrderRow/TurnOrderOption
 @onready var _first_round_option: OptionButton = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/FirstRoundRow/FirstRoundOption
 @onready var _afk_option: OptionButton = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/AfkRow/AfkOption
+@onready var _teams_option: OptionButton = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/TeamsRow/TeamsOption
 @onready var _boosters_header: Label = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/BoostersHeader
 @onready var _boosters_list: VBoxContainer = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/BoostersList
 @onready var _play_button: Button = $UILayer/Root/LobbyWindow/Margin/Content/ButtonsRow/PlayButton
@@ -67,12 +69,15 @@ func _ready() -> void:
 	_turn_order_option.item_selected.connect(_on_turn_order_selected)
 	_first_round_option.item_selected.connect(_on_first_round_selected)
 	_afk_option.item_selected.connect(_on_afk_selected)
+	_teams_option.item_selected.connect(_on_teams_selected)
 	_style_turn_order_popup()
 	_style_first_round_popup()
 	_style_afk_popup()
+	_style_teams_popup()
 	_turn_order_option.selected = _clamp_turn_order_mode(SessionConfig.turn_order_mode)
 	_first_round_option.selected = _clamp_first_round_mode(SessionConfig.first_round_mode)
 	_afk_option.selected = _clamp_afk_mode(SessionConfig.afk_mode)
+	_teams_option.selected = _clamp_team_mode(SessionConfig.team_mode)
 	_update_settings_toggle.call_deferred()
 	_build_booster_list()
 	if _online:
@@ -167,6 +172,7 @@ func _apply_network_state(state: Dictionary) -> void:
 		int(state.get("first_round_mode", SessionConfig.first_round_mode))
 	)
 	var afk_mode := _clamp_afk_mode(int(state.get("afk_mode", SessionConfig.afk_mode)))
+	var team_mode := _clamp_team_mode(int(state.get("team_mode", SessionConfig.team_mode)))
 	SessionConfig.channel = channel
 	SessionConfig.max_players = max_players
 	SessionConfig.turn_seconds = turn_seconds
@@ -175,6 +181,7 @@ func _apply_network_state(state: Dictionary) -> void:
 	SessionConfig.turn_order_mode = turn_order_mode
 	SessionConfig.first_round_mode = first_round_mode
 	SessionConfig.afk_mode = afk_mode
+	SessionConfig.team_mode = team_mode
 	if not _timer_input.has_focus():
 		_timer_input.text = str(turn_seconds)
 	if not _boosters_input.has_focus():
@@ -187,6 +194,8 @@ func _apply_network_state(state: Dictionary) -> void:
 		_first_round_option.selected = first_round_mode
 	if _afk_option.selected != afk_mode:
 		_afk_option.selected = afk_mode
+	if _teams_option.selected != team_mode:
+		_teams_option.selected = team_mode
 	if state.has("disabled_booster_ids"):
 		var disabled := _parse_disabled_booster_ids(state.get("disabled_booster_ids"))
 		SessionConfig.disabled_booster_ids.assign(disabled)
@@ -234,6 +243,7 @@ func _send_settings() -> void:
 		var turn_order_mode := _clamp_turn_order_mode(_turn_order_option.selected)
 		var first_round_mode := _clamp_first_round_mode(_first_round_option.selected)
 		var afk_mode := _clamp_afk_mode(_afk_option.selected)
+		var team_mode := _clamp_team_mode(_teams_option.selected)
 		_syncing = true
 		_timer_input.text = str(turn_seconds)
 		_boosters_input.text = str(shop_size)
@@ -247,6 +257,7 @@ func _send_settings() -> void:
 			"turn_order_mode": turn_order_mode,
 			"first_round_mode": first_round_mode,
 			"afk_mode": afk_mode,
+			"team_mode": team_mode,
 			"disabled_booster_ids": SessionConfig.disabled_booster_ids.duplicate(),
 		})
 
@@ -276,6 +287,11 @@ func _style_first_round_popup() -> void:
 ## Оформляет выпадающий список АФК в стиле остальных полей.
 func _style_afk_popup() -> void:
 	_style_option_popup(_afk_option)
+
+
+## Оформляет выпадающий список команд в стиле остальных полей.
+func _style_teams_popup() -> void:
+	_style_option_popup(_teams_option)
 
 
 func _style_option_popup(option: OptionButton) -> void:
@@ -324,6 +340,13 @@ func _on_afk_selected(index: int) -> void:
 		_send_settings()
 
 
+## Выбор режима команд: сразу сохраняется в сессии и уходит на сервер.
+func _on_teams_selected(index: int) -> void:
+	SessionConfig.team_mode = _clamp_team_mode(index)
+	if _online:
+		_send_settings()
+
+
 func _clamp_turn_order_mode(mode: int) -> int:
 	return mode if mode == MatchState.TurnOrderMode.WINS_THEN_COINS else DEFAULT_TURN_ORDER_MODE
 
@@ -336,6 +359,10 @@ func _clamp_afk_mode(mode: int) -> int:
 	if mode == MatchState.AfkMode.SKIP or mode == MatchState.AfkMode.ELIMINATE:
 		return mode
 	return DEFAULT_AFK_MODE
+
+
+func _clamp_team_mode(mode: int) -> int:
+	return mode if mode == MatchState.TeamMode.STATIC else DEFAULT_TEAM_MODE
 
 
 # --- Бустеры в пуле ----------------------------------------------------------
@@ -517,6 +544,7 @@ func _on_play_pressed() -> void:
 		var online_mode := _clamp_turn_order_mode(_turn_order_option.selected)
 		var online_first_round := _clamp_first_round_mode(_first_round_option.selected)
 		var online_afk := _clamp_afk_mode(_afk_option.selected)
+		var online_teams := _clamp_team_mode(_teams_option.selected)
 		_timer_input.text = str(online_turn)
 		_boosters_input.text = str(online_shop)
 		_coins_input.text = str(online_coins)
@@ -529,6 +557,7 @@ func _on_play_pressed() -> void:
 			"turn_order_mode": online_mode,
 			"first_round_mode": online_first_round,
 			"afk_mode": online_afk,
+			"team_mode": online_teams,
 			"disabled_booster_ids": SessionConfig.disabled_booster_ids.duplicate(),
 		})
 		return
@@ -553,10 +582,12 @@ func _on_play_pressed() -> void:
 	SessionConfig.turn_order_mode = _clamp_turn_order_mode(_turn_order_option.selected)
 	SessionConfig.first_round_mode = _clamp_first_round_mode(_first_round_option.selected)
 	SessionConfig.afk_mode = _clamp_afk_mode(_afk_option.selected)
+	SessionConfig.team_mode = _clamp_team_mode(_teams_option.selected)
 	_starting = true
-	print("LOBBY: старт матча, игроков %d, ход %d с, магазин %d, монеты %d, очередь %d, первый раунд %d, АФК %d" % [
+	print("LOBBY: старт матча, игроков %d, ход %d с, магазин %d, монеты %d, очередь %d, первый раунд %d, АФК %d, команды %d" % [
 		_players.size(), turn_seconds, shop_size, starting_coins,
 		SessionConfig.turn_order_mode, SessionConfig.first_round_mode, SessionConfig.afk_mode,
+		SessionConfig.team_mode,
 	])
 	get_tree().change_scene_to_file(GAME_SCENE)
 
@@ -584,6 +615,7 @@ func _on_back_pressed() -> void:
 	SessionConfig.turn_order_mode = DEFAULT_TURN_ORDER_MODE
 	SessionConfig.first_round_mode = DEFAULT_FIRST_ROUND_MODE
 	SessionConfig.afk_mode = DEFAULT_AFK_MODE
+	SessionConfig.team_mode = DEFAULT_TEAM_MODE
 	SessionConfig.disabled_booster_ids.clear()
 	print("LOBBY: лобби сброшено, возврат в main")
 	get_tree().change_scene_to_file(MAIN_SCENE)

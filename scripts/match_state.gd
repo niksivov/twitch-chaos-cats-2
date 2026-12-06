@@ -35,6 +35,14 @@ enum FirstRoundMode {
 	AUTO,
 }
 
+## Как формируются команды.
+## CHANGE_EACH_ROUND — случайное деление в начале каждого раунда;
+## STATIC — случайное деление только в первом раунде, дальше составы не меняются.
+enum TeamMode {
+	CHANGE_EACH_ROUND,
+	STATIC,
+}
+
 const START_SCORE := 1000000
 const START_COINS := 7
 const MIN_START_COINS := 6
@@ -55,6 +63,7 @@ var shop_size: int = 8
 var turn_order_mode: int = TurnOrderMode.COINS_THEN_WINS
 var afk_mode: int = AfkMode.RANDOM_PURCHASE
 var first_round_mode: int = FirstRoundMode.MANUAL
+var team_mode: int = TeamMode.CHANGE_EACH_ROUND
 var round_number: int = 0
 var turn_order: Array[PlayerData] = []
 var turn_index: int = 0
@@ -88,7 +97,8 @@ func setup(
 	new_starting_coins: int = START_COINS,
 	new_turn_order_mode: int = TurnOrderMode.COINS_THEN_WINS,
 	new_afk_mode: int = AfkMode.RANDOM_PURCHASE,
-	new_first_round_mode: int = FirstRoundMode.MANUAL
+	new_first_round_mode: int = FirstRoundMode.MANUAL,
+	new_team_mode: int = TeamMode.CHANGE_EACH_ROUND
 ) -> void:
 	players.assign(new_players)
 	if new_turn_order_mode == TurnOrderMode.WINS_THEN_COINS:
@@ -97,6 +107,7 @@ func setup(
 		turn_order_mode = TurnOrderMode.COINS_THEN_WINS
 	afk_mode = _normalize_afk_mode(new_afk_mode)
 	first_round_mode = _normalize_first_round_mode(new_first_round_mode)
+	team_mode = _normalize_team_mode(new_team_mode)
 	pool.clear()
 	_auto_pool.clear()
 	for booster in all_boosters:
@@ -151,6 +162,11 @@ func _normalize_first_round_mode(mode: int) -> int:
 	return mode if mode == FirstRoundMode.AUTO else FirstRoundMode.MANUAL
 
 
+## Ограничивает режим команд двумя допустимыми значениями.
+func _normalize_team_mode(mode: int) -> int:
+	return mode if mode == TeamMode.STATIC else TeamMode.CHANGE_EACH_ROUND
+
+
 ## Идёт ли автоматический первый раунд.
 func is_auto_first_round() -> bool:
 	return round_number == 1 and first_round_mode == FirstRoundMode.AUTO
@@ -175,7 +191,12 @@ func start_round() -> void:
 		game_winner = active_players[0] if not active_players.is_empty() else _choose_winner_by_wins(players)
 		phase = Phase.GAME_OVER
 		return
-	_assign_teams()
+	# При постоянных командах состав задаётся только в первом раунде.
+	# Выбывшие за АФК всё равно убираются из команды и очереди.
+	if team_mode == TeamMode.CHANGE_EACH_ROUND or round_number == 1:
+		_assign_teams()
+	else:
+		_clear_eliminated_teams()
 	_build_turn_order()
 	if is_auto_first_round():
 		# В автоматическом первом раунде магазин пустой: каждый игрок
@@ -1096,7 +1117,7 @@ func _advance_turn() -> void:
 ## Делит игроков на две команды случайным образом, но максимально поровну:
 ## при чётном числе — равные составы, при нечётном — лишний игрок достаётся
 ## случайной команде (например, 5 игроков делятся как 3 против 2 или 2 против 3).
-## Вызывается заново в начале каждого раунда, поэтому составы каждый раунд новые.
+## Вызывается в начале каждого раунда либо только в первом — по настройке team_mode.
 func _assign_teams() -> void:
 	var active_players := _get_active_players()
 	var shuffled: Array[PlayerData] = []
@@ -1107,6 +1128,11 @@ func _assign_teams() -> void:
 		team1_count += 1
 	for index in shuffled.size():
 		shuffled[index].team = 1 if index < team1_count else 2
+	_clear_eliminated_teams()
+
+
+## Убирает выбывших игроков из команд и очереди, не трогая остальные составы.
+func _clear_eliminated_teams() -> void:
 	for player in players:
 		if player.eliminated:
 			player.team = 0
