@@ -6,13 +6,13 @@
 script = ExtResource("1_script")
 id = "beyblade"
 display_name = "Волчок"
-description = "От 0.4% до 0.6% за каждый Ваш бустер"
+description = "От 1% до 1.5% за каждый Ваш бустер"
 icon_path = "res://assets/boosters/beyblade.png"
 price = 2
 bonus_percent = 0
 random_bonus = true
-bonus_min_percent = 0.4
-bonus_max_percent = 0.6
+bonus_min_percent = 1.0
+bonus_max_percent = 1.5
 bonus_per_owner_booster = true
 colors = 1
 returns_copy_to_pool = false
