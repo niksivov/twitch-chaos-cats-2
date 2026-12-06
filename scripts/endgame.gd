@@ -105,8 +105,9 @@ func _setup_online() -> void:
 		player.eliminated = bool(info.get("eliminated", false))
 		player.nick_color = NetProtocol.color_from_hex(str(info.get("color", "")))
 		var avatar_index := int(info.get("avatar_index", 0))
+		player.avatar_slot = int(info.get("avatar_slot", 0))
 		player.avatar_index = avatar_index
-		player.avatar = PlayerAvatars.get_avatar(avatar_index - 1) if avatar_index > 0 else null
+		player.avatar = PlayerAvatars.get_avatar_by_number(avatar_index)
 		if player.avatar == null and bool(info.get("avatar", false)):
 			player.avatar = DEFAULT_AVATAR
 		view.players.append(player)

@@ -34,8 +34,10 @@ enum RoundResult {
 ## Уникальный цвет ника; задаётся при старте матча.
 @export var nick_color: Color = Color.WHITE
 @export var avatar: Texture2D
-## Номер аватара, выданного при подключении (1–8; 0 — без аватара).
-@export_range(0, 8, 1) var avatar_index: int = 0
+## Место регистрации (1–8): определяет доступный игроку набор аватаров.
+@export_range(0, 8, 1) var avatar_slot: int = 0
+## Номер текущего аватара в каталоге (1–9; 0 — без аватара).
+@export_range(0, 9, 1) var avatar_index: int = 0
 ## 0 — команда ещё не назначена, 1 или 2 — номер команды.
 @export_range(0, 2, 1) var team: int = 0
 @export var coins: int = 7
@@ -76,6 +78,17 @@ var losses: int:
 func assign_round(team_number: int, turn: int) -> void:
 	team = team_number
 	turn_number = turn
+
+
+## Переключает номер аватара на следующий в наборе этого места регистрации.
+## Возвращает true, если номер изменился. Текстуру загружает вызывающий:
+## серверу она не нужна.
+func cycle_avatar_index() -> bool:
+	var next := PlayerAvatars.next_avatar_number(avatar_slot, avatar_index)
+	if next <= 0 or next == avatar_index:
+		return false
+	avatar_index = next
+	return true
 
 
 ## Записывает результат раунда (1–9). Возвращает false, если раунд или

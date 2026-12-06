@@ -29,6 +29,7 @@ const TIMER_VALUE := 1.0
 const ENDGAME_SCENE := "res://scenes/endgame.tscn"
 const LOBBY_SCENE := "res://scenes/lobby.tscn"
 const DEFAULT_AVATAR: Texture2D = preload("res://assets/avatars/default_avatar.png")
+const AVATAR_COMMAND := "!avatar"
 
 var _match := MatchState.new()
 var _autoplay_running := false
@@ -901,8 +902,9 @@ func _ingest_online_state(state: Dictionary) -> void:
 		player.eliminated = bool(info.get("eliminated", false))
 		player.nick_color = NetProtocol.color_from_hex(str(info.get("color", "")))
 		var avatar_index := int(info.get("avatar_index", 0))
+		player.avatar_slot = int(info.get("avatar_slot", 0))
 		player.avatar_index = avatar_index
-		player.avatar = PlayerAvatars.get_avatar(avatar_index - 1) if avatar_index > 0 else null
+		player.avatar = PlayerAvatars.get_avatar_by_number(avatar_index)
 		if player.avatar == null and bool(info.get("avatar", false)):
 			player.avatar = DEFAULT_AVATAR
 		view_players.append(player)
@@ -960,6 +962,8 @@ func _on_network_state(state: Dictionary) -> void:
 	var turn_marker := _online_turn_marker()
 	_online_state_count += 1
 	_ingest_online_state(state)
+	# Смена аватара по !avatar видна сразу, даже если сейчас идёт поп-ап.
+	_refresh_avatars()
 	if turn_marker != _online_turn_marker():
 		_clear_booster_info()
 	var match_data: Dictionary = state.get("match", {})
@@ -1220,6 +1224,10 @@ func _on_chat_message(login: String, display_name: String, user_id: String, text
 	if _from_lobby and not _resetting and text.strip_edges().to_lower() == "!reset" and _is_streamer(login):
 		_reset_to_lobby()
 		return
+	# !avatar работает у любого зарегистрированного игрока в любой момент игры.
+	if _from_lobby and not _resetting and text.strip_edges().to_lower() == AVATAR_COMMAND:
+		_cycle_player_avatar(login, user_id)
+		return
 	if _from_lobby and _awaiting_command and text.strip_edges().begins_with("?"):
 		_try_show_booster_info(text)
 		return
@@ -1258,6 +1266,46 @@ func _is_streamer(login: String) -> bool:
 	if channel.is_empty():
 		return false
 	return login.strip_edges().to_lower() == channel
+
+
+## !avatar: переключает аватар зарегистрированного игрока на следующий в наборе.
+func _cycle_player_avatar(login: String, user_id: String) -> void:
+	var player := _find_player_by_chat(login, user_id)
+	if player == null or not player.cycle_avatar_index():
+		return
+	player.avatar = PlayerAvatars.get_avatar_by_number(player.avatar_index)
+	if player.avatar == null:
+		player.avatar = DEFAULT_AVATAR
+	_refresh_avatars()
+	print("CHAT: %s сменил аватар на #%d (!avatar)" % [player.nickname, player.avatar_index])
+
+
+func _find_player_by_chat(login: String, user_id: String) -> PlayerData:
+	var uid := user_id.strip_edges()
+	if not uid.is_empty():
+		for player in _match.players:
+			if player.twitch_id == uid:
+				return player
+	var login_lower := login.strip_edges().to_lower()
+	if login_lower.is_empty():
+		return null
+	for player in _match.players:
+		if player.twitch_login == login_lower:
+			return player
+	return null
+
+
+## Обновляет только аватары на карточках, не перестраивая остальной UI.
+func _refresh_avatars() -> void:
+	for slot in _order_slots:
+		if slot.player != null:
+			slot.avatar_texture = slot.player.avatar
+	for card in _team1_cards:
+		if card.player != null:
+			card.avatar_texture = card.player.avatar
+	for card in _team2_cards:
+		if card.player != null:
+			card.avatar_texture = card.player.avatar
 
 
 ## Возвращает в лобби с теми же игроками и настройками; чат остаётся подключённым.

@@ -290,6 +290,7 @@ func _serialize_player(player: PlayerData) -> Dictionary:
 		"eliminated": player.eliminated,
 		"color": NetProtocol.color_to_hex(player.nick_color),
 		"avatar": player.avatar != null,
+		"avatar_slot": player.avatar_slot,
 		"avatar_index": player.avatar_index,
 	}
 
@@ -376,14 +377,21 @@ func _on_chat_error(message: String) -> void:
 func _on_chat_message(login: String, display_name: String, user_id: String, text: String) -> void:
 	var command := text.strip_edges()
 	if phase == "lobby":
-		if command.to_lower() == "!join":
+		var lobby_command := command.to_lower()
+		if lobby_command == "!join":
 			_add_player(login, display_name, user_id)
+		elif lobby_command == "!avatar":
+			_cycle_player_avatar(login, user_id)
 		return
 	if phase != "game":
 		return
 	# Стример может вернуть игру в лобби в любой момент игровой сцены.
 	if command.to_lower() == "!reset" and _is_streamer(login):
 		_reset_to_lobby()
+		return
+	# !avatar работает у любого зарегистрированного игрока в любой момент игры.
+	if command.to_lower() == "!avatar":
+		_cycle_player_avatar(login, user_id)
 		return
 	# Любой зритель может попросить показать бустер ?XY, пока тикает таймер.
 	if _awaiting_command and match_state != null \
@@ -444,10 +452,10 @@ func _add_player(login: String, display_name: String, user_id: String) -> void:
 	player.twitch_id = identity
 	player.twitch_login = login.strip_edges().to_lower()
 	player.nickname = nickname
-	# Аватар выдаётся по порядку подключения: 1-й — avatar_1, 2-й — avatar_2 и т.д.
+	# Место регистрации задаёт набор аватаров; стартовый аватар выбирается случайно.
 	# Сервер не рендерит аватары: клиент сам загрузит нужную текстуру по номеру.
-	var avatar_index := players.size() + 1
-	player.avatar_index = avatar_index
+	player.avatar_slot = players.size() + 1
+	player.avatar_index = PlayerAvatars.random_avatar_number(player.avatar_slot)
 	player.avatar = _get_placeholder_avatar()
 	players.append(player)
 	var player_id := "p%d" % _next_player_number
@@ -481,6 +489,23 @@ func _is_player_message(player: PlayerData, login: String, user_id: String) -> b
 	if not player.twitch_login.is_empty():
 		return player.twitch_login == login_lower
 	return player.twitch_id == login_lower
+
+
+## !avatar: переключает аватар зарегистрированного игрока на следующий в наборе.
+## Сервер меняет только номер — текстуру клиент загрузит сам.
+func _cycle_player_avatar(login: String, user_id: String) -> void:
+	var player := _find_player_by_chat(login, user_id)
+	if player == null or not player.cycle_avatar_index():
+		return
+	print("SESSION #%s: %s сменил аватар на #%d (!avatar)" % [channel, player.nickname, player.avatar_index])
+	state_changed.emit()
+
+
+func _find_player_by_chat(login: String, user_id: String) -> PlayerData:
+	for player in players:
+		if _is_player_message(player, login, user_id):
+			return player
+	return null
 
 
 ## Возврат в лобби по команде стримера: игроки и настройки сохраняются.

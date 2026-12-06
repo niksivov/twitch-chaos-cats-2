@@ -10,6 +10,7 @@ const BOOSTER_ROW_SCENE: PackedScene = preload("res://scenes/booster_settings_ro
 const DEFAULT_AVATAR: Texture2D = preload("res://assets/avatars/default_avatar.png")
 const UI_FONT: FontFile = preload("res://assets/fonts/RussoOne-Regular.ttf")
 const JOIN_COMMAND := "!join"
+const AVATAR_COMMAND := "!avatar"
 const MIN_PLAYERS := 2
 const DEFAULT_TURN_SECONDS := 60
 const MIN_TURN_SECONDS := 5
@@ -644,7 +645,11 @@ func _on_chat_error(message: String) -> void:
 func _on_chat_message(login: String, display_name: String, user_id: String, text: String) -> void:
 	if _leaving or _starting:
 		return
-	if text.strip_edges().to_lower() != JOIN_COMMAND:
+	var command := text.strip_edges().to_lower()
+	if command == AVATAR_COMMAND:
+		_cycle_player_avatar(login, user_id)
+		return
+	if command != JOIN_COMMAND:
 		return
 	if _players.size() >= SessionConfig.max_players:
 		_update_status()
@@ -664,16 +669,42 @@ func _on_chat_message(login: String, display_name: String, user_id: String, text
 	player.twitch_id = identity
 	player.twitch_login = login.to_lower()
 	player.nickname = nickname
-	# Аватар выдаётся по порядку подключения: 1-й — avatar_1, 2-й — avatar_2 и т.д.
-	var avatar_index := _players.size() + 1
-	player.avatar_index = avatar_index
-	player.avatar = PlayerAvatars.get_avatar(avatar_index - 1)
+	# Место регистрации задаёт набор аватаров; стартовый аватар выбирается случайно.
+	player.avatar_slot = _players.size() + 1
+	player.avatar_index = PlayerAvatars.random_avatar_number(player.avatar_slot)
+	player.avatar = PlayerAvatars.get_avatar_by_number(player.avatar_index)
 	if player.avatar == null:
 		player.avatar = DEFAULT_AVATAR
 	_players.append(player)
 	SessionConfig.players = _players
 	print("LOBBY: %s joined (%d/%d)" % [nickname, _players.size(), SessionConfig.max_players])
 	_update_status()
+
+
+## !avatar: переключает аватар зарегистрированного игрока на следующий в наборе.
+func _cycle_player_avatar(login: String, user_id: String) -> void:
+	var player := _find_player_by_chat(login, user_id)
+	if player == null or not player.cycle_avatar_index():
+		return
+	player.avatar = PlayerAvatars.get_avatar_by_number(player.avatar_index)
+	if player.avatar == null:
+		player.avatar = DEFAULT_AVATAR
+	print("LOBBY: %s сменил аватар на #%d (!avatar)" % [player.nickname, player.avatar_index])
+
+
+func _find_player_by_chat(login: String, user_id: String) -> PlayerData:
+	var uid := user_id.strip_edges()
+	if not uid.is_empty():
+		for player in _players:
+			if player.twitch_id == uid:
+				return player
+	var login_lower := login.strip_edges().to_lower()
+	if login_lower.is_empty():
+		return null
+	for player in _players:
+		if player.twitch_login == login_lower:
+			return player
+	return null
 
 
 func _update_status() -> void:

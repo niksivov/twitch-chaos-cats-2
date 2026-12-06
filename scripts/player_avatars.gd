@@ -1,8 +1,8 @@
 class_name PlayerAvatars
 extends RefCounted
 
-## Аватары игроков, которые выдаются по порядку подключения к лобби.
-## Индекс 0 — первый подключившийся, 7 — восьмой.
+## Каталог аватаров и наборы, доступные игрокам по порядку регистрации.
+## Номера аватаров — 1-based, как в PlayerData.avatar_index.
 
 const AVATAR_PATHS := [
 	"res://assets/avatars/avatar_1_streamer.png",
@@ -13,13 +13,61 @@ const AVATAR_PATHS := [
 	"res://assets/avatars/avatar_6_perfumer.png",
 	"res://assets/avatars/avatar_7_cinema.png",
 	"res://assets/avatars/avatar_8_magician.png",
+	"res://assets/avatars/avatar_astronaut.png",
 ]
 
+## Наборы по номеру регистрации (1–8). Игрок 1 получает стримера или космонавта,
+## остальные — свой базовый аватар.
+const AVATAR_SETS := {
+	1: [1, 9],
+	2: [2],
+	3: [3],
+	4: [4],
+	5: [5],
+	6: [6],
+	7: [7],
+	8: [8],
+}
 
-## Возвращает аватар по порядковому номеру подключения (0–7)
-## или null, если номер вне диапазона. Текстура загружается при первом
-## обращении, поэтому ненужные аватары не занимают память.
+
+## Возвращает аватар по индексу в каталоге (0–8) или null, если индекс
+## вне диапазона. Текстура загружается при первом обращении.
 static func get_avatar(index: int) -> Texture2D:
 	if index < 0 or index >= AVATAR_PATHS.size():
 		return null
 	return load(AVATAR_PATHS[index]) as Texture2D
+
+
+## Возвращает аватар по номеру (1-based).
+static func get_avatar_by_number(number: int) -> Texture2D:
+	return get_avatar(number - 1)
+
+
+## Номера аватаров, доступные игроку с указанным местом регистрации.
+static func get_set(slot: int) -> Array[int]:
+	var result: Array[int] = []
+	if not AVATAR_SETS.has(slot):
+		return result
+	for number in AVATAR_SETS[slot]:
+		result.append(int(number))
+	return result
+
+
+## Случайный номер аватара из набора игрока; 0, если набора нет.
+static func random_avatar_number(slot: int) -> int:
+	var numbers := get_set(slot)
+	if numbers.is_empty():
+		return 0
+	return numbers[randi() % numbers.size()]
+
+
+## Следующий номер аватара по кругу внутри набора. Если аватар один,
+## возвращает текущий номер.
+static func next_avatar_number(slot: int, current: int) -> int:
+	var numbers := get_set(slot)
+	if numbers.size() <= 1:
+		return current
+	var position := numbers.find(current)
+	if position < 0:
+		return numbers[0]
+	return numbers[(position + 1) % numbers.size()]

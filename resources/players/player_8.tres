@@ -8,6 +8,7 @@ script = ExtResource("1_script")
 twitch_id = "demo_player_8"
 nickname = "Player8"
 avatar = ExtResource("2_avatar")
+avatar_slot = 8
 avatar_index = 8
 team = 2
 coins = 7
