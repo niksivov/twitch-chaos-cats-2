@@ -1308,7 +1308,7 @@ func _refresh_avatars() -> void:
 			card.avatar_texture = card.player.avatar
 
 
-## Возвращает в лобби с теми же игроками и настройками; чат остаётся подключённым.
+## Возвращает в лобби: очищает игроков, настройки сохраняет; чат остаётся подключённым.
 func _reset_to_lobby() -> void:
 	if _resetting:
 		return
@@ -1317,7 +1317,8 @@ func _reset_to_lobby() -> void:
 	_awaiting_command = false
 	_pending_command = {}
 	_clear_booster_info()
-	print("GAME: !reset от стримера, возврат в лобби")
+	SessionConfig.players.clear()
+	print("GAME: !reset от стримера, игроки очищены, возврат в лобби")
 	get_tree().call_deferred("change_scene_to_file", LOBBY_SCENE)
 
 

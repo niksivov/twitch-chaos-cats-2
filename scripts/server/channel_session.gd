@@ -376,6 +376,11 @@ func _on_chat_error(message: String) -> void:
 
 func _on_chat_message(login: String, display_name: String, user_id: String, text: String) -> void:
 	var command := text.strip_edges()
+	# Стример может сбросить игру в любой фазе: игроки очищаются,
+	# настройки и чат сохраняются, сессия остаётся в лобби.
+	if command.to_lower() == "!reset" and _is_streamer(login):
+		_reset_to_lobby()
+		return
 	if phase == "lobby":
 		var lobby_command := command.to_lower()
 		if lobby_command == "!join":
@@ -384,10 +389,6 @@ func _on_chat_message(login: String, display_name: String, user_id: String, text
 			_cycle_player_avatar(login, user_id)
 		return
 	if phase != "game":
-		return
-	# Стример может вернуть игру в лобби в любой момент игровой сцены.
-	if command.to_lower() == "!reset" and _is_streamer(login):
-		_reset_to_lobby()
 		return
 	# !avatar работает у любого зарегистрированного игрока в любой момент игры.
 	if command.to_lower() == "!avatar":
@@ -508,9 +509,10 @@ func _find_player_by_chat(login: String, user_id: String) -> PlayerData:
 	return null
 
 
-## Возврат в лобби по команде стримера: игроки и настройки сохраняются.
+## !reset стримера: очищает игроков и возвращает в лобби из любой фазы.
+## Канал, настройки и чат сохраняются.
 func _reset_to_lobby() -> void:
-	if phase != "game":
+	if phase == "closed":
 		return
 	_game_generation += 1
 	phase = "lobby"
@@ -518,7 +520,9 @@ func _reset_to_lobby() -> void:
 	_timer_left = 0
 	_pending_command.clear()
 	_awaiting_command = false
-	print("SESSION #%s: !reset, возврат в лобби" % channel)
+	players.clear()
+	_player_ids.clear()
+	print("SESSION #%s: !reset, игроки очищены, возврат в лобби" % channel)
 	state_changed.emit()
 
 

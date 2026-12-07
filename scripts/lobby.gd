@@ -11,6 +11,7 @@ const DEFAULT_AVATAR: Texture2D = preload("res://assets/avatars/default_avatar.p
 const UI_FONT: FontFile = preload("res://assets/fonts/RussoOne-Regular.ttf")
 const JOIN_COMMAND := "!join"
 const AVATAR_COMMAND := "!avatar"
+const RESET_COMMAND := "!reset"
 const MIN_PLAYERS := 2
 const DEFAULT_TURN_SECONDS := 60
 const MIN_TURN_SECONDS := 5
@@ -646,6 +647,9 @@ func _on_chat_message(login: String, display_name: String, user_id: String, text
 	if _leaving or _starting:
 		return
 	var command := text.strip_edges().to_lower()
+	if command == RESET_COMMAND and _is_streamer(login):
+		_reset_players()
+		return
 	if command == AVATAR_COMMAND:
 		_cycle_player_avatar(login, user_id)
 		return
@@ -679,6 +683,22 @@ func _on_chat_message(login: String, display_name: String, user_id: String, text
 	SessionConfig.players = _players
 	print("LOBBY: %s joined (%d/%d)" % [nickname, _players.size(), SessionConfig.max_players])
 	_update_status()
+
+
+## !reset стримера в лобби: очищает список игроков, настройки остаются.
+func _reset_players() -> void:
+	if _leaving or _starting:
+		return
+	_players.clear()
+	SessionConfig.players.clear()
+	print("LOBBY: !reset от стримера, список игроков очищен")
+	_update_status()
+
+
+## Пишет ли сообщение владелец канала (стример).
+func _is_streamer(login: String) -> bool:
+	var channel := SessionConfig.channel.strip_edges().to_lower()
+	return not channel.is_empty() and login.strip_edges().to_lower() == channel
 
 
 ## !avatar: переключает аватар зарегистрированного игрока на следующий в наборе.

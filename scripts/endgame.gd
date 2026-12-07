@@ -12,6 +12,8 @@ const BOOSTER_PRICE_COLORS := {
 const ROW_SCENE := preload("res://scenes/endgame_player_row.tscn")
 const DEFAULT_AVATAR := preload("res://assets/avatars/default_avatar.png")
 const MAIN_SCENE := "res://scenes/main.tscn"
+const LOBBY_SCENE := "res://scenes/lobby.tscn"
+const RESET_COMMAND := "!reset"
 const DEFAULT_MAX_PLAYERS := 8
 const DEFAULT_TURN_SECONDS := 60
 const DEFAULT_SHOP_SIZE := 8
@@ -65,6 +67,8 @@ func _ready() -> void:
 	if _online:
 		_setup_online()
 		return
+	if not ChatService.chat_message.is_connected(_on_chat_message):
+		ChatService.chat_message.connect(_on_chat_message)
 	var state := MatchResults.match_state
 	if state == null:
 		push_warning("Endgame: результат матча не найден")
@@ -72,6 +76,11 @@ func _ready() -> void:
 	print("ENDGAME: winner=%s" % (state.game_winner.nickname if state.game_winner != null else "—"))
 	_show_winner(state)
 	_show_other_players(state)
+
+
+func _exit_tree() -> void:
+	if ChatService.chat_message.is_connected(_on_chat_message):
+		ChatService.chat_message.disconnect(_on_chat_message)
 
 
 ## В онлайн-режиме итоговая таблица собирается из последнего состояния сервера.
@@ -134,6 +143,25 @@ func _read_endgame_hold() -> float:
 		if arg.begins_with("--endgame-hold="):
 			return clampf(float(arg.get_slice("=", 1)), 0.5, 120.0)
 	return 0.0
+
+
+## !reset стримера на экране итогов: стирает результаты и возвращает в лобби.
+func _on_chat_message(login: String, _display_name: String, _user_id: String, text: String) -> void:
+	if _leaving or text.strip_edges().to_lower() != RESET_COMMAND:
+		return
+	if not _is_streamer(login):
+		return
+	_leaving = true
+	MatchResults.match_state = null
+	SessionConfig.players.clear()
+	print("ENDGAME: !reset от стримера, игроки очищены, возврат в лобби")
+	get_tree().change_scene_to_file(LOBBY_SCENE)
+
+
+## Пишет ли сообщение владелец канала (стример).
+func _is_streamer(login: String) -> bool:
+	var channel := SessionConfig.channel.strip_edges().to_lower()
+	return not channel.is_empty() and login.strip_edges().to_lower() == channel
 
 
 ## «Продолжить»: стирает историю завершённой игры и возвращает к регистрации.
