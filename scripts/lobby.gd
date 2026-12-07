@@ -62,6 +62,7 @@ var _online := false
 var _syncing := false
 var _settings_open := false
 var _settings_tween: Tween
+var _saved_settings_json := ""
 
 
 func _ready() -> void:
@@ -225,6 +226,22 @@ func _apply_network_state(state: Dictionary) -> void:
 			_status_label.text = "Соединение с чатом #%s потеряно. Переподключение…" % channel
 		_:
 			_status_label.text = "Подключение к чату #%s…" % channel
+	# Сервер прислал текущие настройки — запоминаем их в браузере по каналу.
+	# При следующем создании сессии клиент передаст их в hello.
+	var snapshot := {
+		"turn_seconds": turn_seconds,
+		"shop_size": shop_size,
+		"starting_coins": starting_coins,
+		"turn_order_mode": turn_order_mode,
+		"first_round_mode": first_round_mode,
+		"afk_mode": afk_mode,
+		"team_mode": team_mode,
+		"disabled_booster_ids": SessionConfig.disabled_booster_ids.duplicate(),
+	}
+	var snapshot_json := JSON.stringify(snapshot)
+	if snapshot_json != _saved_settings_json:
+		_saved_settings_json = snapshot_json
+		WebSettingsStore.save_channel(channel, snapshot)
 	_syncing = false
 
 

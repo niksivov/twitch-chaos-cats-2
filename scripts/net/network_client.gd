@@ -103,11 +103,17 @@ func _process(delta: float) -> void:
 		if not _hello_sent:
 			_hello_sent = true
 			joining = true
-			_send({
+			var hello := {
 				"t": "hello",
 				"channel": _channel,
 				"max_players": _max_players,
-			})
+			}
+			# Сохранённые в браузере настройки канала сервер применит только
+			# при создании новой сессии; существующую они не меняют.
+			var saved_settings := WebSettingsStore.load_channel(_channel)
+			if not saved_settings.is_empty():
+				hello["settings"] = saved_settings
+			_send(hello)
 		_keepalive_left -= delta
 		if _keepalive_left <= 0.0:
 			_keepalive_left = KEEPALIVE_INTERVAL

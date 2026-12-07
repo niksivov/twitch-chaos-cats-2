@@ -152,6 +152,8 @@ func _handle_hello(peer_id: int, message: Dictionary) -> void:
 		session.max_players = clampi(int(message.get("max_players", 8)), 2, 8)
 		session.boosters = _boosters
 		session.debug_enabled = _debug
+		# Настройки, сохранённые в браузере, задают старт новой сессии.
+		_apply_hello_settings(session, message.get("settings", null))
 		session.state_changed.connect(_on_session_state.bind(session))
 		session.timer_tick.connect(_on_session_timer.bind(session))
 		session.event_fired.connect(_on_session_event.bind(session))
@@ -171,6 +173,24 @@ func _handle_hello(peer_id: int, message: Dictionary) -> void:
 	_empty_since.erase(channel)
 	_send(peer_id, session.build_state())
 	print("SERVER: клиент %d вошёл в #%s" % [peer_id, channel])
+
+
+## Применяет настройки лобби из hello только при создании новой сессии.
+## set_settings сам проверяет диапазоны и список известных бустеров.
+func _apply_hello_settings(session: ChannelSession, raw: Variant) -> void:
+	if typeof(raw) != TYPE_DICTIONARY:
+		return
+	var settings: Dictionary = raw
+	session.set_settings(
+		int(settings.get("turn_seconds", 0)),
+		int(settings.get("shop_size", 0)),
+		int(settings.get("starting_coins", -1)),
+		int(settings.get("turn_order_mode", -1)),
+		int(settings.get("afk_mode", -1)),
+		int(settings.get("first_round_mode", -1)),
+		int(settings.get("team_mode", -1)),
+		settings.get("disabled_booster_ids", null)
+	)
 
 
 func _handle_command(peer_id: int, message: Dictionary) -> void:
