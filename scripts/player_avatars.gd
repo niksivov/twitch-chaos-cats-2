@@ -14,23 +14,28 @@ const AVATAR_PATHS := [
 	"res://assets/avatars/avatar_7_cinema.png",
 	"res://assets/avatars/avatar_8_magician.png",
 	"res://assets/avatars/avatar_astronaut.png",
+	"res://assets/avatars/avatar_scientist.png",
+	"res://assets/avatars/avatar_beekeeper.png",
+	"res://assets/avatars/avatar_detective.png",
+	"res://assets/avatars/avatar_racer.png",
+	"res://assets/avatars/avatar_punk.png",
 ]
 
-## Наборы по номеру регистрации (1–8). Игрок 1 получает стримера или космонавта,
-## остальные — свой базовый аватар.
+## Наборы по номеру регистрации (1–8). У 1, 2, 4, 5, 6 и 8-го игрока
+## по два аватара, у 3-го и 7-го — по одному.
 const AVATAR_SETS := {
 	1: [1, 9],
-	2: [2],
+	2: [2, 10],
 	3: [3],
-	4: [4],
-	5: [5],
-	6: [6],
+	4: [4, 14],
+	5: [5, 12],
+	6: [6, 11],
 	7: [7],
-	8: [8],
+	8: [8, 13],
 }
 
 
-## Возвращает аватар по индексу в каталоге (0–8) или null, если индекс
+## Возвращает аватар по индексу в каталоге (0–13) или null, если индекс
 ## вне диапазона. Текстура загружается при первом обращении.
 static func get_avatar(index: int) -> Texture2D:
 	if index < 0 or index >= AVATAR_PATHS.size():
