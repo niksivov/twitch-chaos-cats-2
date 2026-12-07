@@ -36,8 +36,8 @@ enum RoundResult {
 @export var avatar: Texture2D
 ## Место регистрации (1–8): определяет доступный игроку набор аватаров.
 @export_range(0, 8, 1) var avatar_slot: int = 0
-## Номер текущего аватара в каталоге (1–14; 0 — без аватара).
-@export_range(0, 14, 1) var avatar_index: int = 0
+## Номер текущего аватара в каталоге (1–16; 0 — без аватара).
+@export_range(0, 16, 1) var avatar_index: int = 0
 ## 0 — команда ещё не назначена, 1 или 2 — номер команды.
 @export_range(0, 2, 1) var team: int = 0
 @export var coins: int = 7
