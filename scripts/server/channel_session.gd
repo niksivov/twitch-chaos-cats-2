@@ -453,6 +453,9 @@ func _add_player(login: String, display_name: String, user_id: String) -> void:
 	player.twitch_id = identity
 	player.twitch_login = login.strip_edges().to_lower()
 	player.nickname = nickname
+	# Цвет ника закрепляется за порядком регистрации: лобби показывает его сразу,
+	# а старт матча присвоит те же цвета по тому же порядку.
+	player.nick_color = PlayerData.NICK_COLORS[players.size() % PlayerData.NICK_COLORS.size()]
 	# Место регистрации задаёт набор аватаров; стартовый аватар выбирается случайно.
 	# Сервер не рендерит аватары: клиент сам загрузит нужную текстуру по номеру.
 	player.avatar_slot = players.size() + 1

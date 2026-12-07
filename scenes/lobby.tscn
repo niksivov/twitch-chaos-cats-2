@@ -169,6 +169,21 @@ theme_override_font_sizes/font_size = 16
 text = "Напишите в чат !join. Игроки (0):"
 autowrap_mode = 3
 
+[node name="PlayersGrid" type="VBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Row1" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/PlayersGrid"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Row2" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/PlayersGrid"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
 [node name="Spacer" type="Control" parent="UILayer/Root/LobbyWindow/Margin/Content"]
 layout_mode = 2
 size_flags_vertical = 3

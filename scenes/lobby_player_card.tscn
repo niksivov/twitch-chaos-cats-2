@@ -1,0 +1,43 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/lobby_player_card.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/RussoOne-Regular.ttf" id="2_font"]
+[ext_resource type="Shader" path="res://assets/shaders/avatar_round.gdshader" id="3_shader"]
+[ext_resource type="Script" path="res://scripts/rounded_avatar.gd" id="4_round"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_avatar"]
+shader = ExtResource("3_shader")
+shader_parameter/rect_size = Vector2(92, 92)
+shader_parameter/radius = 10.0
+shader_parameter/grayscale = 0.0
+
+[node name="LobbyPlayerCard" type="VBoxContainer"]
+custom_minimum_size = Vector2(126, 0)
+offset_right = 126.0
+offset_bottom = 113.0
+theme_override_constants/separation = 4
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="Nickname" type="Label" parent="."]
+custom_minimum_size = Vector2(0, 17)
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 14
+text = "—"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Avatar" type="TextureRect" parent="."]
+material = SubResource("ShaderMaterial_avatar")
+custom_minimum_size = Vector2(92, 92)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+script = ExtResource("4_round")

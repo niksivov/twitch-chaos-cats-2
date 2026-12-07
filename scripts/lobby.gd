@@ -7,6 +7,7 @@ extends Node2D
 const MAIN_SCENE := "res://scenes/main.tscn"
 const GAME_SCENE := "res://scenes/game.tscn"
 const BOOSTER_ROW_SCENE: PackedScene = preload("res://scenes/booster_settings_row.tscn")
+const PLAYER_CARD_SCENE: PackedScene = preload("res://scenes/lobby_player_card.tscn")
 const DEFAULT_AVATAR: Texture2D = preload("res://assets/avatars/default_avatar.png")
 const UI_FONT: FontFile = preload("res://assets/fonts/RussoOne-Regular.ttf")
 const JOIN_COMMAND := "!join"
@@ -34,6 +35,9 @@ const SETTINGS_ANIM_TIME := 0.22
 
 @onready var _lobby_window: Control = $UILayer/Root/LobbyWindow
 @onready var _status_label: Label = $UILayer/Root/LobbyWindow/Margin/Content/PlayersLabel
+@onready var _players_grid: VBoxContainer = $UILayer/Root/LobbyWindow/Margin/Content/PlayersGrid
+@onready var _players_row1: HBoxContainer = $UILayer/Root/LobbyWindow/Margin/Content/PlayersGrid/Row1
+@onready var _players_row2: HBoxContainer = $UILayer/Root/LobbyWindow/Margin/Content/PlayersGrid/Row2
 @onready var _buttons_row: HBoxContainer = $UILayer/Root/LobbyWindow/Margin/Content/ButtonsRow
 @onready var _divider: TextureRect = $UILayer/Root/LobbyWindow/Margin/Content/Divider
 @onready var _settings_toggle: Button = $UILayer/Root/LobbyWindow/Margin/Content/SettingsToggle
@@ -90,6 +94,7 @@ func _ready() -> void:
 		get_tree().call_deferred("change_scene_to_file", MAIN_SCENE)
 		return
 	_players = SessionConfig.players
+	_refresh_players_grid()
 	_timer_input.text = str(clampi(SessionConfig.turn_seconds, MIN_TURN_SECONDS, MAX_TURN_SECONDS))
 	_boosters_input.text = str(clampi(SessionConfig.shop_size, MIN_SHOP_SIZE, MAX_SHOP_SIZE))
 	_coins_input.text = str(clampi(SessionConfig.starting_coins, MIN_STARTING_COINS, MAX_STARTING_COINS))
@@ -205,12 +210,7 @@ func _apply_network_state(state: Dictionary) -> void:
 		_apply_booster_checkboxes(disabled)
 
 	var state_players: Array = state.get("players", [])
-	var names: Array[String] = []
-	for player in state_players:
-		if typeof(player) == TYPE_DICTIONARY:
-			names.append(str(player.get("nickname", "")))
-	var count := names.size()
-	var list_text := "—" if names.is_empty() else ", ".join(names)
+	var count := state_players.size()
 	var chat_status := str(state.get("chat", "connecting"))
 	match chat_status:
 		"connected":
@@ -219,13 +219,14 @@ func _apply_network_state(state: Dictionary) -> void:
 				header = "Набор завершён. Игроки (%d/%d):" % [count, max_players]
 			else:
 				header = "Напишите в чат !join. Игроки (%d/%d):" % [count, max_players]
-			_status_label.text = header + "\n" + list_text
+			_status_label.text = header
 		"error":
 			_status_label.text = "%s\nПроверьте название канала и интернет." % str(state.get("chat_error", "Ошибка чата."))
 		"disconnected":
 			_status_label.text = "Соединение с чатом #%s потеряно. Переподключение…" % channel
 		_:
 			_status_label.text = "Подключение к чату #%s…" % channel
+	_refresh_online_players_grid(state_players)
 	# Сервер прислал текущие настройки — запоминаем их в браузере по каналу.
 	# При следующем создании сессии клиент передаст их в hello.
 	var snapshot := {
@@ -489,6 +490,10 @@ func _on_settings_toggle_pressed() -> void:
 func _animate_settings_panel() -> void:
 	if _settings_tween != null and _settings_tween.is_valid():
 		_settings_tween.kill()
+	# При раскрытых настройках карточки игроков прячутся, чтобы панель
+	# настроек сохранила прежнюю высоту.
+	if _settings_open:
+		_players_grid.visible = false
 	var target_height := WINDOW_HEIGHT_COLLAPSED
 	var target_panel_height := 0.0
 	if _settings_open:
@@ -533,6 +538,7 @@ func _on_settings_animation_finished() -> void:
 	else:
 		_settings_reveal.visible = false
 		_settings_reveal.custom_minimum_size = Vector2.ZERO
+		_players_grid.visible = true
 
 
 ## Стрелка вниз в свёрнутом виде и вверх в раскрытом.
@@ -690,6 +696,8 @@ func _on_chat_message(login: String, display_name: String, user_id: String, text
 	player.twitch_id = identity
 	player.twitch_login = login.to_lower()
 	player.nickname = nickname
+	# Цвет ника закрепляется за порядком регистрации — в матче он будет тот же.
+	player.nick_color = PlayerData.NICK_COLORS[_players.size() % PlayerData.NICK_COLORS.size()]
 	# Место регистрации задаёт набор аватаров; стартовый аватар выбирается случайно.
 	player.avatar_slot = _players.size() + 1
 	player.avatar_index = PlayerAvatars.random_avatar_number(player.avatar_slot)
@@ -727,6 +735,7 @@ func _cycle_player_avatar(login: String, user_id: String) -> void:
 	if player.avatar == null:
 		player.avatar = DEFAULT_AVATAR
 	print("LOBBY: %s сменил аватар на #%d (!avatar)" % [player.nickname, player.avatar_index])
+	_update_status()
 
 
 func _find_player_by_chat(login: String, user_id: String) -> PlayerData:
@@ -745,20 +754,67 @@ func _find_player_by_chat(login: String, user_id: String) -> PlayerData:
 
 
 func _update_status() -> void:
+	_refresh_players_grid()
 	if not _chat_connected:
 		return
 	var count := _players.size()
 	var total := SessionConfig.max_players
-	var names: Array[String] = []
-	for player in _players:
-		names.append(player.nickname)
-	var list_text := "—" if names.is_empty() else ", ".join(names)
 	var header: String
 	if count >= total:
 		header = "Набор завершён. Игроки (%d/%d):" % [count, total]
 	else:
 		header = "Напишите в чат !join. Игроки (%d/%d):" % [count, total]
-	_status_label.text = header + "\n" + list_text
+	_status_label.text = header
+
+
+## Перестраивает карточки по списку PlayerData (оффлайн-лобби).
+func _refresh_players_grid() -> void:
+	var cards: Array[Dictionary] = []
+	for player in _players:
+		cards.append({
+			"nickname": player.nickname,
+			"color": player.nick_color,
+			"avatar": player.avatar,
+		})
+	_rebuild_player_cards(cards)
+
+
+## Перестраивает карточки по игрокам из состояния сервера (онлайн-лобби).
+func _refresh_online_players_grid(state_players: Array) -> void:
+	var cards: Array[Dictionary] = []
+	for raw in state_players:
+		if typeof(raw) != TYPE_DICTIONARY:
+			continue
+		var info: Dictionary = raw
+		var avatar := PlayerAvatars.get_avatar_by_number(int(info.get("avatar_index", 0)))
+		if avatar == null:
+			avatar = DEFAULT_AVATAR
+		cards.append({
+			"nickname": str(info.get("nickname", "")),
+			"color": NetProtocol.color_from_hex(str(info.get("color", ""))),
+			"avatar": avatar,
+		})
+	_rebuild_player_cards(cards)
+
+
+## Раскладывает карточки по два ряда по четыре; ряды центрируются.
+func _rebuild_player_cards(cards: Array[Dictionary]) -> void:
+	_clear_player_row(_players_row1)
+	_clear_player_row(_players_row2)
+	for index in cards.size():
+		var card: LobbyPlayerCard = PLAYER_CARD_SCENE.instantiate()
+		var row := _players_row1 if index < 4 else _players_row2
+		row.add_child(card)
+		var data: Dictionary = cards[index]
+		var color: Color = data.get("color", Color.WHITE)
+		var avatar: Texture2D = data.get("avatar", null)
+		card.setup(str(data.get("nickname", "")), color, avatar)
+
+
+func _clear_player_row(row: HBoxContainer) -> void:
+	for child in row.get_children():
+		row.remove_child(child)
+		child.queue_free()
 
 
 ## Читает число из поля и ограничивает диапазоном; пустое поле даёт значение по умолчанию.
