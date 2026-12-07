@@ -298,6 +298,7 @@ theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_input")
 theme_override_styles/focus = SubResource("StyleBoxFlat_input_focus")
+virtual_keyboard_type = 2
 script = ExtResource("7_timer_script")
 
 [node name="BoostersRow" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel"]
@@ -328,6 +329,7 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_input")
 theme_override_styles/focus = SubResource("StyleBoxFlat_input_focus")
 placeholder_text = "1-8"
 max_length = 1
+virtual_keyboard_type = 2
 script = ExtResource("8_boosters_script")
 
 [node name="CoinsRow" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel"]
@@ -358,6 +360,7 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_input")
 theme_override_styles/focus = SubResource("StyleBoxFlat_input_focus")
 placeholder_text = "6-27"
 max_length = 2
+virtual_keyboard_type = 2
 script = ExtResource("11_coins_script")
 
 [node name="TurnOrderRow" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel"]

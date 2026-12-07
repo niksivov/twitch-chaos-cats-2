@@ -166,6 +166,29 @@ body {
 		$GODOT_HEAD_INCLUDE
 	</head>
 	<body>
+		<script>
+// Godot Web отдаёт DisplayServer.clipboard_get() из устаревшего кеша,
+// поэтому читаем буфер браузерным API и возвращаем текст в GDScript.
+window.__tccReadClipboard = function () {
+	function done(text) {
+		if (window.__tccClipboardResult) {
+			window.__tccClipboardResult(text);
+		}
+	}
+	if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') {
+		done(null);
+		return;
+	}
+	try {
+		navigator.clipboard.readText().then(done, function () {
+			done(null);
+		});
+	} catch (err) {
+		done(null);
+	}
+};
+		</script>
+
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
 		</canvas>

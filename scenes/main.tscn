@@ -213,6 +213,7 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_input")
 theme_override_styles/focus = SubResource("StyleBoxFlat_input_focus")
 placeholder_text = "2-8"
 max_length = 1
+virtual_keyboard_type = 2
 script = ExtResource("7_players_script")
 
 [node name="NextButton" type="Button" parent="UILayer/Root/RegistrationWindow/Margin/Content"]
