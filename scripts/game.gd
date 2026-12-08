@@ -27,6 +27,7 @@ const TIMER_HUE_END := 0.0
 const TIMER_SATURATION := 0.8
 const TIMER_VALUE := 1.0
 const ENDGAME_SCENE := "res://scenes/endgame.tscn"
+const TEAM_VICTORY_SCENE := "res://scenes/team_victory.tscn"
 const LOBBY_SCENE := "res://scenes/lobby.tscn"
 const DEFAULT_AVATAR: Texture2D = preload("res://assets/avatars/default_avatar.png")
 const AVATAR_COMMAND := "!avatar"
@@ -213,7 +214,10 @@ func _autoplay_loop() -> void:
 				get_tree().quit()
 				return
 			MatchResults.match_state = _match
-			get_tree().change_scene_to_file(ENDGAME_SCENE)
+			var next_scene := ENDGAME_SCENE
+			if _match.get_winning_team() > 0:
+				next_scene = TEAM_VICTORY_SCENE
+			get_tree().change_scene_to_file(next_scene)
 			return
 		if _match.phase == MatchState.Phase.PURCHASE:
 			if _match.is_auto_first_round():

@@ -319,6 +319,7 @@ func _serialize_match() -> Dictionary:
 		"last_player": _player_id(match_state.last_purchase_player) if match_state.last_purchase_player != null else "",
 		"last_index": match_state.last_purchase_index,
 		"winner": _player_id(winner) if winner != null else "",
+		"winning_team": match_state.get_winning_team(),
 		"resolved": match_state.round_resolved,
 		"draw": match_state.is_draw,
 		"game_over": match_state.phase == MatchState.Phase.GAME_OVER,

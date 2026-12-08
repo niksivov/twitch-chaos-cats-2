@@ -804,6 +804,17 @@ func is_game_over() -> bool:
 	return phase == Phase.GAME_OVER
 
 
+## Номер победившей команды в режиме постоянных команд.
+## 0 — команда не определена: обычный режим, игра не завершена
+## или победитель остался без команды.
+func get_winning_team() -> int:
+	if team_mode != TeamMode.STATIC or phase != Phase.GAME_OVER or game_winner == null:
+		return 0
+	if game_winner.team == 1 or game_winner.team == 2:
+		return game_winner.team
+	return 0
+
+
 ## Сколько целых минут прошло с начала матча.
 func get_elapsed_full_minutes() -> int:
 	if match_start_msec == 0:

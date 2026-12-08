@@ -7,6 +7,7 @@ const MAIN_SCENE := "res://scenes/main.tscn"
 const LOBBY_SCENE := "res://scenes/lobby.tscn"
 const GAME_SCENE := "res://scenes/game.tscn"
 const ENDGAME_SCENE := "res://scenes/endgame.tscn"
+const TEAM_VICTORY_SCENE := "res://scenes/team_victory.tscn"
 
 var _switching := false
 
@@ -19,17 +20,26 @@ func _ready() -> void:
 func _on_state_received(new_state: Dictionary) -> void:
 	if not NetworkClient.is_online():
 		return
-	var target := ""
-	match str(new_state.get("phase", "")):
-		"lobby":
-			target = LOBBY_SCENE
-		"game":
-			target = GAME_SCENE
-		"endgame":
-			target = ENDGAME_SCENE
+	var target := _scene_for_state(new_state)
 	if target.is_empty():
 		return
 	_change_scene(target)
+
+
+## Сцена по фазе сервера. В конце игры с постоянными командами
+## показывается отдельный экран победы команды.
+func _scene_for_state(state: Dictionary) -> String:
+	match str(state.get("phase", "")):
+		"lobby":
+			return LOBBY_SCENE
+		"game":
+			return GAME_SCENE
+		"endgame":
+			var match_data: Dictionary = state.get("match", {})
+			if int(match_data.get("winning_team", 0)) > 0:
+				return TEAM_VICTORY_SCENE
+			return ENDGAME_SCENE
+	return ""
 
 
 func _on_session_closed() -> void:
@@ -51,14 +61,7 @@ func _change_scene(path: String) -> void:
 	_switching = false
 	# Пока шла смена сцены, могло прийти новое состояние.
 	if not NetworkClient.state.is_empty():
-		var target := ""
-		match str(NetworkClient.state.get("phase", "")):
-			"lobby":
-				target = LOBBY_SCENE
-			"game":
-				target = GAME_SCENE
-			"endgame":
-				target = ENDGAME_SCENE
+		var target := _scene_for_state(NetworkClient.state)
 		if not target.is_empty():
 			var scene := get_tree().current_scene
 			if scene == null or scene.scene_file_path != target:
