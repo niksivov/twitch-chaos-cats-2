@@ -1,4 +1,4 @@
-[gd_scene load_steps=40 format=3]
+[gd_scene load_steps=41 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/backgrounds/game_bg.webp" id="1_bg"]
 [ext_resource type="Shader" path="res://assets/shaders/neon_card.gdshader" id="2_card"]
@@ -27,6 +27,7 @@
 [ext_resource type="PackedScene" path="res://scenes/purchase_flight.tscn" id="25_flight"]
 [ext_resource type="PackedScene" path="res://scenes/booster_tooltip.tscn" id="26_tooltip"]
 [ext_resource type="Script" path="res://scripts/ui_stage.gd" id="27_stage"]
+[ext_resource type="Texture2D" path="res://assets/ui/coin.png" id="28_coin"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_window"]
 shader = ExtResource("2_card")
@@ -778,9 +779,9 @@ layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 offset_left = 212.0
-offset_top = 12.0
+offset_top = 8.0
 offset_right = -16.0
-offset_bottom = 44.0
+offset_bottom = 40.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -789,13 +790,53 @@ theme_override_font_sizes/font_size = 24
 clip_text = true
 text_overrun_behavior = 3
 
+[node name="MetaRow" type="HBoxContainer" parent="UILayer/Root/Zones/BottomZone/Team1Frame/BoosterInfo"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 212.0
+offset_top = 42.0
+offset_right = -16.0
+offset_bottom = 62.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="PriceBox" type="HBoxContainer" parent="UILayer/Root/Zones/BottomZone/Team1Frame/BoosterInfo/MetaRow"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Coin" type="TextureRect" parent="UILayer/Root/Zones/BottomZone/Team1Frame/BoosterInfo/MetaRow/PriceBox"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("28_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Price" type="Label" parent="UILayer/Root/Zones/BottomZone/Team1Frame/BoosterInfo/MetaRow/PriceBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 18
+text = "6"
+
+[node name="ColorsRow" type="HBoxContainer" parent="UILayer/Root/Zones/BottomZone/Team1Frame/BoosterInfo/MetaRow"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 3
+
 [node name="Description" type="Label" parent="UILayer/Root/Zones/BottomZone/Team1Frame/BoosterInfo"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 212.0
-offset_top = 46.0
+offset_top = 64.0
 offset_right = -16.0
 offset_bottom = -10.0
 grow_horizontal = 2
@@ -903,9 +944,9 @@ layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 offset_left = 212.0
-offset_top = 12.0
+offset_top = 8.0
 offset_right = -16.0
-offset_bottom = 44.0
+offset_bottom = 40.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -914,13 +955,53 @@ theme_override_font_sizes/font_size = 24
 clip_text = true
 text_overrun_behavior = 3
 
+[node name="MetaRow" type="HBoxContainer" parent="UILayer/Root/Zones/BottomZone/Team2Frame/BoosterInfo"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 212.0
+offset_top = 42.0
+offset_right = -16.0
+offset_bottom = 62.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="PriceBox" type="HBoxContainer" parent="UILayer/Root/Zones/BottomZone/Team2Frame/BoosterInfo/MetaRow"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Coin" type="TextureRect" parent="UILayer/Root/Zones/BottomZone/Team2Frame/BoosterInfo/MetaRow/PriceBox"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("28_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Price" type="Label" parent="UILayer/Root/Zones/BottomZone/Team2Frame/BoosterInfo/MetaRow/PriceBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 18
+text = "6"
+
+[node name="ColorsRow" type="HBoxContainer" parent="UILayer/Root/Zones/BottomZone/Team2Frame/BoosterInfo/MetaRow"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 3
+
 [node name="Description" type="Label" parent="UILayer/Root/Zones/BottomZone/Team2Frame/BoosterInfo"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 212.0
-offset_top = 46.0
+offset_top = 64.0
 offset_right = -16.0
 offset_bottom = -10.0
 grow_horizontal = 2

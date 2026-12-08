@@ -3,8 +3,9 @@ extends PanelContainer
 
 ## Карточка игрока внутри окна команды.
 
-## Наведение на заполненную ячейку бустера: прямоугольник ячейки, название и описание.
-signal booster_hovered(anchor_rect: Rect2, booster_name: String, description: String)
+## Наведение на заполненную ячейку бустера: прямоугольник ячейки, название,
+## описание, цена и маска цветов.
+signal booster_hovered(anchor_rect: Rect2, booster_name: String, description: String, price: int, colors: int)
 signal booster_unhovered()
 
 ## Цвета рамок заполненных ячеек бустеров по цене.
@@ -64,6 +65,9 @@ const BOOSTER_PRICE_COLORS := {
 		booster_prices = value
 		if is_node_ready():
 			_apply_booster_frames()
+
+## Маски цветов бустеров по порядку ячеек; 0 — пустая ячейка или без цвета.
+@export var booster_colors: Array[int] = []
 
 ## Названия бустеров по порядку ячеек; пустая строка — пустая ячейка.
 @export var booster_names: Array[String] = []
@@ -251,7 +255,9 @@ func _on_booster_mouse_entered(index: int) -> void:
 		booster_unhovered.emit()
 		return
 	var booster_name := booster_names[index] if index < booster_names.size() else ""
-	booster_hovered.emit(_booster_frames[index].get_global_rect(), booster_name, description)
+	var price := booster_prices[index] if index < booster_prices.size() else 0
+	var colors := booster_colors[index] if index < booster_colors.size() else 0
+	booster_hovered.emit(_booster_frames[index].get_global_rect(), booster_name, description, price, colors)
 
 
 func _on_booster_mouse_exited(index: int) -> void:
@@ -347,3 +353,5 @@ func clear() -> void:
 	booster_icons = empty_icons
 	var empty_prices: Array[int] = []
 	booster_prices = empty_prices
+	var empty_colors: Array[int] = []
+	booster_colors = empty_colors

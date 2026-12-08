@@ -439,6 +439,7 @@ func _prepare_buyer_card(card: TeamPlayerCard, player: PlayerData, acquired_inde
 	card.player = player
 	card.booster_icons = _booster_icons_for(player)
 	card.booster_prices = _booster_prices_for(player)
+	card.booster_colors = _booster_colors_for(player)
 	card.booster_names = _booster_names_for(player)
 	card.booster_descriptions = _booster_descriptions_for(player)
 	card.highlighted_booster_index = -1
@@ -456,10 +457,10 @@ func _connect_booster_tooltips() -> void:
 		card.booster_unhovered.connect(_on_booster_unhovered)
 
 
-func _on_booster_hovered(anchor_rect: Rect2, booster_name: String, description: String) -> void:
+func _on_booster_hovered(anchor_rect: Rect2, booster_name: String, description: String, price: int, colors: int) -> void:
 	if not _can_show_booster_tooltip():
 		return
-	_booster_tooltip.show_booster(booster_name, description, anchor_rect)
+	_booster_tooltip.show_booster(booster_name, description, price, colors, anchor_rect)
 
 
 func _on_booster_unhovered() -> void:
@@ -735,6 +736,7 @@ func _fill_team_cards(cards: Array, team_players: Array[PlayerData]) -> void:
 			card.player = player
 			card.booster_icons = _booster_icons_for(player)
 			card.booster_prices = _booster_prices_for(player)
+			card.booster_colors = _booster_colors_for(player)
 			card.booster_names = _booster_names_for(player)
 			card.booster_descriptions = _booster_descriptions_for(player)
 			card.highlighted_booster_index = _match.get_last_purchase_index(player)
@@ -762,6 +764,14 @@ func _booster_prices_for(player: PlayerData) -> Array[int]:
 		var data: BoosterData = _match.catalog.get(booster_id)
 		prices.append(data.price if data != null else 0)
 	return prices
+
+
+func _booster_colors_for(player: PlayerData) -> Array[int]:
+	var colors: Array[int] = []
+	for booster_id in player.boosters:
+		var data: BoosterData = _match.catalog.get(booster_id)
+		colors.append(data.colors if data != null else 0)
+	return colors
 
 
 func _booster_names_for(player: PlayerData) -> Array[String]:

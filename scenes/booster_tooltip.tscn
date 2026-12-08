@@ -1,9 +1,10 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/booster_tooltip.gd" id="1_script"]
 [ext_resource type="Shader" path="res://assets/shaders/neon_card.gdshader" id="2_shader"]
 [ext_resource type="Script" path="res://scripts/neon_card.gd" id="3_card_script"]
 [ext_resource type="FontFile" path="res://assets/fonts/RussoOne-Regular.ttf" id="4_font"]
+[ext_resource type="Texture2D" path="res://assets/ui/coin.png" id="5_coin"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_tooltip"]
 shader = ExtResource("2_shader")
@@ -54,13 +55,49 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="NameLabel" type="Label" parent="Card/Margin/Content"]
+[node name="NameRow" type="HBoxContainer" parent="Card/Margin/Content"]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="NameLabel" type="Label" parent="Card/Margin/Content/NameRow"]
+layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("4_font")
 theme_override_font_sizes/font_size = 16
 text = "Шпора"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="PriceBox" type="HBoxContainer" parent="Card/Margin/Content/NameRow"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Coin" type="TextureRect" parent="Card/Margin/Content/NameRow/PriceBox"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("5_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Price" type="Label" parent="Card/Margin/Content/NameRow/PriceBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 14
+text = "6"
+
+[node name="ColorsRow" type="HBoxContainer" parent="Card/Margin/Content/NameRow"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 3
 
 [node name="DescriptionLabel" type="Label" parent="Card/Margin/Content"]
 custom_minimum_size = Vector2(308, 0)
