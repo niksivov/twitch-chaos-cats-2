@@ -190,7 +190,7 @@ theme_override_colors/selection_color = Color(0.690196, 0.415686, 1, 0.35)
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxFlat_input")
 theme_override_styles/focus = SubResource("StyleBoxFlat_input_focus")
-placeholder_text = "название канала"
+placeholder_text = "Название канала"
 max_length = 25
 script = ExtResource("9_channel_script")
 
