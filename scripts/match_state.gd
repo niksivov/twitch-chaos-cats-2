@@ -482,6 +482,10 @@ func _complete_purchase(player: PlayerData, booster: BoosterData) -> Dictionary:
 			_apply_purchase_effects(player, stolen, owned_boosters_before, acquired_index)
 	player.set_round_purchase(round_number, acquired.id)
 	for index in pending_plasticines:
+		# «Метла» могла уже удалить «Пластилин» из его ячейки.
+		var pending_data: BoosterData = catalog.get(player.boosters[index])
+		if pending_data == null or not pending_data.copies_next_purchase:
+			continue
 		player.boosters[index] = acquired.id
 		player.set_booster_round(index, round_number)
 		_apply_purchase_effects(player, acquired, _count_owned_boosters(player), index)
@@ -628,10 +632,24 @@ func _apply_purchase_effects(player: PlayerData, booster: BoosterData, owned_boo
 				player.coins += stolen
 	if booster.excludes_owner_from_turns:
 		player.turn_excluded = true
+	if booster.removes_owned_boosters_on_purchase:
+		_remove_owned_boosters(player, source_index)
 	if booster.fills_empty_slots_on_purchase:
 		_fill_empty_booster_slots(player)
 	if booster.upgrades_owned_boosters_by_price and allow_upgrade:
 		_upgrade_owned_boosters(player, source_index)
+
+
+## «Метла»: удаляет все ранее купленные бустеры владельца, кроме самого
+## купленного. Ячейки остаются пустыми, в пул ничего не возвращается.
+func _remove_owned_boosters(player: PlayerData, source_index: int) -> void:
+	for index in player.boosters.size():
+		if index == source_index:
+			continue
+		if player.boosters[index].is_empty():
+			continue
+		player.boosters[index] = ""
+		player.set_booster_round(index, 0)
 
 
 ## «Волшебная палочка»: все бустеры владельца ценой 2 и 4, бывшие у него
@@ -652,6 +670,10 @@ func _upgrade_owned_boosters(player: PlayerData, source_index: int) -> void:
 	for upgrade in upgrades:
 		var index: int = upgrade["index"]
 		var price: int = upgrade["price"]
+		# Предыдущая замена могла оказаться «Метлой» и очистить этот слот.
+		var current: BoosterData = catalog.get(player.boosters[index])
+		if current == null or current.price != price:
+			continue
 		var chosen := _random_catalog_booster_by_price(price + 2)
 		if chosen == null:
 			continue

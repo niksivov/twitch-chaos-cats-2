@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BoosterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/booster_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "broomstick"
+display_name = "Метла"
+description = "25%, но удаляет купленные Вами ранее бустеры"
+icon_path = "res://assets/boosters/broomstick.png"
+price = 4
+bonus_percent = 25.0
+removes_owned_boosters_on_purchase = true
+colors = 0
