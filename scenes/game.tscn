@@ -1,4 +1,4 @@
-[gd_scene load_steps=41 format=3]
+[gd_scene load_steps=42 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/backgrounds/game_bg.webp" id="1_bg"]
 [ext_resource type="Shader" path="res://assets/shaders/neon_card.gdshader" id="2_card"]
@@ -28,6 +28,7 @@
 [ext_resource type="PackedScene" path="res://scenes/booster_tooltip.tscn" id="26_tooltip"]
 [ext_resource type="Script" path="res://scripts/ui_stage.gd" id="27_stage"]
 [ext_resource type="Texture2D" path="res://assets/ui/coin.png" id="28_coin"]
+[ext_resource type="PackedScene" path="res://scenes/mentor_hint.tscn" id="29_mentor"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_window"]
 shader = ExtResource("2_card")
@@ -1065,6 +1066,16 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="BoosterTooltip" parent="UILayer/Root" instance=ExtResource("26_tooltip")]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MentorHint" parent="UILayer/Root" instance=ExtResource("29_mentor")]
 visible = false
 layout_mode = 1
 anchors_preset = 15

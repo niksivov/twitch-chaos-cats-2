@@ -115,11 +115,15 @@ var _online_state_count := 0
 @onready var _round_results_popup: RoundResultsPopup = $UILayer/Root/RoundResultsPopup as RoundResultsPopup
 @onready var _round_start_popup: RoundStartPopup = $UILayer/Root/RoundStartPopup as RoundStartPopup
 @onready var _booster_tooltip: BoosterTooltip = $UILayer/Root/BoosterTooltip as BoosterTooltip
+@onready var _mentor_hint: MentorHint = $UILayer/Root/MentorHint as MentorHint
+@onready var _info_window: Control = $UILayer/Root/Zones/TopZone/InfoWindow
+@onready var _shop_window: Control = $UILayer/Root/Zones/SecondZone/ShopWindow
 
 
 func _ready() -> void:
 	_online = NetworkClient.is_online()
 	_connect_booster_tooltips()
+	_round_start_popup.display_finished.connect(_on_round_start_popup_finished)
 	if _online:
 		_setup_online()
 		return
@@ -327,6 +331,7 @@ func _take_turn(action: Dictionary) -> void:
 	var round_number := _match.round_number
 	var turn_number := _match.turn_index + 1
 	var action_type: String = str(action.get("type", "timeout"))
+	var timed_out := action_type == "timeout"
 	var turn_note := ""
 	var slot := -1
 	match action_type:
@@ -349,6 +354,8 @@ func _take_turn(action: Dictionary) -> void:
 		print("R%d T%d: %s skips (coins %d)%s" % [round_number, turn_number, player.nickname, player.coins, turn_note])
 		_match.skip_turn()
 		_update_ui()
+		if timed_out:
+			_show_mentor_timeout()
 		return
 	var booster: BoosterData = _match.shop[slot]
 	var shop_slot: BoosterSlotCard = _shop_slots[slot]
@@ -357,6 +364,8 @@ func _take_turn(action: Dictionary) -> void:
 		print("R%d T%d: %s skips (buy rejected, coins %d)%s" % [round_number, turn_number, player.nickname, player.coins, turn_note])
 		_match.skip_turn()
 		_update_ui()
+		if timed_out:
+			_show_mentor_timeout()
 		return
 	print("R%d T%d: %s buys %s (coins %d)%s" % [round_number, turn_number, player.nickname, booster.display_name, player.coins, turn_note])
 	# Летит именно тот бустер, которым покупка стала после превращений
@@ -380,6 +389,10 @@ func _take_turn(action: Dictionary) -> void:
 	if not _autoplay_running or not is_inside_tree():
 		return
 	_update_ui()
+	if timed_out:
+		_show_mentor_timeout()
+	else:
+		_maybe_show_mentor_first_purchase(player)
 
 
 ## Анимация покупки: карточка магазина приподнимается и вспыхивает, иконка
@@ -518,6 +531,7 @@ func _resolve_round() -> void:
 	var changes: Dictionary = result.get("player_changes", {})
 	_booster_tooltip.hide_tooltip()
 	_round_results_popup.show_results(winners, losers, changes)
+	_show_mentor_round_results()
 	await _round_results_popup.display_finished
 	if not _autoplay_running or not is_inside_tree():
 		return
@@ -582,6 +596,8 @@ func _play_team_score(team: int, result: Dictionary, bonuses_by_player: Dictiona
 	var team_players := _match.get_team_players_in_turn_order(team)
 	_score_popup.set_team_players(team_players, _match.catalog, bonuses_by_player)
 	_score_popup.show_team(team)
+	if team == 1:
+		_show_mentor_scoring()
 	var correction_team := int(result.get("correction_team", 0))
 	var has_correction := correction_team == team
 	var correction_percent := float(result.get("correction_percent", 0.0))
@@ -822,6 +838,7 @@ func _try_show_booster_info(text: String) -> void:
 	if (team != 1 and team != 2) or booster == null:
 		return
 	_enqueue_booster_info(team, booster)
+	_show_mentor_booster_info(team)
 
 
 func _enqueue_booster_info(team: int, booster: BoosterData) -> void:
@@ -855,6 +872,99 @@ func _clear_booster_info() -> void:
 	_team2_score.hide_booster()
 
 
+# --- Наставник ---------------------------------------------------------------
+
+## Режим наставника работает в матче из лобби и в онлайн-клиенте, но не
+## в демо-автопилке при прямом запуске game.tscn.
+func _mentor_mode_available() -> bool:
+	return _online or _from_lobby
+
+
+func _show_mentor_step(step: String, text: String, highlight: Control) -> void:
+	if not _mentor_mode_available():
+		return
+	if not MentorState.should_show(step):
+		return
+	MentorState.mark_seen(step)
+	_mentor_hint.show_hint(text, highlight)
+
+
+func _on_round_start_popup_finished() -> void:
+	_maybe_show_mentor_first_turn()
+
+
+## Первый ход: показываем, чем игрок действует в магазине.
+func _maybe_show_mentor_first_turn() -> void:
+	if not _mentor_mode_available():
+		return
+	if not MentorState.should_show(MentorState.STEP_GAME_FIRST_TURN):
+		return
+	if _match.phase != MatchState.Phase.PURCHASE or _match.is_auto_first_round():
+		return
+	if _match.get_current_player() == null:
+		return
+	if _round_start_popup.visible or _purchase_popup.visible \
+			or _score_popup.visible or _round_results_popup.visible:
+		return
+	_show_mentor_step(
+		MentorState.STEP_GAME_FIRST_TURN,
+		"Ход игрока: он пишет !N, чтобы купить бустер, или !0, чтобы пропустить.",
+		_shop_window
+	)
+
+
+func _maybe_show_mentor_first_purchase(player: PlayerData) -> void:
+	if not MentorState.should_show(MentorState.STEP_GAME_FIRST_PURCHASE):
+		return
+	var card := _find_player_card(player)
+	if card == null:
+		return
+	_show_mentor_step(
+		MentorState.STEP_GAME_FIRST_PURCHASE,
+		"Бустер куплен. Он останется у игрока и усилит счёт его команды.",
+		card
+	)
+
+
+func _show_mentor_booster_info(team: int) -> void:
+	var frame: Control = _team1_score if team == 1 else _team2_score
+	_show_mentor_step(
+		MentorState.STEP_GAME_FIRST_BOOSTER_INFO,
+		"Команда ?XY показывает бустер игрока в нижней рамке его команды.",
+		frame
+	)
+
+
+func _show_mentor_timeout() -> void:
+	_show_mentor_step(
+		MentorState.STEP_GAME_FIRST_TIMEOUT,
+		"Время вышло — сработала настройка АФК из лобби.",
+		_info_window
+	)
+
+
+func _show_mentor_scoring() -> void:
+	var highlight := _score_popup.get_node_or_null(
+		"Card/Content/ScoreContent/ScoreLabel"
+	) as Control
+	_show_mentor_step(
+		MentorState.STEP_GAME_FIRST_SCORING,
+		"Подсчёт очков: бустеры игроков умножают счёт команды.",
+		highlight if highlight != null else _score_popup
+	)
+
+
+func _show_mentor_round_results() -> void:
+	var highlight := _round_results_popup.get_node_or_null(
+		"Card/Content/Results/WinnersSection"
+	) as Control
+	_show_mentor_step(
+		MentorState.STEP_GAME_FIRST_ROUND_RESULTS,
+		"Итоги раунда: победители получают победу и монеты, проигравшие — монеты.",
+		highlight if highlight != null else _round_results_popup
+	)
+
+
 # --- Онлайн-режим ------------------------------------------------------------
 
 ## Подключается к состоянию сервера и собирает каталог бустеров для карточек.
@@ -878,6 +988,7 @@ func _setup_online() -> void:
 			and str(match_data.get("phase", "")) == "purchase" \
 			and int(match_data.get("timer", 0)) == 0:
 		_round_start_popup.show_round(1)
+	_maybe_show_mentor_first_turn()
 
 
 ## Обновляет зеркало состояния матча из данных сервера. Сами правила
@@ -1030,6 +1141,7 @@ func _drain_online_events() -> void:
 		await _handle_online_event(str(entry.get("e", "")), entry.get("d", {}))
 		_online_event_running = false
 	_online_draining = false
+	_maybe_show_mentor_first_turn()
 	if is_inside_tree() and not _online_scoring_active:
 		_update_ui()
 
@@ -1061,6 +1173,7 @@ func _handle_online_booster_info(data: Dictionary) -> void:
 	if team != 1 and team != 2:
 		return
 	_enqueue_booster_info(team, booster)
+	_show_mentor_booster_info(team)
 
 
 func _handle_online_round_start(data: Dictionary) -> void:
@@ -1125,6 +1238,11 @@ func _handle_online_purchase(data: Dictionary) -> void:
 	# а не обновление игрового экрана.
 	if is_inside_tree() and not _match.round_resolved:
 		_update_ui()
+	if not bool(data.get("auto", false)):
+		if bool(data.get("timeout", false)):
+			_show_mentor_timeout()
+		else:
+			_maybe_show_mentor_first_purchase(buyer)
 
 
 func _wait_for_online_state(mark: int, timeout: float) -> void:
@@ -1175,6 +1293,7 @@ func _handle_online_round_results(data: Dictionary) -> void:
 		player.bonus_wins = int(change.get("wins_after", player.wins))
 	_booster_tooltip.hide_tooltip()
 	_round_results_popup.show_results(winners, losers, changes)
+	_show_mentor_round_results()
 	await _round_results_popup.display_finished
 	_online_scoring_active = false
 	if is_inside_tree():

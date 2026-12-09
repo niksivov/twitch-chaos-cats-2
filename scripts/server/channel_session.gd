@@ -670,7 +670,7 @@ func _execute_turn(action: Dictionary, generation: int) -> void:
 		"shop_booster": shop_booster.id,
 		"acquired": acquired_id,
 		"target_index": target_index,
-		"timeout": action_type == "timeout",
+		"timeout": timed_out,
 	})
 	if not await _wait(PURCHASE_WAIT, generation):
 		return

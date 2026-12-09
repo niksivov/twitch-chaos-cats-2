@@ -23,6 +23,7 @@ boot_splash/image="res://assets/ui/loading_splash.png"
 ChatService="*res://scripts/twitch_chat.gd"
 NetworkClient="*res://scripts/net/network_client.gd"
 SceneRouter="*res://scripts/net/scene_router.gd"
+MentorState="*res://scripts/mentor_state.gd"
 
 [display]
 

@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/backgrounds/lobby_bg.webp" id="1_bg"]
 [ext_resource type="FontFile" path="res://assets/fonts/RussoOne-Regular.ttf" id="2_font"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scripts/lobby.gd" id="9_lobby_script"]
 [ext_resource type="Texture2D" path="res://assets/ui/arrow_right.svg" id="10_arrow"]
 [ext_resource type="Script" path="res://scripts/coins_input.gd" id="11_coins_script"]
+[ext_resource type="PackedScene" path="res://scenes/mentor_hint.tscn" id="12_mentor"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_card"]
 shader = ExtResource("3_card")
@@ -540,6 +541,39 @@ popup/item_1/text = "Не меняются в течение игры"
 popup/item_1/id = 1
 selected = 0
 
+[node name="MentorRow" type="HBoxContainer" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="MentorLabel" type="Label" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/MentorRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 16
+text = "Режим наставника"
+autowrap_mode = 3
+vertical_alignment = 1
+
+[node name="MentorCheck" type="CheckBox" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/MentorRow"]
+custom_minimum_size = Vector2(320, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_input")
+theme_override_styles/hover = SubResource("StyleBoxFlat_input_focus")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_input_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_option_focus")
+text = "Включён"
+button_pressed = true
+
 [node name="BoostersDivider" type="TextureRect" parent="UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel"]
 custom_minimum_size = Vector2(0, 3)
 layout_mode = 2
@@ -610,3 +644,13 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 20
 text = "Настройка матча"
+
+[node name="MentorHint" parent="UILayer/Root" instance=ExtResource("12_mentor")]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

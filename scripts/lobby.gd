@@ -55,6 +55,8 @@ const SETTINGS_ANIM_TIME := 0.22
 @onready var _boosters_list: VBoxContainer = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/BoostersList
 @onready var _play_button: Button = $UILayer/Root/LobbyWindow/Margin/Content/ButtonsRow/PlayButton
 @onready var _back_button: Button = $UILayer/Root/LobbyWindow/Margin/Content/ButtonsRow/BackButton
+@onready var _mentor_check: CheckBox = $UILayer/Root/LobbyWindow/Margin/Content/SettingsReveal/SettingsScroll/SettingsPanel/MentorRow/MentorCheck
+@onready var _mentor_hint: MentorHint = $UILayer/Root/MentorHint as MentorHint
 
 var _players: Array[PlayerData] = []
 var _booster_catalog: Array[BoosterData] = []
@@ -67,10 +69,12 @@ var _syncing := false
 var _settings_open := false
 var _settings_tween: Tween
 var _saved_settings_json := ""
+var _mentor_player_count := 0
 
 
 func _ready() -> void:
 	_online = NetworkClient.is_online()
+	_setup_mentor()
 	_settings_toggle.pressed.connect(_on_settings_toggle_pressed)
 	_settings_arrow.resized.connect(_update_settings_toggle)
 	_turn_order_option.item_selected.connect(_on_turn_order_selected)
@@ -89,6 +93,7 @@ func _ready() -> void:
 	_build_booster_list()
 	if _online:
 		_setup_online()
+		_schedule_mentor_intro()
 		return
 	if SessionConfig.channel.is_empty():
 		get_tree().call_deferred("change_scene_to_file", MAIN_SCENE)
@@ -116,6 +121,7 @@ func _ready() -> void:
 	else:
 		_status_label.text = "Подключение к чату #%s…" % SessionConfig.channel
 		ChatService.connect_to_channel(SessionConfig.channel)
+	_schedule_mentor_intro()
 
 
 ## Отписывается от общего чата; само соединение остаётся жить для игры.
@@ -547,6 +553,87 @@ func _update_settings_toggle() -> void:
 	_settings_arrow.rotation_degrees = -90.0 if _settings_open else 90.0
 
 
+# --- Наставник ---------------------------------------------------------------
+
+## Подключает чекбокс режима наставника и подсказку. Настройка локальная:
+## на сервер она не уходит.
+func _setup_mentor() -> void:
+	_mentor_check.set_pressed_no_signal(MentorState.enabled)
+	_update_mentor_check_text()
+	_mentor_check.toggled.connect(_on_mentor_toggled)
+	_mentor_hint.disabled.connect(_on_mentor_disabled_by_hint)
+
+
+func _on_mentor_toggled(pressed: bool) -> void:
+	MentorState.set_enabled(pressed)
+	_update_mentor_check_text()
+	if pressed:
+		_schedule_mentor_intro()
+	else:
+		_mentor_hint.hide_hint()
+
+
+func _on_mentor_disabled_by_hint() -> void:
+	_mentor_check.set_pressed_no_signal(false)
+	_update_mentor_check_text()
+
+
+func _update_mentor_check_text() -> void:
+	_mentor_check.text = "Включён" if MentorState.enabled else "Выключен"
+
+
+## В лобби без игроков показываем, как зайти в игру.
+func _schedule_mentor_intro() -> void:
+	if not MentorState.should_show(MentorState.STEP_LOBBY_INTRO):
+		return
+	await get_tree().create_timer(0.8).timeout
+	if not is_inside_tree() or _leaving or _starting:
+		return
+	if _mentor_player_count > 0:
+		return
+	_show_mentor(
+		MentorState.STEP_LOBBY_INTRO,
+		"Зрители заходят в игру командой !join в чате Twitch.",
+		_status_label
+	)
+
+
+## Реакция на изменение числа зарегистрированных игроков.
+func _mentor_on_players_changed(count: int) -> void:
+	var previous := _mentor_player_count
+	_mentor_player_count = count
+	if count == 1 and previous == 0:
+		_show_mentor_after_frame(
+			MentorState.STEP_LOBBY_FIRST_JOIN,
+			"Игрок зарегистрирован: его ник и аватар появятся в матче.",
+			_players_grid
+		)
+	if count >= MIN_PLAYERS and previous < MIN_PLAYERS:
+		_show_mentor_after_frame(
+			MentorState.STEP_LOBBY_READY,
+			"Игроков достаточно. Нажмите «Играть», когда все соберутся.",
+			_play_button
+		)
+	if count == 0 and previous > 0:
+		_schedule_mentor_intro()
+
+
+func _show_mentor_after_frame(step: String, text: String, highlight: Control) -> void:
+	if not MentorState.should_show(step):
+		return
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	_show_mentor(step, text, highlight)
+
+
+func _show_mentor(step: String, text: String, highlight: Control) -> void:
+	if not MentorState.should_show(step):
+		return
+	MentorState.mark_seen(step)
+	_mentor_hint.show_hint(text, highlight)
+
+
 # --- Кнопки ------------------------------------------------------------------
 
 func _on_play_pressed() -> void:
@@ -777,6 +864,7 @@ func _refresh_players_grid() -> void:
 			"avatar": player.avatar,
 		})
 	_rebuild_player_cards(cards)
+	_mentor_on_players_changed(cards.size())
 
 
 ## Перестраивает карточки по игрокам из состояния сервера (онлайн-лобби).
@@ -795,6 +883,7 @@ func _refresh_online_players_grid(state_players: Array) -> void:
 			"avatar": avatar,
 		})
 	_rebuild_player_cards(cards)
+	_mentor_on_players_changed(cards.size())
 
 
 ## Раскладывает карточки по два ряда по четыре; ряды центрируются.
