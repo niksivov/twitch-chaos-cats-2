@@ -908,7 +908,7 @@ func _maybe_show_mentor_first_turn() -> void:
 		return
 	_show_mentor_step(
 		MentorState.STEP_GAME_FIRST_TURN,
-		"Ход игрока: он пишет !N, чтобы купить бустер, или !0, чтобы пропустить.",
+		"Ход игрока: он пишет !N, чтобы купить бустер, или !0, чтобы пропустить ход.",
 		_shop_window
 	)
 
@@ -921,7 +921,7 @@ func _maybe_show_mentor_first_purchase(player: PlayerData) -> void:
 		return
 	_show_mentor_step(
 		MentorState.STEP_GAME_FIRST_PURCHASE,
-		"Бустер куплен. Он останется у игрока и усилит счёт его команды.",
+		"Бустер куплен и останется у игрока. Он увеличит счёт его команды или даст другие бонусы.",
 		card
 	)
 
@@ -938,7 +938,7 @@ func _show_mentor_booster_info(team: int) -> void:
 func _show_mentor_timeout() -> void:
 	_show_mentor_step(
 		MentorState.STEP_GAME_FIRST_TIMEOUT,
-		"Время вышло — сработала настройка АФК из лобби.",
+		"Время вышло. В Настройках матча Вы можете решить, как поступать с АФК игроком",
 		_info_window
 	)
 
@@ -949,7 +949,7 @@ func _show_mentor_scoring() -> void:
 	) as Control
 	_show_mentor_step(
 		MentorState.STEP_GAME_FIRST_SCORING,
-		"Подсчёт очков: бустеры игроков умножают счёт команды.",
+		"Подсчёт очков: бустеры игроков увеличивают счёт команды.",
 		highlight if highlight != null else _score_popup
 	)
 
