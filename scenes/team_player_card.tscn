@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="FontFile" path="res://assets/fonts/RussoOne-Regular.ttf" id="1_font"]
 [ext_resource type="Script" path="res://scripts/team_player_card.gd" id="2_script"]
@@ -57,6 +57,22 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.686275, 0.415686, 1, 0.35)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_purchase_error"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(0.0588235, 0.0313726, 0.109804, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.686275, 0.415686, 1, 0.8)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_scales"]
 shader = ExtResource("5_scales_shader")
@@ -140,6 +156,27 @@ mouse_filter = 2
 color = Color(1, 1, 1, 1)
 script = ExtResource("6_scales_script")
 border_width = 2.0
+
+[node name="PurchaseError" type="PanelContainer" parent="Content/AvatarFrame"]
+visible = false
+custom_minimum_size = Vector2(132, 28)
+layout_mode = 0
+offset_left = -66.0
+offset_top = -28.0
+offset_right = 66.0
+offset_bottom = 0.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_purchase_error")
+
+[node name="Label" type="Label" parent="Content/AvatarFrame/PurchaseError"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("1_font")
+theme_override_font_sizes/font_size = 11
+text = "Не хватает монет"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="StatsRow" type="HBoxContainer" parent="Content"]
 custom_minimum_size = Vector2(0, 24)
@@ -406,3 +443,7 @@ grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
+
+[node name="PurchaseErrorTimer" type="Timer" parent="."]
+wait_time = 3.0
+one_shot = true

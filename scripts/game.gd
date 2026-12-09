@@ -488,6 +488,13 @@ func _can_show_booster_tooltip() -> bool:
 		or _round_results_popup.visible or _round_start_popup.visible)
 
 
+## Покупка не состоялась из-за нехватки монет: плашка над аватаркой игрока.
+func _show_insufficient_coins(player: PlayerData) -> void:
+	var card := _find_player_card(player)
+	if card != null:
+		card.show_purchase_error("Не хватает монет")
+
+
 ## Находит карточку игрока в окнах команд по текущему составу.
 func _find_player_card(player: PlayerData) -> TeamPlayerCard:
 	for card in _team1_cards:
@@ -1125,6 +1132,10 @@ func _on_network_event(event_name: String, data: Dictionary) -> void:
 	if event_name == "booster_info":
 		_handle_online_booster_info(data)
 		return
+	# Неудачная покупка показывается сразу и не задерживает ход.
+	if event_name == "purchase_error":
+		_handle_online_purchase_error(data)
+		return
 	_online_event_queue.append({"e": event_name, "d": data})
 	_drain_online_events()
 
@@ -1174,6 +1185,18 @@ func _handle_online_booster_info(data: Dictionary) -> void:
 		return
 	_enqueue_booster_info(team, booster)
 	_show_mentor_booster_info(team)
+
+
+## Сервер сообщил, что покупка не прошла. Сейчас причина одна — монеты.
+func _handle_online_purchase_error(data: Dictionary) -> void:
+	if str(data.get("reason", "")) != "coins":
+		return
+	if _match.phase != MatchState.Phase.PURCHASE:
+		return
+	var player := _online_players.get(str(data.get("player", "")), null) as PlayerData
+	if player == null:
+		return
+	_show_insufficient_coins(player)
 
 
 func _handle_online_round_start(data: Dictionary) -> void:
@@ -1386,6 +1409,13 @@ func _on_chat_message(login: String, display_name: String, user_id: String, text
 	if slot_number < 1 or slot_number > _match.shop.size():
 		return
 	var slot_index := slot_number - 1
+	var booster: BoosterData = _match.shop[slot_index]
+	if booster == null:
+		return
+	if booster.price > player.coins:
+		_show_insufficient_coins(player)
+		print("CHAT: %s не хватает монет на !%d" % [player.nickname, slot_number])
+		return
 	if not _match.can_buy_slot(slot_index):
 		return
 	_pending_command = {"type": "buy", "slot": slot_index}

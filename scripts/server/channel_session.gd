@@ -429,6 +429,17 @@ func _on_chat_message(login: String, display_name: String, user_id: String, text
 	if slot_number < 1 or slot_number > match_state.shop.size():
 		return
 	var slot_index := slot_number - 1
+	var booster: BoosterData = match_state.shop[slot_index]
+	if booster == null:
+		return
+	if booster.price > player.coins:
+		# Покупка не состоялась: клиенты покажут плашку над аватаркой игрока.
+		event_fired.emit("purchase_error", {
+			"player": _player_id(player),
+			"reason": "coins",
+		})
+		print("SESSION #%s: %s не хватает монет на !%d" % [channel, player.nickname, slot_number])
+		return
 	if not match_state.can_buy_slot(slot_index):
 		return
 	_pending_command = {"type": "buy", "slot": slot_index}

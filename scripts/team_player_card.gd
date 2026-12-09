@@ -18,6 +18,8 @@ const BOOSTER_PRICE_COLORS := {
 ## Если задан, никнейм, аватар и счётчики берутся из него.
 @export var player: PlayerData:
 	set(value):
+		if player != value and is_node_ready():
+			hide_purchase_error()
 		player = value
 		if is_node_ready():
 			_apply_player()
@@ -111,6 +113,9 @@ const BOOSTER_PRICE_COLORS := {
 @onready var _avatar_frame: Panel = $Content/AvatarFrame
 @onready var _avatar: TextureRect = $Content/AvatarFrame/Avatar
 @onready var _active_scales: ActiveScalesFrame = $Content/AvatarFrame/ActiveScales
+@onready var _purchase_error: PanelContainer = $Content/AvatarFrame/PurchaseError
+@onready var _purchase_error_label: Label = $Content/AvatarFrame/PurchaseError/Label
+@onready var _purchase_error_timer: Timer = $PurchaseErrorTimer
 @onready var _wins_label: Label = $Content/StatsRow/WinsBox/WinsContent/WinsValue
 @onready var _coins_label: Label = $Content/StatsRow/CoinsBox/CoinsContent/CoinsValue
 @onready var _booster_textures: Array[TextureRect] = [
@@ -158,6 +163,8 @@ func _ready() -> void:
 	_avatar.texture = avatar_texture
 	_create_booster_highlights()
 	_setup_booster_hover()
+	_purchase_error.visible = false
+	_purchase_error_timer.timeout.connect(hide_purchase_error)
 	_apply_player()
 	_apply_booster_icons()
 	_apply_active()
@@ -284,6 +291,19 @@ func _apply_booster_highlight() -> void:
 		_booster_highlights[index].visible = index == valid_index
 
 
+## Короткая плашка над аватаркой: например, покупка не прошла из-за
+## нехватки монет. Повторный вызов перезапускает таймер на 3 секунды.
+func show_purchase_error(text: String) -> void:
+	_purchase_error_label.text = text
+	_purchase_error.visible = true
+	_purchase_error_timer.start()
+
+
+func hide_purchase_error() -> void:
+	_purchase_error.visible = false
+	_purchase_error_timer.stop()
+
+
 ## Глобальный прямоугольник ячейки бустера — цель полёта иконки.
 func get_booster_cell_global_rect(index: int) -> Rect2:
 	if index < 0 or index >= _booster_frames.size():
@@ -337,6 +357,7 @@ func play_purchase_wave() -> void:
 ## Очищает карточку, если в команде меньше игроков, чем ячеек.
 func clear() -> void:
 	player = null
+	hide_purchase_error()
 	nickname = "—"
 	nick_color = Color.WHITE
 	wins = 0
