@@ -768,6 +768,11 @@ func _resolve_purchased_booster(player: PlayerData, booster: BoosterData) -> Boo
 		if candidates.is_empty():
 			return booster
 		return candidates[randi() % candidates.size()]
+	if booster.copies_random_green_booster:
+		var green_candidates := _collect_green_booster_copies(booster)
+		if green_candidates.is_empty():
+			return booster
+		return green_candidates[randi() % green_candidates.size()]
 	return booster
 
 
@@ -791,6 +796,35 @@ func _collect_booster_copies_by_price(price: int) -> Array[BoosterData]:
 			if data != null and data.price == price:
 				candidates.append(data)
 	return candidates
+
+
+## Копии бустеров с зелёным цветом (включая многоцветные) из пула, магазина
+## и слотов всех игроков. Сам покупаемый бустер в кандидаты не входит.
+func _collect_green_booster_copies(source: BoosterData) -> Array[BoosterData]:
+	var candidates: Array[BoosterData] = []
+	for booster in pool:
+		_add_green_copy_candidate(candidates, booster, source)
+	for booster in shop:
+		_add_green_copy_candidate(candidates, booster, source)
+	for other in players:
+		if other.eliminated:
+			continue
+		for booster_id in other.boosters:
+			if booster_id.is_empty():
+				continue
+			var data: BoosterData = catalog.get(booster_id)
+			_add_green_copy_candidate(candidates, data, source)
+	return candidates
+
+
+func _add_green_copy_candidate(
+	candidates: Array[BoosterData], booster: BoosterData, source: BoosterData
+) -> void:
+	if booster == null or booster == source:
+		return
+	if (booster.colors & 2) == 0:
+		return
+	candidates.append(booster)
 
 
 func skip_turn() -> bool:

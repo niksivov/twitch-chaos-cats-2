@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BoosterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/booster_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "wheel_of_fortune"
+display_name = "Колесо удачи"
+description = "Превращается в копию случайного зеленого бустера"
+icon_path = "res://assets/boosters/wheel_of_fortune.png"
+price = 4
+bonus_percent = 0
+colors = 2
+copies_random_green_booster = true
