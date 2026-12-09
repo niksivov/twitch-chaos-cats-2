@@ -2,7 +2,7 @@ extends PasteLineEdit
 
 ## Поле стартового количества монет: только цифры и диапазон 6–27.
 
-const DEFAULT_COINS := 7
+const DEFAULT_COINS := 6
 const MIN_COINS := 6
 const MAX_COINS := 27
 

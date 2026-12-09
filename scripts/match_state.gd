@@ -44,7 +44,7 @@ enum TeamMode {
 }
 
 const START_SCORE := 1000000
-const START_COINS := 7
+const START_COINS := 6
 const MIN_START_COINS := 6
 const MAX_START_COINS := 27
 const MAX_ROUNDS := 9

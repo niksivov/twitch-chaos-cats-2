@@ -17,7 +17,7 @@ const MIN_SHOP_SIZE := 1
 const MAX_SHOP_SIZE := 8
 const MIN_STARTING_COINS := 6
 const MAX_STARTING_COINS := 27
-const DEFAULT_STARTING_COINS := 7
+const DEFAULT_STARTING_COINS := 6
 
 ## Паузы сервера под анимации клиента.
 const ROUND_START_WAIT := 2.9

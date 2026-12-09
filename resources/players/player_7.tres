@@ -11,5 +11,5 @@ avatar = ExtResource("2_avatar")
 avatar_slot = 7
 avatar_index = 7
 team = 2
-coins = 7
+coins = 6
 turn_number = 7

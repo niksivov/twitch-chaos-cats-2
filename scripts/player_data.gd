@@ -40,7 +40,7 @@ enum RoundResult {
 @export_range(0, 16, 1) var avatar_index: int = 0
 ## 0 — команда ещё не назначена, 1 или 2 — номер команды.
 @export_range(0, 2, 1) var team: int = 0
-@export var coins: int = 7
+@export var coins: int = 6
 ## Результаты по раундам: индекс 0 — раунд 1, NONE — раунд ещё не сыгран.
 @export var round_history: Array[int] = []
 ## Идентификаторы бустеров, максимум 9. Пустая строка — слот, из которого

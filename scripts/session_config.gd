@@ -9,7 +9,7 @@ static var channel: String = ""
 static var max_players: int = 8
 static var turn_seconds: int = 60
 static var shop_size: int = 8
-static var starting_coins: int = 7
+static var starting_coins: int = 6
 ## 0 — монеты, потом победы; 1 — победы, потом монеты.
 static var turn_order_mode: int = MatchState.TurnOrderMode.COINS_THEN_WINS
 ## 0 — случайная покупка бустера; 1 — пропуск хода; 2 — исключение из игры.
