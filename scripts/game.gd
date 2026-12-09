@@ -332,6 +332,7 @@ func _take_turn(action: Dictionary) -> void:
 	var turn_number := _match.turn_index + 1
 	var action_type: String = str(action.get("type", "timeout"))
 	var timed_out := action_type == "timeout"
+	var explicit_skip := action_type == "skip"
 	var turn_note := ""
 	var slot := -1
 	match action_type:
@@ -352,7 +353,7 @@ func _take_turn(action: Dictionary) -> void:
 			slot = _match.find_random_affordable_slot()
 	if action_type == "skip" or slot < 0:
 		print("R%d T%d: %s skips (coins %d)%s" % [round_number, turn_number, player.nickname, player.coins, turn_note])
-		_match.skip_turn()
+		_match.skip_turn(explicit_skip)
 		_update_ui()
 		if timed_out:
 			_show_mentor_timeout()

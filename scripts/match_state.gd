@@ -148,6 +148,7 @@ func setup(
 		player.turn_excluded = false
 		player.eliminated = false
 		player.bonus_wins = 0
+		player.explicit_skips = 0
 
 
 ## Ограничивает режим АФК тремя допустимыми значениями.
@@ -827,9 +828,15 @@ func _add_green_copy_candidate(
 	candidates.append(booster)
 
 
-func skip_turn() -> bool:
+## Пропуск хода. explicit_skip=true — ход пропущен командой !0 и идёт в счёт
+## эффектов вроде «Стакана»; пропуск по таймеру и автопропуск не считаются.
+func skip_turn(explicit_skip: bool = false) -> bool:
 	if phase != Phase.PURCHASE:
 		return false
+	if explicit_skip:
+		var player := get_current_player()
+		if player != null:
+			player.explicit_skips += 1
 	_advance_turn()
 	return true
 
@@ -981,7 +988,7 @@ func finish_round() -> Dictionary:
 					bonus = snappedf(data.distributed_bonus_percent / float(copies), 0.01)
 			else:
 				var maximize := maximize_red and data.is_red_booster()
-				bonus = data.calculate_bonus_percent(opponent_wins, team, maximize, total_boosters, owner_boosters, round_number, owner_booster_colors, previous_losers.has(player), player.coins, owned_ids, team_wins[team], player.wins, team_coins[team] > team_coins[opponent_team], team_coins[team], team_coins[opponent_team], player.turn_number, player.get_booster_round(booster_index), scoring_match_minutes, team_booster_colors, ally_booster_colors, green_boosters_in_game, purple_boosters_in_game, team_booster_ids)
+				bonus = data.calculate_bonus_percent(opponent_wins, team, maximize, total_boosters, owner_boosters, round_number, owner_booster_colors, previous_losers.has(player), player.coins, owned_ids, team_wins[team], player.wins, team_coins[team] > team_coins[opponent_team], team_coins[team], team_coins[opponent_team], player.turn_number, player.get_booster_round(booster_index), scoring_match_minutes, team_booster_colors, ally_booster_colors, green_boosters_in_game, purple_boosters_in_game, team_booster_ids, player.explicit_skips)
 			booster_bonuses[booster_index] = bonus
 			var factor := 1.0 + bonus / 100.0
 			multipliers[team] *= factor

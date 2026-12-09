@@ -54,6 +54,10 @@ var icon: Texture2D:
 ## Если включено, бонус начисляется за каждую победу владельца бустера:
 ## значение разыгрывается отдельно за каждую победу и суммируется.
 @export var bonus_per_owner_win: bool = false
+## Если включено, бонус начисляется за каждый пропуск хода владельцем
+## командой !0 в этом матче: значение разыгрывается отдельно за каждый
+## пропуск и суммируется. Пропуски по таймеру не считаются.
+@export var bonus_per_owner_skip: bool = false
 ## Если включено, бонус начисляется за каждый бустер, купленный всеми игроками:
 ## значение разыгрывается отдельно за каждый бустер и суммируется.
 @export var bonus_per_booster_in_game: bool = false
@@ -253,9 +257,9 @@ func roll_bonus_percent(maximize: bool = false) -> float:
 ## игроков или только владельца), их цветов (личных, уникальных, всей команды и союзников),
 ## места владельца в очереди, раунда получения бустера, числа сыгранных раундов,
 ## времени матча, монет владельца, союзников и противников, конкретных
-## бустеров (личных и командных), текущего раунда, проигрыша в прошлом раунде
-## и максимального эффекта от «Шпоры».
-func calculate_bonus_percent(opponent_wins: int = 0, team: int = 0, maximize: bool = false, total_boosters: int = 0, owner_boosters: int = 0, current_round: int = 0, owner_booster_colors: Array = [], lost_previous_round: bool = false, owner_coins: int = 0, owner_booster_ids: Array = [], owner_team_wins: int = 0, owner_wins: int = 0, team_coins_lead: bool = false, owner_team_coins: int = 0, opponent_team_coins: int = 0, owner_turn_number: int = 0, booster_purchase_round: int = 0, match_minutes: int = 0, team_booster_colors: Array = [], ally_booster_colors: Array = [], green_boosters_in_game: int = 0, purple_boosters_in_game: int = 0, team_booster_ids: Array = []) -> float:
+## бустеров (личных и командных), текущего раунда, проигрыша в прошлом раунде,
+## числа пропусков хода владельцем командой !0 и максимального эффекта от «Шпоры».
+func calculate_bonus_percent(opponent_wins: int = 0, team: int = 0, maximize: bool = false, total_boosters: int = 0, owner_boosters: int = 0, current_round: int = 0, owner_booster_colors: Array = [], lost_previous_round: bool = false, owner_coins: int = 0, owner_booster_ids: Array = [], owner_team_wins: int = 0, owner_wins: int = 0, team_coins_lead: bool = false, owner_team_coins: int = 0, opponent_team_coins: int = 0, owner_turn_number: int = 0, booster_purchase_round: int = 0, match_minutes: int = 0, team_booster_colors: Array = [], ally_booster_colors: Array = [], green_boosters_in_game: int = 0, purple_boosters_in_game: int = 0, team_booster_ids: Array = [], owner_skips: int = 0) -> float:
 	if bonus_from_round > 0 and current_round < bonus_from_round:
 		return 0.0
 	if requires_previous_loss and not lost_previous_round:
@@ -413,6 +417,14 @@ func calculate_bonus_percent(opponent_wins: int = 0, team: int = 0, maximize: bo
 		for index in maxi(0, opponent_team_coins):
 			opponent_coin_total += roll_bonus_percent()
 		return snappedf(opponent_coin_total, 0.0001)
+	if bonus_per_owner_skip:
+		var skips := maxi(0, owner_skips)
+		if maximize:
+			return roundf(roll_bonus_percent(true) * skips * 10.0) / 10.0
+		var skip_total := 0.0
+		for index in skips:
+			skip_total += roll_bonus_percent()
+		return roundf(skip_total * 10.0) / 10.0
 	if bonus_per_owner_win:
 		var wins := maxi(0, owner_wins)
 		if maximize:

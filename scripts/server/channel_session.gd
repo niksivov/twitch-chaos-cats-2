@@ -631,6 +631,7 @@ func _execute_turn(action: Dictionary, generation: int) -> void:
 	var turn_number := match_state.turn_index + 1
 	var action_type := str(action.get("type", "timeout"))
 	var timed_out := action_type == "timeout"
+	var explicit_skip := action_type == "skip"
 	var slot := -1
 	match action_type:
 		"buy":
@@ -651,7 +652,7 @@ func _execute_turn(action: Dictionary, generation: int) -> void:
 			round_number, turn_number, player.nickname, player.coins,
 			" (timeout)" if timed_out else "",
 		])
-		match_state.skip_turn()
+		match_state.skip_turn(explicit_skip)
 		_timer_left = turn_seconds if match_state.phase == MatchState.Phase.PURCHASE else 0
 		state_changed.emit()
 		return

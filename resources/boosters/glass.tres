@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BoosterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/booster_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "glass"
+display_name = "Стакан"
+description = "От 2.5% до 3.5% за каждый пропуск хода в игре"
+icon_path = "res://assets/boosters/glass.png"
+price = 4
+random_bonus = true
+bonus_min_percent = 2.5
+bonus_max_percent = 3.5
+bonus_per_owner_skip = true
+colors = 1
