@@ -205,13 +205,17 @@ func _apply_booster_icons() -> void:
 	_apply_booster_highlight()
 
 
-## Создаёт бронзовую, серебряную и золотую рамки на основе обычной.
+## Создаёт бронзовую, серебряную и золотую рамки толщиной 2 px на основе обычной.
 func _create_booster_price_styles() -> void:
 	if _booster_price_styles.size() > 0 or not (_normal_booster_frame_style is StyleBoxFlat):
 		return
 	for price in BOOSTER_PRICE_COLORS:
 		var style := (_normal_booster_frame_style as StyleBoxFlat).duplicate() as StyleBoxFlat
 		style.border_color = BOOSTER_PRICE_COLORS[price]
+		# Толще обычной на 1 px: лишний пиксель уходит наружу, чтобы
+		# картинка 38×18 осталась целой и рамка была видна все 2 px.
+		style.set_border_width_all(2)
+		style.set_expand_margin_all(1)
 		_booster_price_styles[price] = style
 
 
