@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BoosterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/booster_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "snowball"
+display_name = "Снежный ком"
+description = "1% за каждый ком, копия возвращается в пул"
+icon_path = "res://assets/boosters/snowball.png"
+price = 2
+bonus_percent = 0.0
+colors = 0
+returns_copy_to_pool = true
+bonus_per_same_booster_in_game = 1.0

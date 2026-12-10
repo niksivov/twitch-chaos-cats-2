@@ -957,17 +957,16 @@ func finish_round() -> Dictionary:
 			team_wins[player.team] += player.wins
 			team_coins[player.team] += player.coins
 
-	# Сколько копий каждого «распределяемого» бустера есть у всех игроков.
-	var distributed_copies := {}
+	# Сколько копий каждого бустера есть у всех игроков: нужно «Марке»
+	# и бустерам вроде «Снежного кома».
+	var booster_copies_in_game := {}
 	for player in players:
 		if player.eliminated:
 			continue
 		for booster_id in player.boosters:
 			if booster_id.is_empty():
 				continue
-			var data: BoosterData = catalog.get(booster_id)
-			if data != null and data.distributed_bonus_percent > 0.0:
-				distributed_copies[booster_id] = int(distributed_copies.get(booster_id, 0)) + 1
+			booster_copies_in_game[booster_id] = int(booster_copies_in_game.get(booster_id, 0)) + 1
 
 	var multipliers := {1: 1.0, 2: 1.0}
 	var bonuses_by_player := {}
@@ -1038,9 +1037,12 @@ func finish_round() -> Dictionary:
 				continue
 			var bonus := 0.0
 			if data.distributed_bonus_percent > 0.0:
-				var copies := int(distributed_copies.get(booster_id, 0))
+				var copies := int(booster_copies_in_game.get(booster_id, 0))
 				if copies > 0:
 					bonus = snappedf(data.distributed_bonus_percent / float(copies), 0.01)
+			elif data.bonus_per_same_booster_in_game != 0.0:
+				var same_copies := int(booster_copies_in_game.get(booster_id, 0))
+				bonus = roundf(data.bonus_per_same_booster_in_game * float(same_copies) * 10.0) / 10.0
 			else:
 				var maximize := maximize_red and data.is_red_booster()
 				bonus = data.calculate_bonus_percent(opponent_wins, team, maximize, total_boosters, owner_boosters, round_number, owner_booster_colors, previous_losers.has(player), player.coins, owned_ids, team_wins[team], player.wins, team_coins[team] > team_coins[opponent_team], team_coins[team], team_coins[opponent_team], player.turn_number, player.get_booster_round(booster_index), scoring_match_minutes, team_booster_colors, ally_booster_colors, green_boosters_in_game, purple_boosters_in_game, team_booster_ids, player.explicit_skips)
