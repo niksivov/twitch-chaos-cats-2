@@ -225,6 +225,11 @@ func _handle_command(peer_id: int, message: Dictionary) -> void:
 				int(message.get("team_mode", -1)),
 				message.get("disabled_booster_ids", null)
 			)
+		"player_team":
+			session.set_player_starting_team(
+				str(message.get("player", "")),
+				int(message.get("team", 0))
+			)
 		"close":
 			session.close()
 		"debug_join":

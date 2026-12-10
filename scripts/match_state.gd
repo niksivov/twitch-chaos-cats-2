@@ -1227,16 +1227,54 @@ func _advance_turn() -> void:
 ## при чётном числе — равные составы, при нечётном — лишний игрок достаётся
 ## случайной команде (например, 5 игроков делятся как 3 против 2 или 2 против 3).
 ## Вызывается в начале каждого раунда либо только в первом — по настройке team_mode.
+## Стартовые команды из лобби учитываются только в первом раунде: ручные
+## назначения расставляются как есть, «Авто»-игроки случайно добивают составы
+## до максимально равных. Если ручные назначения перекосили команды, действует
+## обычное случайное распределение.
 func _assign_teams() -> void:
 	var active_players := _get_active_players()
-	var shuffled: Array[PlayerData] = []
-	shuffled.assign(active_players)
-	shuffled.shuffle()
-	var team1_count: int = active_players.size() / 2
-	if active_players.size() % 2 == 1 and randi() % 2 == 0:
-		team1_count += 1
-	for index in shuffled.size():
-		shuffled[index].team = 1 if index < team1_count else 2
+	var manual_counts := {1: 0, 2: 0}
+	var autos: Array[PlayerData] = []
+	if round_number == 1:
+		var max_team_size := (active_players.size() + 1) / 2
+		for player in active_players:
+			if player.starting_team == 1 or player.starting_team == 2:
+				manual_counts[player.starting_team] += 1
+			else:
+				autos.append(player)
+		# Страховка: даже если назначения пришли в обход лобби, перекос не
+		# допускается — тогда все распределяются случайно.
+		if manual_counts[1] > max_team_size or manual_counts[2] > max_team_size:
+			manual_counts = {1: 0, 2: 0}
+			autos.clear()
+			autos.assign(active_players)
+	else:
+		autos.assign(active_players)
+	if autos.size() == active_players.size():
+		# Раунды 2+ или ни одного ручного назначения: полностью случайно.
+		autos.shuffle()
+		var team1_count: int = active_players.size() / 2
+		if active_players.size() % 2 == 1 and randi() % 2 == 0:
+			team1_count += 1
+		for index in autos.size():
+			autos[index].team = 1 if index < team1_count else 2
+	else:
+		# Целевой размер Team1 при равных составах; лишний при нечётном N
+		# достаётся случайной команде, если ручные назначения это позволяют.
+		var team1_count: int = active_players.size() / 2
+		if active_players.size() % 2 == 1 \
+				and manual_counts[1] <= active_players.size() / 2 \
+				and manual_counts[2] <= active_players.size() / 2 \
+				and randi() % 2 == 0:
+			team1_count += 1
+		team1_count = clampi(team1_count, manual_counts[1], active_players.size() - manual_counts[2])
+		for player in active_players:
+			if player.starting_team == 1 or player.starting_team == 2:
+				player.team = player.starting_team
+		autos.shuffle()
+		var auto_team1: int = team1_count - int(manual_counts[1])
+		for index in autos.size():
+			autos[index].team = 1 if index < auto_team1 else 2
 	_clear_eliminated_teams()
 
 

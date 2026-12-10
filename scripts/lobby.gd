@@ -27,8 +27,8 @@ const DEFAULT_TURN_ORDER_MODE := MatchState.TurnOrderMode.COINS_THEN_WINS
 const DEFAULT_AFK_MODE := MatchState.AfkMode.RANDOM_PURCHASE
 const DEFAULT_FIRST_ROUND_MODE := MatchState.FirstRoundMode.MANUAL
 const DEFAULT_TEAM_MODE := MatchState.TeamMode.CHANGE_EACH_ROUND
-const WINDOW_HEIGHT_COLLAPSED := 660.0
-const WINDOW_MARGIN_VERTICAL := 144.0
+const WINDOW_HEIGHT_COLLAPSED := 690.0
+const WINDOW_MARGIN_VERTICAL := 112.0
 const CONTENT_SEPARATION := 12.0
 const CONTENT_GAPS := 6.0
 const SETTINGS_ANIM_TIME := 0.22
@@ -72,6 +72,7 @@ var _settings_open := false
 var _settings_tween: Tween
 var _saved_settings_json := ""
 var _mentor_player_count := 0
+var _player_cards: Array[LobbyPlayerCard] = []
 
 
 func _ready() -> void:
@@ -876,6 +877,8 @@ func _refresh_players_grid() -> void:
 			"nickname": player.nickname,
 			"color": player.nick_color,
 			"avatar": player.avatar,
+			"starting_team": clampi(player.starting_team, 0, 2),
+			"player": player,
 		})
 	_rebuild_player_cards(cards)
 	_mentor_on_players_changed(cards.size())
@@ -892,9 +895,11 @@ func _refresh_online_players_grid(state_players: Array) -> void:
 		if avatar == null:
 			avatar = DEFAULT_AVATAR
 		cards.append({
+			"id": str(info.get("id", "")),
 			"nickname": str(info.get("nickname", "")),
 			"color": NetProtocol.color_from_hex(str(info.get("color", ""))),
 			"avatar": avatar,
+			"starting_team": clampi(int(info.get("starting_team", 0)), 0, 2),
 		})
 	_rebuild_player_cards(cards)
 	_mentor_on_players_changed(cards.size())
@@ -904,6 +909,7 @@ func _refresh_online_players_grid(state_players: Array) -> void:
 func _rebuild_player_cards(cards: Array[Dictionary]) -> void:
 	_clear_player_row(_players_row1)
 	_clear_player_row(_players_row2)
+	_player_cards.clear()
 	for index in cards.size():
 		var card: LobbyPlayerCard = PLAYER_CARD_SCENE.instantiate()
 		var row := _players_row1 if index < 4 else _players_row2
@@ -911,7 +917,51 @@ func _rebuild_player_cards(cards: Array[Dictionary]) -> void:
 		var data: Dictionary = cards[index]
 		var color: Color = data.get("color", Color.WHITE)
 		var avatar: Texture2D = data.get("avatar", null)
-		card.setup(str(data.get("nickname", "")), color, avatar)
+		card.setup(
+			str(data.get("nickname", "")),
+			color,
+			avatar,
+			int(data.get("starting_team", 0))
+		)
+		var player: PlayerData = data.get("player", null)
+		if player != null:
+			card.team_changed.connect(_on_offline_team_changed.bind(player))
+		else:
+			card.team_changed.connect(_on_online_team_changed.bind(str(data.get("id", ""))))
+		_player_cards.append(card)
+	_update_team_limits()
+
+
+## Оффлайн: выбор сразу пишется в игрока, команда уйдёт в матч.
+func _on_offline_team_changed(team: int, player: PlayerData) -> void:
+	player.starting_team = clampi(team, 0, 2)
+	_update_team_limits()
+
+
+## Онлайн: выбор уходит на сервер, карточки перестроятся по его состоянию.
+func _on_online_team_changed(team: int, player_id: String) -> void:
+	if player_id.is_empty():
+		return
+	NetworkClient.send_command({
+		"c": "player_team",
+		"player": player_id,
+		"team": clampi(team, 0, 2),
+	})
+
+
+## Не даёт заполнить команду сверх ceil(N/2): невыбранные варианты в
+## выпадающих списках отключаются, текущий выбор карточки остаётся доступным.
+func _update_team_limits() -> void:
+	var max_team_size := (_player_cards.size() + 1) / 2
+	var count1 := 0
+	var count2 := 0
+	for card in _player_cards:
+		if card.get_team() == 1:
+			count1 += 1
+		elif card.get_team() == 2:
+			count2 += 1
+	for card in _player_cards:
+		card.set_team_limits(count1 >= max_team_size, count2 >= max_team_size)
 
 
 func _clear_player_row(row: HBoxContainer) -> void:

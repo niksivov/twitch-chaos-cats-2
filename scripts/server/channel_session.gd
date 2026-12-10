@@ -124,6 +124,29 @@ func set_settings(
 	state_changed.emit()
 
 
+## Назначает стартовому выбору игрока команду (0 — авто, 1/2 — команда).
+## Работает только в лобби; в команду нельзя поставить больше ceil(N/2)
+## игроков. Невалидный выбор не применяется, но состояние всё равно
+## рассылается, чтобы клиент откатился к серверному варианту.
+func set_player_starting_team(player_id: String, team: int) -> void:
+	var target: PlayerData = null
+	for player in players:
+		if _player_id(player) == player_id:
+			target = player
+			break
+	if target != null and phase == "lobby":
+		var normalized := clampi(team, 0, 2)
+		if normalized != target.starting_team:
+			var limit := (players.size() + 1) / 2
+			var assigned := 0
+			for player in players:
+				if player != target and player.starting_team == normalized:
+					assigned += 1
+			if normalized == 0 or assigned < limit:
+				target.starting_team = normalized
+	state_changed.emit()
+
+
 ## Ограничивает принцип очереди двумя допустимыми значениями.
 func _normalize_turn_order_mode(mode: int) -> int:
 	return mode if mode == MatchState.TurnOrderMode.WINS_THEN_COINS else MatchState.TurnOrderMode.COINS_THEN_WINS
@@ -282,6 +305,7 @@ func _serialize_player(player: PlayerData) -> Dictionary:
 		"nickname": player.nickname,
 		"login": player.twitch_login,
 		"team": player.team,
+		"starting_team": player.starting_team,
 		"coins": player.coins,
 		"wins": player.wins,
 		"boosters": player.boosters.duplicate(),

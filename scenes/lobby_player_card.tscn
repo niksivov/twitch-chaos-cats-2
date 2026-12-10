@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/lobby_player_card.gd" id="1_script"]
 [ext_resource type="FontFile" path="res://assets/fonts/RussoOne-Regular.ttf" id="2_font"]
@@ -11,13 +11,91 @@ shader_parameter/rect_size = Vector2(92, 92)
 shader_parameter/radius = 10.0
 shader_parameter/grayscale = 0.0
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_team_normal"]
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.0470588, 0.027451, 0.0980392, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.568627, 0.27451, 1, 0.35)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_team_hover"]
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.0705882, 0.0392157, 0.129412, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.686275, 0.415686, 1, 0.8)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_team_focus"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.686275, 0.415686, 1, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+expand_margin_left = 1.0
+expand_margin_top = 1.0
+expand_margin_right = 1.0
+expand_margin_bottom = 1.0
+
 [node name="LobbyPlayerCard" type="VBoxContainer"]
 custom_minimum_size = Vector2(126, 0)
 offset_right = 126.0
-offset_bottom = 113.0
+offset_bottom = 139.0
 theme_override_constants/separation = 4
 mouse_filter = 2
 script = ExtResource("1_script")
+
+[node name="TeamOption" type="OptionButton" parent="."]
+custom_minimum_size = Vector2(112, 22)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.847059, 0.815686, 1, 1)
+theme_override_colors/font_hover_color = Color(0.847059, 0.815686, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.847059, 0.815686, 1, 1)
+theme_override_colors/font_focus_color = Color(0.847059, 0.815686, 1, 1)
+theme_override_colors/icon_normal_color = Color(0.847059, 0.815686, 1, 1)
+theme_override_colors/icon_hover_color = Color(0.847059, 0.815686, 1, 1)
+theme_override_colors/icon_pressed_color = Color(0.847059, 0.815686, 1, 1)
+theme_override_colors/icon_focus_color = Color(0.847059, 0.815686, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_team_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_team_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_team_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_team_focus")
+item_count = 3
+popup/item_0/text = "Авто"
+popup/item_0/id = 0
+popup/item_1/text = "Команда 1"
+popup/item_1/id = 1
+popup/item_2/text = "Команда 2"
+popup/item_2/id = 2
+selected = 0
+fit_to_longest_item = false
+alignment = 1
 
 [node name="Nickname" type="Label" parent="."]
 custom_minimum_size = Vector2(0, 17)
