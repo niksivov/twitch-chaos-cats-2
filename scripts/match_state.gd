@@ -594,6 +594,33 @@ func _steal_random_opponent_booster(player: PlayerData) -> BoosterData:
 	return stolen
 
 
+## «Чёрный бумеранг»: превращает до count случайных бустеров противников
+## в бустер target_id. Кандидаты — все непустые слоты игроков противоположной
+## команды, поэтому превратиться могут бустеры одного или нескольких игроков.
+## Слот остаётся занятым новым бустером, эффекты «при покупке» не запускаются.
+func _convert_random_opponent_boosters(player: PlayerData, target_id: String, count: int) -> void:
+	if count <= 0 or target_id.is_empty() or not catalog.has(target_id):
+		return
+	if player.team != 1 and player.team != 2:
+		return
+	var opponent_team := 2 if player.team == 1 else 1
+	var candidates: Array[Dictionary] = []
+	for other in players:
+		if other.team != opponent_team or other.eliminated:
+			continue
+		for index in other.boosters.size():
+			if other.boosters[index].is_empty():
+				continue
+			candidates.append({"player": other, "index": index})
+	for step in mini(count, candidates.size()):
+		var chosen: Dictionary = candidates[randi() % candidates.size()]
+		candidates.erase(chosen)
+		var victim: PlayerData = chosen["player"]
+		var victim_index: int = chosen["index"]
+		victim.boosters[victim_index] = target_id
+		victim.set_booster_round(victim_index, round_number)
+
+
 ## Число реально купленных бустеров: пустые слоты не считаются.
 func _count_owned_boosters(player: PlayerData) -> int:
 	var total := 0
@@ -638,6 +665,12 @@ func _apply_purchase_effects(player: PlayerData, booster: BoosterData, owned_boo
 		_fill_empty_booster_slots(player)
 	if booster.upgrades_owned_boosters_by_price and allow_upgrade:
 		_upgrade_owned_boosters(player, source_index)
+	if booster.converts_opponent_boosters_count > 0:
+		_convert_random_opponent_boosters(
+			player,
+			booster.converts_opponent_boosters_to_id,
+			booster.converts_opponent_boosters_count
+		)
 
 
 ## «Метла»: удаляет все ранее купленные бустеры владельца, кроме самого

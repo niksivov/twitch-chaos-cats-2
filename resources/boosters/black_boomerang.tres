@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BoosterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/booster_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "black_boomerang"
+display_name = "Чёрный бумеранг"
+description = "Превращает 2 бустера противников в зеленые бумеранги"
+icon_path = "res://assets/boosters/black_boomerang.png"
+price = 6
+bonus_percent = 0.0
+colors = 0
+converts_opponent_boosters_count = 2
+converts_opponent_boosters_to_id = "boomerang"
