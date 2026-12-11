@@ -99,10 +99,10 @@
   - `scenes/round_start_popup.tscn` — поп-ап начала раунда «Раунд N».
   - `scenes/mentor_hint.tscn` — подсказка режима наставника: неоновая карточка с фразой, кнопками «Понятно»/«Отключить» и пульсирующей рамкой вокруг подсвеченного элемента.
   - `scenes/endgame_player_row.tscn` — строка участника в таблице конца игры.
-  - `assets/ui/coin.png` — текущая иконка золотой монеты (coin2, заменила старую) для счётчика монет и цен бустеров.
-  - `assets/ui/crown.png` — иконка короны для счётчика побед в чёрно-белых тонах (градации серого, альфа-канал сохранён).
+  - `assets/ui/coin.png` — текущая иконка золотой монеты (coin2, заменила старую) для счётчика монет и цен бустеров; импортируется с ограничением 64 px по большей стороне (`process/size_limit=64`).
+  - `assets/ui/crown.png` — иконка короны для счётчика побед в чёрно-белых тонах (градации серого, альфа-канал сохранён); импортируется с ограничением 64 px.
   - `assets/ui/favicon.png` — иконка проекта и фавикон Web-клиента: кот в 3D-очках с попкорном, 256×256 (файл от пользователя `favicon.png`, уменьшен с 1254×1254). При Web-экспорте Godot делает из неё `index.icon.png` (256×256) и `index.apple-touch-icon.png` (180×180).
-  - `assets/ui/loading_splash.png` — картинка экрана загрузки Web-клиента (1254×1254, чёрный фон; файл от пользователя `start.png`); она же boot splash Godot и `index.png` в Web-сборке.
+  - `assets/ui/loading_splash.png` — картинка экрана загрузки Web-клиента (640×640, чёрный фон; исходный файл от пользователя `start.png` уменьшен с 1254×1254); она же boot splash Godot и `index.png` в Web-сборке.
   - `web/shell.html` — кастомная HTML-оболочка Web-клиента (подключена через `html/custom_html_shell` в `export_presets.cfg`): чёрный фон, картинка загрузки, фиолетово-неоновая полоска загрузки с анимацией; сохраняет плейсхолдеры Godot (`$GODOT_URL`, `$GODOT_CONFIG`, `$GODOT_SPLASH`, `$GODOT_SPLASH_CLASSES`, `$GODOT_HEAD_INCLUDE`). Содержит помощник `window.__tccReadClipboard()` для асинхронного чтения буфера обмена: `navigator.clipboard.readText()` возвращает текст в GDScript через `window.__tccClipboardResult`, при недоступности API — `null`.
   - `assets/ui/arrow_right.svg` — белая стрелка «было → стало» для поп-апа итогов раунда.
   - `assets/ui/player_slot_team1.tres` — рамка неактивного слота игрока Team1 (оранжевая).
@@ -328,7 +328,7 @@
   - `Dockerfile`, `.dockerignore`, `render.yaml`, `docker/start.sh` — деплой одним Docker-сервисом на Render: сборка Web-клиента, предсжатие статики, Godot-сервер и Node-раздача в одном контейнере.
   - `tools/debug_join.js` — добавляет отладочных игроков в сессию канала (только при `--debug`).
   - `tools/debug_say.js` — отправляет сообщение от имени отладочного игрока (только при `--debug`).
-  - `export_presets.cfg` — пресет экспорта Web.
+  - `export_presets.cfg` — пресет экспорта Web: `all_resources`, исключены `tests/*` и `build/*` (артефакты прошлых экспортов не попадают в pck), PWA и threads выключены.
 
 ### Ядро матча (временно)
 - Игроки: участники из лобби (`SessionConfig.players`) либо 8 демо-ресурсов при прямом запуске `game.tscn`; бустеры — все `.tres` из `resources/boosters/`.
@@ -367,6 +367,7 @@
 - Один Web Service в Render, runtime Docker, план Free, регион Frankfurt, health check `/healthz`.
 - `Dockerfile` в несколько стадий: Debian + Godot 4.7.1 собирает Web-клиент, runtime — `node:22-bookworm-slim` с Godot-сервером и Node-раздачей. В runtime-стадии `node tools/compress_web.js /app/build/web` кладёт `.br` (brotli q10, wasm 37,7 → 7,0 МиБ) и `.gz` (9,7 МиБ) рядом с оригиналами; `serve_web.js` отдаёт их по `Accept-Encoding`.
 - `docker/start.sh` запускает Godot-сервер на внутреннем порту 8080, ждёт открытия порта, затем Node; Render даёт внешний `PORT`.
+- Холодная загрузка Web-клиента после оптимизации текстур, сплэша и сжатия — около **15 МиБ** (pck 6,9 + wasm br 7,0 + оболочка ~0,7) вместо ~120 МиБ.
 - `tools/serve_web.js` отдаёт `build/web` и проксирует `/ws` на `127.0.0.1:8080`; WebSocket идёт через тот же домен (`wss://<host>/ws`).
 - Переменные: `PORT` (даёт Render), `GODOT_PORT=8080`, `WS_PORT=8080` (выставляет `start.sh`), `WS_HOST=127.0.0.1`, `WEB_ROOT=/app/build/web`, `SESSION_IDLE_TIMEOUT=600`.
 - Автоочистка: сессия канала без клиентов закрывается через 10 минут; keepalive клиента — `ping` каждые 30 с.
