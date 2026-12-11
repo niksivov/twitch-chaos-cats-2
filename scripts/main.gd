@@ -39,11 +39,11 @@ func _on_next_pressed() -> void:
 		return
 	var error := _apply_inputs()
 	if not error.is_empty():
-		_show_error(error)
+		_show_error(tr(error))
 		return
 	_submitting = true
 	if _online:
-		_show_error("Подключение к серверу…")
+		_show_error(tr("Подключение к серверу…"))
 		NetworkClient.join_channel(SessionConfig.channel, SessionConfig.max_players)
 		_wait_for_network()
 		return
@@ -91,7 +91,7 @@ func _wait_for_network() -> void:
 		left -= 0.1
 	if _submitting:
 		_submitting = false
-		_show_error("Сервер не отвечает. Попробуйте ещё раз.")
+		_show_error(tr("Сервер не отвечает. Попробуйте ещё раз."))
 		NetworkClient.disconnect_from_server()
 
 

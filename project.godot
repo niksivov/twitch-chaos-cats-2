@@ -20,10 +20,16 @@ boot_splash/image="res://assets/ui/loading_splash.png"
 
 [autoload]
 
+LocaleState="*res://scripts/locale_state.gd"
 ChatService="*res://scripts/twitch_chat.gd"
 NetworkClient="*res://scripts/net/network_client.gd"
 SceneRouter="*res://scripts/net/scene_router.gd"
 MentorState="*res://scripts/mentor_state.gd"
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://locale/en.po")
+locale/fallback="ru"
 
 [display]
 

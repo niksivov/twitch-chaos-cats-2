@@ -1,0 +1,38 @@
+# English translations for Twitch Chaos Cats 2.
+# Source strings are Russian (msgid), English is in msgstr.
+msgid ""
+msgstr ""
+"Project-Id-Version: Twitch Chaos Cats 2\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# Главный экран
+msgid "Твич, Хаос и Котики 2"
+msgstr "Twitch, Chaos & Cats 2"
+
+msgid "Канал Twitch"
+msgstr "Twitch channel"
+
+msgid "Название канала"
+msgstr "Channel name"
+
+msgid "Максимальное количество игроков (от 2 до 8)"
+msgstr "Maximum number of players (2 to 8)"
+
+msgid "Далее"
+msgstr "Next"
+
+msgid "Укажите название канала Twitch."
+msgstr "Enter a Twitch channel name."
+
+msgid "Канал: 4-25 символов, только латинские буквы, цифры и _."
+msgstr "Channel: 4-25 characters, Latin letters, digits and _ only."
+
+msgid "Подключение к серверу…"
+msgstr "Connecting to the server…"
+
+msgid "Сервер не отвечает. Попробуйте ещё раз."
+msgstr "The server is not responding. Try again."

@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/backgrounds/menu_bg.webp" id="1_bg"]
 [ext_resource type="FontFile" path="res://assets/fonts/RussoOne-Regular.ttf" id="2_font"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/players_input.gd" id="7_players_script"]
 [ext_resource type="Script" path="res://scripts/main.gd" id="8_main_script"]
 [ext_resource type="Script" path="res://scripts/channel_input.gd" id="9_channel_script"]
+[ext_resource type="Script" path="res://scripts/locale_switch.gd" id="10_locale_switch"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_card"]
 shader = ExtResource("3_card")
@@ -157,7 +158,8 @@ theme_override_constants/shadow_outline_size = 2
 theme_override_fonts/normal_font = ExtResource("2_font")
 theme_override_font_sizes/normal_font_size = 44
 bbcode_enabled = true
-text = "[center]Твич, Хаос и Котики 2[/center]"
+text = "Твич, Хаос и Котики 2"
+horizontal_alignment = 1
 fit_content = true
 scroll_active = false
 
@@ -260,3 +262,34 @@ theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="LanguageSwitch" type="HBoxContainer" parent="UILayer/Root"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -140.0
+offset_top = 20.0
+offset_right = -22.0
+offset_bottom = 58.0
+grow_horizontal = 0
+theme_override_constants/separation = 6
+script = ExtResource("10_locale_switch")
+
+[node name="RuButton" type="Button" parent="UILayer/Root/LanguageSwitch"]
+custom_minimum_size = Vector2(54, 36)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 17
+text = "RU"
+auto_translate_mode = 2
+
+[node name="EnButton" type="Button" parent="UILayer/Root/LanguageSwitch"]
+custom_minimum_size = Vector2(54, 36)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 17
+text = "EN"
+auto_translate_mode = 2
