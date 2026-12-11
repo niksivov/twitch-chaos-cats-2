@@ -64,9 +64,11 @@ COPY --from=build /usr/local/bin/godot /usr/local/bin/godot
 COPY --from=build /app /app
 COPY docker/start.sh /app/start.sh
 
-# Предсжатие статики: .br (brotli q10) и .gz рядом с оригиналами, их отдаёт
-# serve_web.js по Accept-Encoding. pck не сжимаем — внутри уже сжатые текстуры.
-RUN node /app/tools/compress_web.js /app/build/web
+# Имена с хэшем (immutable-кэш), затем предсжатие: .br (brotli q10) и .gz
+# рядом с файлами, их отдаёт serve_web.js по Accept-Encoding.
+# pck не сжимаем — внутри уже сжатые текстуры.
+RUN node /app/tools/hash_web.js /app/build/web \
+ && node /app/tools/compress_web.js /app/build/web
 
 RUN chmod +x /app/start.sh
 

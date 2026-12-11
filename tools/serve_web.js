@@ -7,7 +7,10 @@
 //
 // Если рядом с файлом лежит .br или .gz (tools/compress_web.js), отдаёт его
 // с Content-Encoding по заголовку Accept-Encoding. pck не сжимается.
+// Файлы с хэшем в имени (tools/hash_web.js) кэшируются навсегда (immutable),
+// остальные (index.html) ревалидируются по ETag содержимого.
 
+const crypto = require("crypto");
 const http = require("http");
 const fs = require("fs");
 const net = require("net");
@@ -49,6 +52,38 @@ const ENCODINGS = [
 	{ name: "br", ext: ".br" },
 	{ name: "gzip", ext: ".gz" },
 ];
+
+// Хэшированное имя от tools/hash_web.js: index.<10 hex>.<ext>.
+const HASHED_NAME = /\.([0-9a-f]{10})\./;
+const etagCache = new Map();
+
+function isHashed(filePath) {
+	return HASHED_NAME.test(path.basename(filePath));
+}
+
+function nameHash(filePath) {
+	const match = path.basename(filePath).match(HASHED_NAME);
+	return match ? match[1] : null;
+}
+
+// ETag по содержимому: переживает деплой, который не изменил файл.
+function contentEtag(filePath, stat, callback) {
+	const key = `${filePath}|${stat.size}|${stat.mtimeMs}`;
+	const cached = etagCache.get(key);
+	if (cached) {
+		callback(cached);
+		return;
+	}
+	const hash = crypto.createHash("sha1");
+	const stream = fs.createReadStream(filePath);
+	stream.on("data", (chunk) => hash.update(chunk));
+	stream.on("error", () => callback(null));
+	stream.on("end", () => {
+		const tag = hash.digest("hex");
+		etagCache.set(key, tag);
+		callback(tag);
+	});
+}
 
 // Разбор Accept-Encoding с q-значениями: br;q=1, gzip;q=0.5, *;q=0.
 function acceptsEncoding(req, name) {
@@ -102,15 +137,18 @@ function pickEncoding(req, filePath, stat) {
 	return null;
 }
 
-function fileHeaders(stat, filePath, encoding) {
+function fileHeaders(stat, filePath, encoding, etag) {
+	const ext = path.extname(filePath).toLowerCase();
 	const headers = {
-		"Content-Type": MIME[path.extname(filePath).toLowerCase()] || "application/octet-stream",
-		"Cache-Control": "no-cache",
-		"ETag": `"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}${encoding ? "-" + encoding : ""}"`,
+		"Content-Type": MIME[ext] || "application/octet-stream",
+		"Cache-Control": isHashed(filePath)
+			? "public, max-age=31536000, immutable"
+			: "no-cache",
+		"ETag": `"${etag}${encoding ? "-" + encoding : ""}"`,
 		"Last-Modified": stat.mtime.toUTCString(),
 		"X-Content-Type-Options": "nosniff",
 	};
-	if (COMPRESSIBLE.has(path.extname(filePath).toLowerCase())) {
+	if (COMPRESSIBLE.has(ext)) {
 		headers["Vary"] = "Accept-Encoding";
 	}
 	if (encoding) {
@@ -145,21 +183,34 @@ function sendFile(req, res, filePath) {
 		const variant = pickEncoding(req, filePath, stat);
 		const target = variant ? variant.stat : stat;
 		const targetPath = variant ? variant.path : filePath;
-		const headers = fileHeaders(target, filePath, variant ? variant.name : null);
-		if (isFresh(req, headers)) {
-			res.writeHead(304, headers);
-			res.end();
+		const encoding = variant ? variant.name : null;
+
+		const send = (etag) => {
+			const headers = fileHeaders(target, filePath, encoding, etag);
+			if (isFresh(req, headers)) {
+				res.writeHead(304, headers);
+				res.end();
+				return;
+			}
+			headers["Content-Length"] = target.size;
+			res.writeHead(200, headers);
+			if (req.method === "HEAD") {
+				res.end();
+				return;
+			}
+			const stream = fs.createReadStream(targetPath);
+			stream.on("error", () => res.destroy());
+			stream.pipe(res);
+		};
+
+		const hashInName = isHashed(filePath) ? nameHash(filePath) : null;
+		if (hashInName) {
+			send(hashInName);
 			return;
 		}
-		headers["Content-Length"] = target.size;
-		res.writeHead(200, headers);
-		if (req.method === "HEAD") {
-			res.end();
-			return;
-		}
-		const stream = fs.createReadStream(targetPath);
-		stream.on("error", () => res.destroy());
-		stream.pipe(res);
+		contentEtag(targetPath, target, (etag) => {
+			send(etag || `${target.size.toString(16)}-${Math.floor(target.mtimeMs).toString(16)}`);
+		});
 	});
 }
 

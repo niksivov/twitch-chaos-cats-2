@@ -2,8 +2,8 @@
 // и .gz (gzip -9), их отдаёт tools/serve_web.js по Accept-Encoding.
 //
 // Запуск: node tools/compress_web.js [каталог]
-// По умолчанию — build/web. pck не сжимается: внутри уже сжатые текстуры,
-// выигрыш около 5%, а CPU на 80 МБ тратится впустую.
+// По умолчанию — build/web. Выполняется после hash_web.js и до раздачи.
+// pck не сжимается: внутри уже сжатые текстуры, выигрыш около 5%.
 
 const fs = require("fs");
 const path = require("path");
