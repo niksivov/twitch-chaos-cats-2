@@ -366,9 +366,10 @@
 
 ## Деплой на Render
 - Один Web Service в Render, runtime Docker, план Free, регион Frankfurt, health check `/healthz`.
-- `Dockerfile` в несколько стадий: Debian + Godot 4.7.1 собирает Web-клиент, runtime — `node:22-bookworm-slim` с Godot-сервером и Node-раздачей. В runtime-стадии `node tools/compress_web.js /app/build/web` кладёт `.br` (brotli q10, wasm 37,7 → 7,0 МиБ) и `.gz` (9,7 МиБ) рядом с оригиналами; `serve_web.js` отдаёт их по `Accept-Encoding`.
+- `Dockerfile` в несколько стадий: Debian + Godot 4.7.1 собирает Web-клиент, runtime — `node:22-bookworm-slim` с Godot-сервером и Node-раздачей. В runtime-стадии `node tools/hash_web.js /app/build/web` переименовывает статику в имена с хэшем, затем `node tools/compress_web.js /app/build/web` кладёт `.br` (brotli q10, wasm 37,7 → 7,0 МиБ) и `.gz` (9,7 МиБ) рядом с оригиналами; `serve_web.js` отдаёт их по `Accept-Encoding`.
 - `docker/start.sh` запускает Godot-сервер на внутреннем порту 8080, ждёт открытия порта, затем Node; Render даёт внешний `PORT`.
 - Холодная загрузка Web-клиента после оптимизации текстур, сплэша и сжатия — около **15 МиБ** (pck 6,9 + wasm br 7,0 + оболочка ~0,7) вместо ~120 МиБ.
+- Кэш: файлы с хэшем в имени отдаются с `Cache-Control: public, max-age=31536000, immutable`, `index.html` — `no-cache` с ETag по SHA-1. `index.pck` и `index.wasm` при двух последовательных экспортах байт-в-байт одинаковы (проверено SHA-256), поэтому деплой без правок клиента не меняет их имена и повторной загрузки у зрителей нет; при изменении контента меняется только затронутый файл.
 - `tools/serve_web.js` отдаёт `build/web` и проксирует `/ws` на `127.0.0.1:8080`; WebSocket идёт через тот же домен (`wss://<host>/ws`).
 - Переменные: `PORT` (даёт Render), `GODOT_PORT=8080`, `WS_PORT=8080` (выставляет `start.sh`), `WS_HOST=127.0.0.1`, `WEB_ROOT=/app/build/web`, `SESSION_IDLE_TIMEOUT=600`.
 - Автоочистка: сессия канала без клиентов закрывается через 10 минут; keepalive клиента — `ping` каждые 30 с.
