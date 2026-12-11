@@ -323,8 +323,9 @@
   - `scripts/net/web_settings_store.gd` — хранит настройки лобби по каналу в `localStorage` браузера: `load_channel(channel)` возвращает сохранённые поля, `save_channel(channel, settings)` записывает их; работает только в Web-сборке, на десктопе ничего не делает.
   - `scripts/net/network_client.gd` — WebSocket-клиент браузера: адрес `ws://<хост>/ws` или `wss://<хост>/ws` (тот же origin, что и страница), параметр `?server=` для отдельного сервера, автоподключение, переподключение, keepalive `ping` каждые 30 с, состояние канала, события и тики таймера; в `hello` передаёт канал, лимит игроков и сохранённые в браузере настройки канала.
   - `scripts/net/scene_router.gd` — переключает сцены онлайн-клиента по фазе сервера: лобби → игра → конец игры, а при `winning_team > 0` — на экран победы команды; закрытие сессии возвращает на главную.
-  - `tools/serve_web.js` — раздача `build/web` и прокси `/ws` на игровой сервер Godot (локально и в Docker); `/healthz`, ETag/304, `no-cache`, защита от traversal; переменные `PORT`, `WS_PORT`, `WS_HOST`, `WEB_ROOT`.
-  - `Dockerfile`, `.dockerignore`, `render.yaml`, `docker/start.sh` — деплой одним Docker-сервисом на Render: сборка Web-клиента, Godot-сервер и Node-раздача в одном контейнере.
+  - `tools/serve_web.js` — раздача `build/web` и прокси `/ws` на игровой сервер Godot (локально и в Docker); `/healthz`, ETag/304, `no-cache`, защита от traversal; если рядом с файлом лежит `.br` или `.gz`, отдаёт его с `Content-Encoding` по `Accept-Encoding` (`Vary: Accept-Encoding`, ETag с суффиксом кодирования); `pck` и картинки не сжимает; переменные `PORT`, `WS_PORT`, `WS_HOST`, `WEB_ROOT`.
+  - `tools/compress_web.js` — предсжатие статики Web-клиента: рядом с `index.wasm`, `index.js`, `index.html` и worklet-скриптами кладёт `.br` (brotli q10) и `.gz` (gzip -9); pck не сжимает (внутри уже сжатые текстуры). Запуск: `node tools/compress_web.js [каталог]`, по умолчанию `build/web`; свежие варианты не пересобирает.
+  - `Dockerfile`, `.dockerignore`, `render.yaml`, `docker/start.sh` — деплой одним Docker-сервисом на Render: сборка Web-клиента, предсжатие статики, Godot-сервер и Node-раздача в одном контейнере.
   - `tools/debug_join.js` — добавляет отладочных игроков в сессию канала (только при `--debug`).
   - `tools/debug_say.js` — отправляет сообщение от имени отладочного игрока (только при `--debug`).
   - `export_presets.cfg` — пресет экспорта Web.
@@ -356,7 +357,7 @@
 - В экспортированной Web-сборке ресурсы бустеров лежат как `.tres.remap`; загрузчик `NetProtocol.load_all_boosters()` принимает оба варианта. Пустые слоты магазина передаются как `null`/пустой id, чтобы номера карточек и команды `!1`–`!8` совпадали с сервером.
 - Web-клиент и WebSocket раздаются с одного origin: `tools/serve_web.js` отдаёт `build/web` и проксирует `/ws` на `127.0.0.1:8080`. Параметр `?server=` переопределяет адрес сервера; при HTTPS клиент использует `wss://<хост>/ws`.
 - Запуск сервера: `Godot_v4.7.1-stable_win64_console.exe --headless --path "<папка>" res://scenes/server.tscn -- --port=8080` (флаг `--debug` включает `debug_join` и `debug_say`).
-- Сборка Web: `--headless --path "<папка>" --export-release "Web" "build/web/index.html"`. Локальный запуск: `node tools/serve_web.js`, открыть `http://127.0.0.1:8090`.
+- Сборка Web: `--headless --path "<папка>" --export-release "Web" "build/web/index.html"`, затем `node tools/compress_web.js` (кладёт `.br`/`.gz` рядом с wasm, js и html). Локальный запуск: `node tools/serve_web.js`, открыть `http://127.0.0.1:8090`.
 - Экран загрузки Web-клиента кастомизирован через `web/shell.html`: чёрный фон, `assets/ui/loading_splash.png` и фиолетово-неоновая полоска загрузки; при экспорте картинка попадает в `build/web/index.png`. В нём же помощник `window.__tccReadClipboard()` для асинхронной вставки из буфера.
 - В `export_presets.cfg` включена `html/experimental_virtual_keyboard=true`: на сенсорных устройствах фокус `LineEdit` показывает системную клавиатуру Godot; числовые поля (`PlayersInput`, `TimerInput`, `BoostersInput`, `CoinsInput`) открывают цифровую клавиатуру (`virtual_keyboard_type = 2`).
 - Локальный десктопный режим остаётся прежним; онлайн включается в Web-сборке, на десктопе — аргументом `--online` (или отключается `--offline`).
@@ -364,7 +365,7 @@
 
 ## Деплой на Render
 - Один Web Service в Render, runtime Docker, план Free, регион Frankfurt, health check `/healthz`.
-- `Dockerfile` в несколько стадий: Debian + Godot 4.7.1 собирает Web-клиент, runtime — `node:22-bookworm-slim` с Godot-сервером и Node-раздачей.
+- `Dockerfile` в несколько стадий: Debian + Godot 4.7.1 собирает Web-клиент, runtime — `node:22-bookworm-slim` с Godot-сервером и Node-раздачей. В runtime-стадии `node tools/compress_web.js /app/build/web` кладёт `.br` (brotli q10, wasm 37,7 → 7,0 МиБ) и `.gz` (9,7 МиБ) рядом с оригиналами; `serve_web.js` отдаёт их по `Accept-Encoding`.
 - `docker/start.sh` запускает Godot-сервер на внутреннем порту 8080, ждёт открытия порта, затем Node; Render даёт внешний `PORT`.
 - `tools/serve_web.js` отдаёт `build/web` и проксирует `/ws` на `127.0.0.1:8080`; WebSocket идёт через тот же домен (`wss://<host>/ws`).
 - Переменные: `PORT` (даёт Render), `GODOT_PORT=8080`, `WS_PORT=8080` (выставляет `start.sh`), `WS_HOST=127.0.0.1`, `WEB_ROOT=/app/build/web`, `SESSION_IDLE_TIMEOUT=600`.

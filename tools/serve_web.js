@@ -4,6 +4,9 @@
 // Запуск: node tools/serve_web.js
 // Переменные: PORT (8090), WS_PORT (8080), WS_HOST (127.0.0.1),
 // WEB_ROOT (build/web).
+//
+// Если рядом с файлом лежит .br или .gz (tools/compress_web.js), отдаёт его
+// с Content-Encoding по заголовку Accept-Encoding. pck не сжимается.
 
 const http = require("http");
 const fs = require("fs");
@@ -31,14 +34,89 @@ const MIME = {
 	".txt": "text/plain; charset=utf-8",
 };
 
-function fileHeaders(stat, filePath) {
-	return {
+const COMPRESSIBLE = new Set([
+	".html",
+	".js",
+	".wasm",
+	".json",
+	".css",
+	".svg",
+	".txt",
+	".webmanifest",
+]);
+
+const ENCODINGS = [
+	{ name: "br", ext: ".br" },
+	{ name: "gzip", ext: ".gz" },
+];
+
+// Разбор Accept-Encoding с q-значениями: br;q=1, gzip;q=0.5, *;q=0.
+function acceptsEncoding(req, name) {
+	const header = req.headers["accept-encoding"];
+	if (!header) {
+		return false;
+	}
+	let explicit = null;
+	let wildcard = false;
+	for (const part of header.split(",")) {
+		const [rawName, ...params] = part.trim().toLowerCase().split(";");
+		const token = rawName.trim();
+		if (!token) {
+			continue;
+		}
+		let q = 1;
+		for (const param of params) {
+			const match = param.trim().match(/^q=([0-9.]+)$/);
+			if (match) {
+				q = Number(match[1]);
+			}
+		}
+		if (token === name || (name === "gzip" && token === "x-gzip")) {
+			explicit = q > 0;
+		} else if (token === "*") {
+			wildcard = q > 0;
+		}
+	}
+	return explicit === null ? wildcard : explicit;
+}
+
+// Готовый сжатый вариант, если он есть и не старше оригинала.
+function pickEncoding(req, filePath, stat) {
+	if (!COMPRESSIBLE.has(path.extname(filePath).toLowerCase())) {
+		return null;
+	}
+	for (const encoding of ENCODINGS) {
+		if (!acceptsEncoding(req, encoding.name)) {
+			continue;
+		}
+		const variantPath = filePath + encoding.ext;
+		try {
+			const variantStat = fs.statSync(variantPath);
+			if (variantStat.isFile() && variantStat.mtimeMs >= stat.mtimeMs) {
+				return { name: encoding.name, path: variantPath, stat: variantStat };
+			}
+		} catch {
+			// Варианта нет — попробуем следующее кодирование.
+		}
+	}
+	return null;
+}
+
+function fileHeaders(stat, filePath, encoding) {
+	const headers = {
 		"Content-Type": MIME[path.extname(filePath).toLowerCase()] || "application/octet-stream",
 		"Cache-Control": "no-cache",
-		"ETag": `"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}"`,
+		"ETag": `"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}${encoding ? "-" + encoding : ""}"`,
 		"Last-Modified": stat.mtime.toUTCString(),
 		"X-Content-Type-Options": "nosniff",
 	};
+	if (COMPRESSIBLE.has(path.extname(filePath).toLowerCase())) {
+		headers["Vary"] = "Accept-Encoding";
+	}
+	if (encoding) {
+		headers["Content-Encoding"] = encoding;
+	}
+	return headers;
 }
 
 function isFresh(req, headers) {
@@ -64,19 +142,22 @@ function sendFile(req, res, filePath) {
 			res.end("Not found");
 			return;
 		}
-		const headers = fileHeaders(stat, filePath);
+		const variant = pickEncoding(req, filePath, stat);
+		const target = variant ? variant.stat : stat;
+		const targetPath = variant ? variant.path : filePath;
+		const headers = fileHeaders(target, filePath, variant ? variant.name : null);
 		if (isFresh(req, headers)) {
 			res.writeHead(304, headers);
 			res.end();
 			return;
 		}
-		headers["Content-Length"] = stat.size;
+		headers["Content-Length"] = target.size;
 		res.writeHead(200, headers);
 		if (req.method === "HEAD") {
 			res.end();
 			return;
 		}
-		const stream = fs.createReadStream(filePath);
+		const stream = fs.createReadStream(targetPath);
 		stream.on("error", () => res.destroy());
 		stream.pipe(res);
 	});

@@ -64,6 +64,10 @@ COPY --from=build /usr/local/bin/godot /usr/local/bin/godot
 COPY --from=build /app /app
 COPY docker/start.sh /app/start.sh
 
+# Предсжатие статики: .br (brotli q10) и .gz рядом с оригиналами, их отдаёт
+# serve_web.js по Accept-Encoding. pck не сжимаем — внутри уже сжатые текстуры.
+RUN node /app/tools/compress_web.js /app/build/web
+
 RUN chmod +x /app/start.sh
 
 ENV GODOT_PORT=8080 \
