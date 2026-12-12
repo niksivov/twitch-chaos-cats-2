@@ -674,6 +674,12 @@ msgstr "Small Puzzle"
 msgid "0.25% за каждую монету союзников"
 msgstr "0.25% for each ally coin"
 
+msgid "Кроссовки"
+msgstr "Sneakers"
+
+msgid "20%, но -4% за каждый другой цвет Ваших бустеров"
+msgstr "20%, but -4% for each other color of your boosters"
+
 msgid "Снежный ком"
 msgstr "Snowball"
 

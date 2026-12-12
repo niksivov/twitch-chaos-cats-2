@@ -65,6 +65,17 @@ function scriptStrings(file) {
   return found;
 }
 
+function resourceStrings(file) {
+  const text = fs.readFileSync(file, "utf8");
+  const found = [];
+  const pattern = /^(display_name|description) = "((?:[^"\\]|\\.)*)"$/gm;
+  let match;
+  while ((match = pattern.exec(text)) !== null) {
+    found.push(unescape(match[2]));
+  }
+  return found;
+}
+
 const msgids = readMsgids();
 const missing = new Map();
 
@@ -79,6 +90,7 @@ function check(file, strings) {
 
 for (const file of walk(path.join(root, "scenes"), ".tscn")) check(file, sceneStrings(file));
 for (const file of walk(path.join(root, "scripts"), ".gd")) check(file, scriptStrings(file));
+for (const file of walk(path.join(root, "resources", "boosters"), ".tres")) check(file, resourceStrings(file));
 
 if (missing.size === 0) {
   console.log("OK: все русские строки интерфейса есть в locale/en.po");

@@ -109,6 +109,10 @@ var icon: Texture2D:
 ## Если включено, бонус начисляется за каждый уникальный цвет среди бустеров
 ## владельца: значение разыгрывается отдельно за каждый цвет и суммируется.
 @export var bonus_per_owner_unique_colors: bool = false
+## Если не 0, к базовому бонусу прибавляется этот процент за каждый уникальный
+## цвет бустеров владельца, не совпадающий с цветами самого бустера. Может
+## быть отрицательным.
+@export_range(-1000, 1000, 0.1) var bonus_per_owner_other_color_percent: float = 0.0
 ## Если не 0, бонус начисляется за каждый бустер команды владельца (включая
 ## его собственные), у которого есть хотя бы один из указанных цветов:
 ## за каждый такой бустер начисляется bonus_per_team_color_percent.
@@ -384,6 +388,19 @@ func calculate_bonus_percent(opponent_wins: int = 0, team: int = 0, maximize: bo
 		for index in unique_count:
 			unique_total += roll_bonus_percent()
 		return roundf(unique_total * 10.0) / 10.0
+	if bonus_per_owner_other_color_percent != 0.0:
+		var own_colors := colors
+		var other_colors := 0
+		for color_mask in owner_booster_colors:
+			other_colors |= int(color_mask)
+		other_colors &= ~own_colors
+		var other_count := 0
+		for color_index in 5:
+			if (other_colors & (1 << color_index)) != 0:
+				other_count += 1
+		var other_total := roll_bonus_percent(maximize)
+		other_total += bonus_per_owner_other_color_percent * other_count
+		return roundf(other_total * 10.0) / 10.0
 	if bonus_per_owner_colors != 0:
 		var matching := 0
 		for color_mask in owner_booster_colors:
