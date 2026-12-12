@@ -38,8 +38,8 @@ var _ring_style: StyleBoxFlat
 
 
 func _ready() -> void:
-	_title_label.text = mode_title
-	_description_label.text = mode_description
+	_title_label.text = tr(mode_title)
+	_description_label.text = tr(mode_description)
 	_build_styles()
 	_apply_state()
 	mouse_entered.connect(_on_mouse_entered)

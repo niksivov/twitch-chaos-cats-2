@@ -29,6 +29,7 @@ var _hover_style: StyleBoxFlat
 
 
 func _ready() -> void:
+	_localize_team_option()
 	# У каждой карточки свои копии стилей: цвет рамки зависит от выбора.
 	_normal_style = (_team_option.get_theme_stylebox("normal") as StyleBoxFlat).duplicate()
 	_hover_style = (_team_option.get_theme_stylebox("hover") as StyleBoxFlat).duplicate()
@@ -38,6 +39,13 @@ func _ready() -> void:
 	_style_popup()
 	_team_option.item_selected.connect(_on_item_selected)
 	_apply_team_style()
+
+
+## Переводит варианты выпадающего списка: Godot не переводит их сам.
+func _localize_team_option() -> void:
+	_team_option.set_item_text(0, tr("Авто"))
+	_team_option.set_item_text(1, tr("Команда 1"))
+	_team_option.set_item_text(2, tr("Команда 2"))
 
 
 ## Заполняет карточку. Вызывается после add_child().

@@ -107,8 +107,8 @@ func _setup_online() -> void:
 
 func _show_team(team: int, players: Array[PlayerData]) -> void:
 	var team_color: Color = TEAM_COLORS.get(team, Color.WHITE)
-	_title.text = "ПОБЕДА КОМАНДЫ %d" % team
-	_subtitle.text = str(TEAM_NAMES.get(team, ""))
+	_title.text = tr("ПОБЕДА КОМАНДЫ %d") % team
+	_subtitle.text = tr(str(TEAM_NAMES.get(team, "")))
 	_subtitle.add_theme_color_override("font_color", team_color)
 	for player in players:
 		var card: TeamVictoryPlayer = CARD_SCENE.instantiate()

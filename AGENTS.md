@@ -325,6 +325,7 @@
   - `scripts/net/scene_router.gd` — переключает сцены онлайн-клиента по фазе сервера: лобби → игра → конец игры, а при `winning_team > 0` — на экран победы команды; закрытие сессии возвращает на главную.
   - `tools/serve_web.js` — раздача `build/web` и прокси `/ws` на игровой сервер Godot (локально и в Docker); `/healthz`, защита от traversal; при `Accept-Encoding` отдаёт `.br`/`.gz` с `Content-Encoding` и `Vary`; файлы с 10-символьным хэшем в имени кэшируются как `public, max-age=31536000, immutable`, остальные (`index.html`) — `no-cache` с ETag по SHA-1 содержимого и 304; `pck` и картинки не сжимает; переменные `PORT`, `WS_PORT`, `WS_HOST`, `WEB_ROOT`.
   - `tools/hash_web.js` — переименовывает статику Web-клиента в имена с хэшем содержимого и патчит `index.html`: `executable`/`mainPack`/`fileSizes` в `GODOT_CONFIG`, теги `<script>`, сплэша и иконок. Группа `wasm` + audio worklets получает общий хэш (движок выводит имена worklet'ов из `executable`); `index.html` не переименовывается. Запуск: `node tools/hash_web.js [каталог]`, по умолчанию `build/web`; выполняется после экспорта и до `compress_web.js`.
+  - `locale/en.po` — английские переводы интерфейса, поп-апов, подсказок наставника и всех 79 бустеров; `scripts/locale_state.gd` — autoload языка устройства, `scripts/locale_switch.gd` — переключатель RU/EN на главной; `tools/check_locale.js` — проверка русских строк без перевода.
   - `tools/compress_web.js` — предсжатие статики Web-клиента: рядом с wasm, js, html и worklet-скриптами (включая имена с хэшем) кладёт `.br` (brotli q10) и `.gz` (gzip -9); pck не сжимает (внутри уже сжатые текстуры). Запуск: `node tools/compress_web.js [каталог]`, по умолчанию `build/web`; свежие варианты не пересобирает.
   - `Dockerfile`, `.dockerignore`, `render.yaml`, `docker/start.sh` — деплой одним Docker-сервисом на Render: сборка Web-клиента, предсжатие статики, Godot-сервер и Node-раздача в одном контейнере.
   - `tools/debug_join.js` — добавляет отладочных игроков в сессию канала (только при `--debug`).
@@ -363,6 +364,15 @@
 - В `export_presets.cfg` включена `html/experimental_virtual_keyboard=true`: на сенсорных устройствах фокус `LineEdit` показывает системную клавиатуру Godot; числовые поля (`PlayersInput`, `TimerInput`, `BoostersInput`, `CoinsInput`) открывают цифровую клавиатуру (`virtual_keyboard_type = 2`).
 - Локальный десктопный режим остаётся прежним; онлайн включается в Web-сборке, на десктопе — аргументом `--online` (или отключается `--offline`).
 - Состояние: онлайн-версия собрана и проверена в браузере — вход в канал, лобби, старт матча, магазин, покупка по `!2`, анимация доставки, поп-ап покупки, подсчёт очков, итоги раундов, конец игры, возврат «Продолжить» на главную и `!reset` с очисткой игроков и сохранением настроек. Не проверены вживую: настоящий Twitch с двумя аккаунтами и туннель/домен для Web-клиента.
+
+## Локализация (RU/EN)
+- Язык интерфейса хранится на устройстве: autoload `LocaleState` (`scripts/locale_state.gd`), `user://locale.cfg` (в Web — IndexedDB). При первом запуске русский язык системы/браузера → RU, любой другой → EN; сервер язык не хранит.
+- Переключатель RU/EN есть только на главном экране (`LanguageSwitch` в `scenes/main.tscn`, скрипт `scripts/locale_switch.gd`); язык применяется сразу, без перезапуска.
+- Переводы лежат в `locale/en.po` (`msgid` — русская строка, `msgstr` — английская), файл подключён в `project.godot` через `locale/translations`, `locale/fallback="ru"`. Статические тексты сцен Godot переводит сам; динамические строки и подписи `OptionButton` оборачиваются в `tr()`.
+- Ники, названия каналов и другой пользовательский ввод исключены из автоперевода (`auto_translate_mode = 2` у соответствующих Label).
+- Названия и описания бустеров хранятся в `en.po` и выводятся через `tr()` на клиенте; сервер передаёт только id бустера.
+- Серверные сообщения передаются кодами, текст собирается на клиенте на его языке: `notice` (`min_players`), `error` (`invalid_channel`, `not_joined`, `session_missing`), ошибки чата (`no_channel`, `connect_failed`, `channel_unavailable`, `rejected`).
+- Проверка отсутствующих переводов: `node tools/check_locale.js` — ищет русские строки сцен и `tr()`-строки скриптов, которых нет в `en.po`.
 
 ## Деплой на Render
 - Один Web Service в Render, runtime Docker, план Free, регион Frankfurt, health check `/healthz`.

@@ -33,7 +33,7 @@ var _tween: Tween
 
 ## Показывает номер раунда.
 func show_round(round_number: int) -> void:
-	_round_label.text = "Раунд %d" % round_number
+	_round_label.text = tr("Раунд %d") % round_number
 	_play()
 
 

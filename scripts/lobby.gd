@@ -77,6 +77,7 @@ var _player_cards: Array[LobbyPlayerCard] = []
 
 func _ready() -> void:
 	_online = NetworkClient.is_online()
+	_localize_options()
 	_setup_mentor()
 	_settings_toggle.pressed.connect(_on_settings_toggle_pressed)
 	_settings_arrow.resized.connect(_update_settings_toggle)
@@ -122,7 +123,7 @@ func _ready() -> void:
 	if _chat_connected:
 		_update_status()
 	else:
-		_status_label.text = "Подключение к чату #%s…" % SessionConfig.channel
+		_status_label.text = tr("Подключение к чату #%s…") % SessionConfig.channel
 		ChatService.connect_to_channel(SessionConfig.channel)
 	_schedule_mentor_intro()
 
@@ -162,7 +163,7 @@ func _setup_online() -> void:
 	NetworkClient.notice.connect(_on_network_notice)
 	NetworkClient.error.connect(_on_network_error)
 	if NetworkClient.state.is_empty():
-		_status_label.text = "Ожидание состояния сервера…"
+		_status_label.text = tr("Ожидание состояния сервера…")
 	else:
 		_apply_network_state(NetworkClient.state)
 
@@ -224,16 +225,19 @@ func _apply_network_state(state: Dictionary) -> void:
 		"connected":
 			var header := ""
 			if count >= max_players:
-				header = "Набор завершён. Игроки (%d/%d):" % [count, max_players]
+				header = tr("Набор завершён. Игроки (%d/%d):") % [count, max_players]
 			else:
-				header = "Напишите в чат !join. Игроки (%d/%d):" % [count, max_players]
+				header = tr("Напишите в чат !join. Игроки (%d/%d):") % [count, max_players]
 			_status_label.text = header
 		"error":
-			_status_label.text = "%s\nПроверьте название канала и интернет." % str(state.get("chat_error", "Ошибка чата."))
+			var error_code := str(state.get("chat_error", ""))
+			_status_label.text = tr("%s\nПроверьте название канала и интернет.") % TwitchChat.error_text(
+				error_code, channel
+			)
 		"disconnected":
-			_status_label.text = "Соединение с чатом #%s потеряно. Переподключение…" % channel
+			_status_label.text = tr("Соединение с чатом #%s потеряно. Переподключение…") % channel
 		_:
-			_status_label.text = "Подключение к чату #%s…" % channel
+			_status_label.text = tr("Подключение к чату #%s…") % channel
 	_refresh_online_players_grid(state_players)
 	# Сервер прислал текущие настройки — запоминаем их в браузере по каналу.
 	# При следующем создании сессии клиент передаст их в hello.
@@ -301,6 +305,29 @@ func _on_network_error(message: String) -> void:
 
 
 # --- Настройки матча ---------------------------------------------------------
+
+## Переводит пункты выпадающих списков: Godot не переводит их автоматически.
+func _localize_options() -> void:
+	_localize_option(_turn_order_option, [
+		tr("Монеты, потом победы"),
+		tr("Победы, потом монеты"),
+	])
+	_localize_option(_first_round_option, [
+		tr("Ручной"),
+		tr("Автоматический"),
+	])
+	_localize_option(_afk_option, [
+		tr("Случайная покупка бустера"),
+		tr("Пропуск хода"),
+		tr("Исключение из игры"),
+	])
+
+
+func _localize_option(option: OptionButton, labels: Array[String]) -> void:
+	var visible_count := mini(option.item_count, labels.size())
+	for index in visible_count:
+		option.set_item_text(index, labels[index])
+
 
 ## Оформляет выпадающий список очереди в стиле остальных полей.
 func _style_turn_order_popup() -> void:
@@ -438,7 +465,7 @@ func _build_booster_list() -> void:
 
 ## Обновляет заголовок «Бустеры в пуле (N из M)».
 func _update_boosters_header() -> void:
-	_boosters_header.text = "Бустеры в пуле (%d из %d)" % [
+	_boosters_header.text = tr("Бустеры в пуле (%d из %d)") % [
 		_checked_booster_count(), _booster_catalog.size()
 	]
 
@@ -594,7 +621,7 @@ func _on_mentor_disabled_by_hint() -> void:
 
 
 func _update_mentor_check_text() -> void:
-	_mentor_check.text = "Включён" if MentorState.enabled else "Выключен"
+	_mentor_check.text = tr("Включён") if MentorState.enabled else tr("Выключен")
 
 
 ## В лобби без игроков показываем, как зайти в игру.
@@ -608,7 +635,7 @@ func _schedule_mentor_intro() -> void:
 		return
 	_show_mentor(
 		MentorState.STEP_LOBBY_INTRO,
-		"Зрители заходят в игру командой !join в чате Twitch.",
+		tr("Зрители заходят в игру командой !join в чате Twitch."),
 		_status_label
 	)
 
@@ -620,13 +647,13 @@ func _mentor_on_players_changed(count: int) -> void:
 	if count == 1 and previous == 0:
 		_show_mentor_after_frame(
 			MentorState.STEP_LOBBY_FIRST_JOIN,
-			"Игрок зарегистрирован: его ник и аватар появятся в матче.",
+			tr("Игрок зарегистрирован: его ник и аватар появятся в матче."),
 			_players_grid
 		)
 	if count >= MIN_PLAYERS and previous < MIN_PLAYERS:
 		_show_mentor_after_frame(
 			MentorState.STEP_LOBBY_READY,
-			"Игроков достаточно. Нажмите «Играть», когда все соберутся.",
+			tr("Игроков достаточно. Нажмите «Играть», когда все соберутся."),
 			_play_button
 		)
 	if count == 0 and previous > 0:
@@ -657,10 +684,12 @@ func _on_play_pressed() -> void:
 	if _online:
 		var state_players: Array = NetworkClient.state.get("players", [])
 		if state_players.size() < MIN_PLAYERS:
-			_status_label.text = "Для старта нужно минимум %d игрока. Сейчас %d." % [MIN_PLAYERS, state_players.size()]
+			_status_label.text = tr("Для старта нужно минимум %d игрока. Сейчас %d.") % [
+				MIN_PLAYERS, state_players.size()
+			]
 			return
 		if _checked_booster_count() == 0:
-			_status_label.text = "Включите хотя бы один бустер в настройках."
+			_status_label.text = tr("Включите хотя бы один бустер в настройках.")
 			return
 		_sync_booster_settings()
 		var online_turn := _read_number(_timer_input, DEFAULT_TURN_SECONDS, MIN_TURN_SECONDS, MAX_TURN_SECONDS)
@@ -689,10 +718,12 @@ func _on_play_pressed() -> void:
 		})
 		return
 	if _players.size() < MIN_PLAYERS:
-		_status_label.text = "Для старта нужно минимум %d игрока. Сейчас %d." % [MIN_PLAYERS, _players.size()]
+		_status_label.text = tr("Для старта нужно минимум %d игрока. Сейчас %d.") % [
+			MIN_PLAYERS, _players.size()
+		]
 		return
 	if _checked_booster_count() == 0:
-		_status_label.text = "Включите хотя бы один бустер в настройках."
+		_status_label.text = tr("Включите хотя бы один бустер в настройках.")
 		return
 	_sync_booster_settings()
 	var turn_seconds := _read_number(_timer_input, DEFAULT_TURN_SECONDS, MIN_TURN_SECONDS, MAX_TURN_SECONDS)
@@ -725,7 +756,7 @@ func _on_back_pressed() -> void:
 		return
 	if _online:
 		_leaving = true
-		_status_label.text = "Возврат…"
+		_status_label.text = tr("Возврат…")
 		SessionConfig.disabled_booster_ids.clear()
 		NetworkClient.send_command({"c": "close"})
 		return
@@ -759,13 +790,15 @@ func _on_chat_connected() -> void:
 func _on_chat_disconnected() -> void:
 	_chat_connected = false
 	print("CHAT: соединение потеряно")
-	_status_label.text = "Соединение с чатом #%s потеряно. Переподключение…" % SessionConfig.channel
+	_status_label.text = tr("Соединение с чатом #%s потеряно. Переподключение…") % SessionConfig.channel
 
 
-func _on_chat_error(message: String) -> void:
+func _on_chat_error(code: String) -> void:
 	_chat_connected = false
-	print("CHAT ERROR: %s" % message)
-	_status_label.text = "%s\nПроверьте название канала и интернет." % message
+	print("CHAT ERROR: %s" % code)
+	_status_label.text = tr("%s\nПроверьте название канала и интернет.") % TwitchChat.error_text(
+		code, SessionConfig.channel
+	)
 
 
 func _on_chat_message(login: String, display_name: String, user_id: String, text: String) -> void:
@@ -863,9 +896,9 @@ func _update_status() -> void:
 	var total := SessionConfig.max_players
 	var header: String
 	if count >= total:
-		header = "Набор завершён. Игроки (%d/%d):" % [count, total]
+		header = tr("Набор завершён. Игроки (%d/%d):") % [count, total]
 	else:
-		header = "Напишите в чат !join. Игроки (%d/%d):" % [count, total]
+		header = tr("Напишите в чат !join. Игроки (%d/%d):") % [count, total]
 	_status_label.text = header
 
 

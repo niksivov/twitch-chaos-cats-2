@@ -7,7 +7,7 @@ extends Node
 signal state_changed
 signal timer_tick(seconds: int)
 signal event_fired(event_name: String, data: Dictionary)
-signal notice(message: String)
+signal notice(code: String, params: Dictionary)
 signal closed
 
 const MIN_PLAYERS := 2
@@ -202,7 +202,7 @@ func start_match(
 	if phase != "lobby":
 		return
 	if players.size() < MIN_PLAYERS:
-		notice.emit("Для старта нужно минимум %d игрока." % MIN_PLAYERS)
+		notice.emit("min_players", {"n": MIN_PLAYERS})
 		return
 	if new_turn_seconds > 0:
 		turn_seconds = clampi(new_turn_seconds, MIN_TURN_SECONDS, MAX_TURN_SECONDS)
@@ -392,10 +392,10 @@ func _on_chat_disconnected() -> void:
 	state_changed.emit()
 
 
-func _on_chat_error(message: String) -> void:
+func _on_chat_error(code: String) -> void:
 	_chat_status = "error"
-	_chat_error = message
-	print("SESSION #%s: ошибка чата: %s" % [channel, message])
+	_chat_error = code
+	print("SESSION #%s: ошибка чата: %s" % [channel, code])
 	state_changed.emit()
 
 

@@ -7,11 +7,17 @@ extends Node
 signal chat_connected
 signal chat_message(login: String, display_name: String, user_id: String, text: String)
 signal chat_disconnected
-signal chat_error(message: String)
+## Код ошибки: текст собирает клиент на своём языке (см. error_text).
+signal chat_error(code: String)
 
 const IRC_URL := "wss://irc-ws.chat.twitch.tv:443"
 const CONNECT_TIMEOUT := 10.0
 const RECONNECT_DELAY := 3.0
+
+const ERROR_NO_CHANNEL := "no_channel"
+const ERROR_CONNECT_FAILED := "connect_failed"
+const ERROR_CHANNEL_UNAVAILABLE := "channel_unavailable"
+const ERROR_REJECTED := "rejected"
 
 var _socket := WebSocketPeer.new()
 var _channel := ""
@@ -43,7 +49,7 @@ func connect_to_channel(channel: String) -> void:
 	_manual_stop = false
 	_reconnect_left = -1.0
 	if _channel.is_empty():
-		_fail("Канал не указан.")
+		_fail(ERROR_NO_CHANNEL)
 		return
 	_open_socket()
 
@@ -79,11 +85,11 @@ func _process(delta: float) -> void:
 
 	if _waiting_for_channel:
 		if state == WebSocketPeer.STATE_CLOSED and not _manual_stop:
-			_fail("Не удалось подключиться к Twitch. Проверьте интернет.")
+			_fail(ERROR_CONNECT_FAILED)
 			return
 		_waiting_time_left -= delta
 		if _waiting_time_left <= 0.0 and not _manual_stop:
-			_fail("Канал #%s не найден или недоступен." % _channel)
+			_fail(ERROR_CHANNEL_UNAVAILABLE)
 			return
 
 	if state == WebSocketPeer.STATE_OPEN:
@@ -110,7 +116,7 @@ func _open_socket() -> void:
 	_nick = "justinfan%d" % randi_range(10000, 99999)
 	var error := _socket.connect_to_url(IRC_URL)
 	if error != OK:
-		_fail("Не удалось подключиться к Twitch. Проверьте интернет.")
+		_fail(ERROR_CONNECT_FAILED)
 
 
 func _send_handshake() -> void:
@@ -178,7 +184,7 @@ func _handle_line(line: String) -> void:
 		var user_id: String = str(tags.get("user-id", ""))
 		chat_message.emit(login, display_name, user_id, text)
 	elif command.begins_with("NOTICE") and line.find("Login authentication failed") >= 0:
-		_fail("Twitch отклонил подключение к чату.")
+		_fail(ERROR_REJECTED)
 
 
 func _mark_connected() -> void:
@@ -193,14 +199,30 @@ func _schedule_reconnect() -> void:
 	_reconnect_left = RECONNECT_DELAY
 
 
-func _fail(message: String) -> void:
+func _fail(code: String) -> void:
 	_manual_stop = true
 	_connected = false
 	_waiting_for_channel = false
 	_reconnect_left = -1.0
 	if _socket.get_ready_state() != WebSocketPeer.STATE_CLOSED:
 		_socket.close()
-	chat_error.emit(message)
+	chat_error.emit(code)
+
+
+## Текст ошибки чата на текущем языке. Код передаётся по сети,
+## поэтому сервер и клиент могут быть на разных языках.
+static func error_text(code: String, channel := "") -> String:
+	match code:
+		ERROR_NO_CHANNEL:
+			return TranslationServer.translate("Канал не указан.")
+		ERROR_CONNECT_FAILED:
+			return TranslationServer.translate("Не удалось подключиться к Twitch. Проверьте интернет.")
+		ERROR_CHANNEL_UNAVAILABLE:
+			return TranslationServer.translate("Канал #%s не найден или недоступен.") % channel
+		ERROR_REJECTED:
+			return TranslationServer.translate("Twitch отклонил подключение к чату.")
+		_:
+			return TranslationServer.translate("Ошибка чата.")
 
 
 func _normalize_channel(channel: String) -> String:

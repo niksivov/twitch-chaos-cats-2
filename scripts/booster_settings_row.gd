@@ -25,8 +25,8 @@ func _ready() -> void:
 ## Заполняет строку данными бустера. Вызывается после add_child().
 func setup(booster: BoosterData, enabled: bool) -> void:
 	booster_id = booster.id
-	_name_label.text = booster.display_name
-	_description_label.text = booster.description
+	_name_label.text = tr(booster.display_name)
+	_description_label.text = tr(booster.description)
 	_price_label.text = str(booster.price)
 	var thumb_path := THUMBS_DIR + booster.id + ".png"
 	if ResourceLoader.exists(thumb_path):

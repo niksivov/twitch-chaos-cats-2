@@ -58,7 +58,7 @@ func consume_auto_join() -> bool:
 func join_channel(channel: String, max_players: int) -> void:
 	var normalized := NetProtocol.normalize_channel(channel)
 	if normalized.is_empty():
-		_fail("Укажите название канала Twitch.")
+		_fail(tr("Укажите название канала Twitch."))
 		return
 	_channel = normalized
 	_max_players = clampi(max_players, 2, 8)
@@ -142,7 +142,7 @@ func _open_socket() -> void:
 	_keepalive_left = KEEPALIVE_INTERVAL
 	var error := _socket.connect_to_url(_url)
 	if error != OK:
-		_fail("Не удалось подключиться к серверу.")
+		_fail(tr("Не удалось подключиться к серверу."))
 
 
 func _send(message: Dictionary) -> bool:
@@ -174,14 +174,39 @@ func _handle_packet(text: String) -> void:
 		"timer":
 			timer_tick.emit(int(message.get("s", 0)))
 		"notice":
-			notice.emit(str(message.get("m", "")))
+			notice.emit(_notice_text(message))
 		"error":
 			var fatal := bool(message.get("fatal", false))
 			if fatal:
 				_manual_stop = true
-			_fail(str(message.get("m", "Ошибка сервера.")))
+			_fail(_error_text(message))
 		"closed":
 			_handle_closed()
+
+
+## Тексты серверных сообщений собираются на клиенте: сервер передаёт
+## только код и параметры, чтобы язык у каждого зрителя был свой.
+func _notice_text(message: Dictionary) -> String:
+	match str(message.get("c", "")):
+		"min_players":
+			var params: Dictionary = message.get("p", {})
+			return TranslationServer.translate("Для старта нужно минимум %d игрока.") % int(
+				params.get("n", 2)
+			)
+		_:
+			return str(message.get("m", ""))
+
+
+func _error_text(message: Dictionary) -> String:
+	match str(message.get("c", "")):
+		"invalid_channel":
+			return TranslationServer.translate("Канал: 4-25 символов, только латинские буквы, цифры и _.")
+		"not_joined":
+			return TranslationServer.translate("Сначала подключитесь к каналу.")
+		"session_missing":
+			return TranslationServer.translate("Сессия канала не найдена.")
+		_:
+			return str(message.get("m", TranslationServer.translate("Ошибка сервера.")))
 
 
 func _handle_closed() -> void:

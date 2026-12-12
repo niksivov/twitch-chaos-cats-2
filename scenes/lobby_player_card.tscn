@@ -98,6 +98,7 @@ fit_to_longest_item = false
 alignment = 1
 
 [node name="Nickname" type="Label" parent="."]
+auto_translate_mode = 2
 custom_minimum_size = Vector2(0, 17)
 layout_mode = 2
 mouse_filter = 2

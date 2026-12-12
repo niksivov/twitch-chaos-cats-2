@@ -36,3 +36,733 @@ msgstr "Connecting to the server…"
 
 msgid "Сервер не отвечает. Попробуйте ещё раз."
 msgstr "The server is not responding. Try again."
+
+# Лобби
+msgid "Напишите в чат !join. Игроки (0):"
+msgstr "Type !join in chat. Players (0):"
+
+msgid "РЕЖИМ ИГРЫ"
+msgstr "GAME MODE"
+
+msgid "Индивидуальный"
+msgstr "Individual"
+
+msgid "Команды меняются каждый раунд"
+msgstr "Teams change every round"
+
+msgid "Командный"
+msgstr "Team"
+
+msgid "Команды не меняются в течение игры"
+msgstr "Teams stay the same all game"
+
+msgid "Назад"
+msgstr "Back"
+
+msgid "Играть"
+msgstr "Play"
+
+msgid "Таймер хода (в секундах, от 5 до 600)"
+msgstr "Turn timer (seconds, 5 to 600)"
+
+msgid "Количество бустеров в магазине (от 1 до 8)"
+msgstr "Boosters in the shop (1 to 8)"
+
+msgid "Стартовое количество монет (от 6 до 27)"
+msgstr "Starting coins (6 to 27)"
+
+msgid "Формирование очереди"
+msgstr "Turn order"
+
+msgid "Монеты, потом победы"
+msgstr "Coins, then wins"
+
+msgid "Победы, потом монеты"
+msgstr "Wins, then coins"
+
+msgid "Первый раунд"
+msgstr "First round"
+
+msgid "Ручной"
+msgstr "Manual"
+
+msgid "Автоматический"
+msgstr "Automatic"
+
+msgid "Что делать с АФК игроком?"
+msgstr "What to do with an AFK player?"
+
+msgid "Случайная покупка бустера"
+msgstr "Buy a random booster"
+
+msgid "Пропуск хода"
+msgstr "Skip the turn"
+
+msgid "Исключение из игры"
+msgstr "Remove from the game"
+
+msgid "Режим наставника"
+msgstr "Mentor mode"
+
+msgid "Включён"
+msgstr "On"
+
+msgid "Выключен"
+msgstr "Off"
+
+msgid "Бустеры в пуле"
+msgstr "Boosters in the pool"
+
+msgid "Настройка матча"
+msgstr "Match settings"
+
+msgid "Авто"
+msgstr "Auto"
+
+msgid "Команда 1"
+msgstr "Team 1"
+
+msgid "Команда 2"
+msgstr "Team 2"
+
+msgid "Подключение к чату #%s…"
+msgstr "Connecting to chat #%s…"
+
+msgid "Ожидание состояния сервера…"
+msgstr "Waiting for the server…"
+
+msgid "Набор завершён. Игроки (%d/%d):"
+msgstr "Registration complete. Players (%d/%d):"
+
+msgid "Напишите в чат !join. Игроки (%d/%d):"
+msgstr "Type !join in chat. Players (%d/%d):"
+
+msgid "%s\nПроверьте название канала и интернет."
+msgstr "%s\nCheck the channel name and your internet connection."
+
+msgid "Ошибка чата."
+msgstr "Chat error."
+
+msgid "Соединение с чатом #%s потеряно. Переподключение…"
+msgstr "Lost connection to chat #%s. Reconnecting…"
+
+msgid "Бустеры в пуле (%d из %d)"
+msgstr "Boosters in the pool (%d of %d)"
+
+msgid "Для старта нужно минимум %d игрока. Сейчас %d."
+msgstr "At least %d players are needed to start. Currently %d."
+
+msgid "Включите хотя бы один бустер в настройках."
+msgstr "Enable at least one booster in the settings."
+
+msgid "Возврат…"
+msgstr "Leaving…"
+
+msgid "Зрители заходят в игру командой !join в чате Twitch."
+msgstr "Viewers join the game with !join in Twitch chat."
+
+msgid "Игрок зарегистрирован: его ник и аватар появятся в матче."
+msgstr "Player registered: their nickname and avatar will appear in the match."
+
+msgid "Игроков достаточно. Нажмите «Играть», когда все соберутся."
+msgstr "Enough players. Press Play when everyone is ready."
+
+msgid "Канал не указан."
+msgstr "No channel specified."
+
+msgid "Не удалось подключиться к Twitch. Проверьте интернет."
+msgstr "Could not connect to Twitch. Check your internet connection."
+
+msgid "Канал #%s не найден или недоступен."
+msgstr "Channel #%s was not found or is unavailable."
+
+msgid "Twitch отклонил подключение к чату."
+msgstr "Twitch rejected the chat connection."
+
+msgid "Не удалось подключиться к серверу."
+msgstr "Could not connect to the server."
+
+msgid "Ошибка сервера."
+msgstr "Server error."
+
+# Игра
+msgid "РАУНД"
+msgstr "ROUND"
+
+msgid "ХОД ИГРОКА"
+msgstr "PLAYER'S TURN"
+
+msgid "Магазин\nБустеров\n(!0 для\nпропуска\nхода)"
+msgstr "Booster\nShop\n(!0 to\nskip\nturn)"
+
+msgid "!avatar — сменить аватар\n!reset — перезапуск\nигры стримером\n?XY — посмотреть бустер\nигрока X, ячейка Y"
+msgstr "!avatar — change avatar\n!reset — streamer\nrestarts the game\n?XY — view player X's\nbooster in slot Y"
+
+msgid "ПОБЕДИТЕЛЬ"
+msgstr "WINNER"
+
+msgid "НИЧЬЯ"
+msgstr "DRAW"
+
+msgid "ПОБЕДА КОМАНДЫ %d"
+msgstr "TEAM %d VICTORY"
+
+msgid "ПОДСЧЁТ ОЧКОВ"
+msgstr "SCORING"
+
+msgid "АВТОПОКУПКА"
+msgstr "AUTO PURCHASE"
+
+msgid "Не хватает монет"
+msgstr "Not enough coins"
+
+msgid "Ход игрока: он пишет !N, чтобы купить бустер, или !0, чтобы пропустить ход."
+msgstr "On their turn a player types !N to buy a booster or !0 to skip."
+
+msgid "Бустер куплен и останется у игрока. Он увеличит счёт его команды или даст другие бонусы."
+msgstr "The booster stays with the player. It increases their team's score or gives other bonuses."
+
+msgid "Команда ?XY показывает бустер игрока в нижней рамке его команды."
+msgstr "The ?XY command shows a player's booster in their team's bottom frame."
+
+msgid "Время вышло. В Настройках матча Вы можете решить, как поступать с АФК игроком"
+msgstr "Time is up. In Match settings you can decide what to do with an AFK player."
+
+msgid "Подсчёт очков: бустеры игроков увеличивают счёт команды."
+msgstr "Scoring: player boosters increase the team's score."
+
+msgid "Итоги раунда: победители получают победу и монеты, проигравшие — монеты."
+msgstr "Round results: winners get a win and coins, losers get coins."
+
+# Поп-апы
+msgid "ИТОГИ РАУНДА"
+msgstr "ROUND RESULTS"
+
+msgid "ПОБЕДИТЕЛИ"
+msgstr "WINNERS"
+
+msgid "ПРОИГРАВШИЕ"
+msgstr "LOSERS"
+
+msgid "Раунд 1"
+msgstr "Round 1"
+
+msgid "Раунд %d"
+msgstr "Round %d"
+
+msgid "покупает"
+msgstr "buys"
+
+msgid "КОРРЕКЦИЯ"
+msgstr "CORRECTION"
+
+msgid "Понятно"
+msgstr "Got it"
+
+msgid "Отключить"
+msgstr "Turn off"
+
+# Конец игры и победа команды
+msgid "ПОБЕДЫ"
+msgstr "WINS"
+
+msgid "МОНЕТЫ"
+msgstr "COINS"
+
+msgid "БУСТЕРЫ"
+msgstr "BOOSTERS"
+
+msgid "Продолжить"
+msgstr "Continue"
+
+msgid "ПОБЕДА КОМАНДЫ 1"
+msgstr "TEAM 1 VICTORY"
+
+msgid "ОРАНЖЕВАЯ КОМАНДА"
+msgstr "ORANGE TEAM"
+
+msgid "БИРЮЗОВАЯ КОМАНДА"
+msgstr "TURQUOISE TEAM"
+
+# Настройки бустеров
+msgid "Название"
+msgstr "Name"
+
+msgid "Описание"
+msgstr "Description"
+
+msgid "Шпора"
+msgstr "Spur"
+
+msgid "Все Ваши красные бустеры дают максимальный эффект"
+msgstr "All your red boosters have maximum effect"
+
+# Серверные сообщения
+msgid "Для старта нужно минимум %d игрока."
+msgstr "At least %d players are needed to start."
+
+msgid "Сначала подключитесь к каналу."
+msgstr "Join a channel first."
+
+msgid "Сессия канала не найдена."
+msgstr "Channel session not found."
+
+# Бустеры (названия и описания)
+msgid "Туз Червей"
+msgstr "Ace of Hearts"
+
+msgid "От 9% до 15%"
+msgstr "9% to 15%"
+
+msgid "Якорь"
+msgstr "Anchor"
+
+msgid "0.75% за каждую монету противников"
+msgstr "0.75% for each opponent coin"
+
+msgid "Колючая проволока"
+msgstr "Barbed Wire"
+
+msgid "3% за каждый зеленый бустер в команде"
+msgstr "3% for each green booster on the team"
+
+msgid "Волчок"
+msgstr "Beyblade"
+
+msgid "От 1% до 1.5% за каждый Ваш бустер"
+msgstr "1% to 1.5% for each of your boosters"
+
+msgid "Кольцо с большим бриллиантом"
+msgstr "Big Diamond Ring"
+
+msgid "3% за каждую Вашу монету"
+msgstr "3% for each of your coins"
+
+msgid "Чёрный бумеранг"
+msgstr "Black Boomerang"
+
+msgid "Превращает 2 бустера противников в зеленые бумеранги"
+msgstr "Turns 2 opponent boosters into green boomerangs"
+
+msgid "Черная Метка"
+msgstr "Black Mark"
+
+msgid "40%, но это Ваш последний бустер в игре"
+msgstr "40%, but this is your last booster in the game"
+
+msgid "Бумеранг"
+msgstr "Boomerang"
+
+msgid "Копия бумеранга возвращается в пул"
+msgstr "A copy of the boomerang returns to the pool"
+
+msgid "Браслет"
+msgstr "Bracelet"
+
+msgid "2% за каждый зеленый бустер у Вас"
+msgstr "2% for each green booster you have"
+
+msgid "Метла"
+msgstr "Broomstick"
+
+msgid "25%, но удаляет купленные Вами ранее бустеры"
+msgstr "25%, but removes boosters you bought earlier"
+
+msgid "Кисть"
+msgstr "Brush"
+
+msgid "Считает Ваши бустеры еще и зелеными"
+msgstr "Counts your boosters as green too"
+
+msgid "Трость"
+msgstr "Cane"
+
+msgid "2% за каждый Ваш бустер, дающий 0%"
+msgstr "2% for each of your boosters that gives 0%"
+
+msgid "Ковер"
+msgstr "Carpet"
+
+msgid "От 0.5 до 1 % за Ваше место в очереди"
+msgstr "0.5% to 1% for your position in the turn order"
+
+msgid "Цепь"
+msgstr "Chain"
+
+msgid "1% за каждый зеленый бустер в команде"
+msgstr "1% for each green booster on the team"
+
+msgid "Мел"
+msgstr "Chalk"
+
+msgid "Копирует последний купленный бустер в игре"
+msgstr "Copies the last booster bought in the game"
+
+msgid "Палочки для еды"
+msgstr "Chopsticks"
+
+msgid "3% за каждый зеленый бустер у союзников"
+msgstr "3% for each green booster your allies have"
+
+msgid "Корона"
+msgstr "Crown"
+
+msgid "+1 победа"
+msgstr "+1 win"
+
+msgid "Запонки"
+msgstr "Cufflinks"
+
+msgid "1 монета за каждый купленный Вами бустер"
+msgstr "1 coin for each booster you bought"
+
+msgid "Дротик"
+msgstr "Dart"
+
+msgid "16%, если у Вас 3 и более зеленых бустера"
+msgstr "16% if you have 3 or more green boosters"
+
+msgid "Кости"
+msgstr "Dice"
+
+msgid "30% если у Вас меньше 3 побед"
+msgstr "30% if you have fewer than 3 wins"
+
+msgid "Барабанные палочки"
+msgstr "Drumsticks"
+
+msgid "2% за каждый зеленый бустер у союзников"
+msgstr "2% for each green booster your allies have"
+
+msgid "Ластик"
+msgstr "Eraser"
+
+msgid "25% если у Вас только один синий и один фиолетовый бустер"
+msgstr "25% if you have only one blue and one purple booster"
+
+msgid "Веер"
+msgstr "Fan"
+
+msgid "От 0.2% до 0.3% за каждый бустер в игре"
+msgstr "0.2% to 0.3% for each booster in the game"
+
+msgid "Колба"
+msgstr "Flask"
+
+msgid "36%, но -6% за каждый фиолетовый бустер в игре"
+msgstr "36%, but -6% for each purple booster in the game"
+
+msgid "Вилка"
+msgstr "Fork"
+
+msgid "9%, если Вы в команде слева"
+msgstr "9% if you are on the left team"
+
+msgid "Стакан"
+msgstr "Glass"
+
+msgid "От 2.5% до 3.5% за каждый пропуск хода в игре"
+msgstr "2.5% to 3.5% for each skipped turn in the game"
+
+msgid "Крюк-Кошка"
+msgstr "Grappling Hook"
+
+msgid "0.5% за каждую монету противников"
+msgstr "0.5% for each opponent coin"
+
+msgid "Крючок"
+msgstr "Hook"
+
+msgid "0.25% за каждую монету противников"
+msgstr "0.25% for each opponent coin"
+
+msgid "Слиток"
+msgstr "Ingot"
+
+msgid "+10 монет"
+msgstr "+10 coins"
+
+msgid "Калейдоскоп"
+msgstr "Kaleidoscope"
+
+msgid "От 4% до 6% за каждый цвет Ваших бустеров"
+msgstr "4% to 6% for each color of your boosters"
+
+msgid "Ключ"
+msgstr "Key"
+
+msgid "Забирает случайный бустер противника себе"
+msgstr "Takes a random opponent booster for yourself"
+
+msgid "Король Червей"
+msgstr "King of Hearts"
+
+msgid "От 6% до 10%"
+msgstr "6% to 10%"
+
+msgid "Нож"
+msgstr "Knife"
+
+msgid "9%, если Вы в команде справа"
+msgstr "9% if you are on the right team"
+
+msgid "Кастет"
+msgstr "Knuckles"
+
+msgid "11% если у Вашей команды больше 10 побед"
+msgstr "11% if your team has more than 10 wins"
+
+msgid "Большой Паззл"
+msgstr "Large Puzzle"
+
+msgid "0.75% за каждую монету союзников"
+msgstr "0.75% for each ally coin"
+
+msgid "Зажигалка"
+msgstr "Lighter"
+
+msgid "25%, если у Вашей команды больше монет"
+msgstr "25% if your team has more coins"
+
+msgid "Волшебная палочка"
+msgstr "Magic Wand"
+
+msgid "Превращает Ваши бустеры за 2 и 4 в случайные на 2 дороже"
+msgstr "Turns your 2/4-cost boosters into random +2 boosters"
+
+msgid "Маска"
+msgstr "Mask"
+
+msgid "Копирует случайный бустер за 6 монет"
+msgstr "Copies a random 6-coin booster"
+
+msgid "Палочки мататаби"
+msgstr "Matatabi Sticks"
+
+msgid "1% за каждый зеленый бустер у союзников"
+msgstr "1% for each green booster your allies have"
+
+msgid "Медаль"
+msgstr "Medal"
+
+msgid "От 2.5% до 3.5% за каждую Вашу победу"
+msgstr "2.5% to 3.5% for each of your wins"
+
+msgid "Средний Паззл"
+msgstr "Medium Puzzle"
+
+msgid "0.5% за каждую монету союзников"
+msgstr "0.5% for each ally coin"
+
+msgid "Ртуть"
+msgstr "Mercury"
+
+msgid "Копирует бустер, купленный Вами в прошлом раунде"
+msgstr "Copies the booster you bought in the previous round"
+
+msgid "Ожерелье"
+msgstr "Necklace"
+
+msgid "3% за каждый зеленый бустер у Вас"
+msgstr "3% for each green booster you have"
+
+msgid "Бумага"
+msgstr "Paper"
+
+msgid "12%, если Ваша команда собрала Камень + Ножницы + Бумага"
+msgstr "12% if your team has Rock + Scissors + Paper"
+
+msgid "Папирус"
+msgstr "Papyrus"
+
+msgid "От 1.5% до 2.5% за каждый сыгранный раунд"
+msgstr "1.5% to 2.5% for each round played"
+
+msgid "Свинья-копилка"
+msgstr "Piggy Bank"
+
+msgid "50% кэшбэк до конца игры"
+msgstr "50% cashback until the end of the game"
+
+msgid "Пипетка"
+msgstr "Pipette"
+
+msgid "12%, но -2% за каждый фиолетовый бустер в игре"
+msgstr "12%, but -2% for each purple booster in the game"
+
+msgid "Пластилин"
+msgstr "Plasticine"
+
+msgid "Копирует бустер, который Вы купите следующим"
+msgstr "Copies the booster you buy next"
+
+msgid "Четырехлистник"
+msgstr "Four-Leaf Clover"
+
+msgid "Считается за 4 зеленых бустера"
+msgstr "Counts as 4 green boosters"
+
+msgid "Дама Червей"
+msgstr "Queen of Hearts"
+
+msgid "От 3% до 5%"
+msgstr "3% to 5%"
+
+msgid "Перо"
+msgstr "Quill"
+
+msgid "Крадет по 1 монете у всех (если есть)"
+msgstr "Steals 1 coin from everyone (if they have any)"
+
+msgid "Барабан револьвера"
+msgstr "Revolver Cylinder"
+
+msgid "0% или 35%"
+msgstr "0% or 35%"
+
+msgid "Кольцо"
+msgstr "Ring"
+
+msgid "1% за каждую Вашу монету"
+msgstr "1% for each of your coins"
+
+msgid "Камень"
+msgstr "Rock"
+
+msgid "Валик"
+msgstr "Roller"
+
+msgid "Считает Ваши бустеры еще и фиолетовыми"
+msgstr "Counts your boosters as purple too"
+
+msgid "Четки"
+msgstr "Rosary"
+
+msgid "1% за каждый зеленый бустер у Вас"
+msgstr "1% for each green booster you have"
+
+msgid "Кубик Рубика"
+msgstr "Rubik's Cube"
+
+msgid "Обладает всеми цветами"
+msgstr "Has all colors"
+
+msgid "Весы"
+msgstr "Scales"
+
+msgid "1% за зеленый и -0.5% за фиолетовый бустеры в игре"
+msgstr "1% per green, -0.5% per purple booster in the game"
+
+msgid "Ножницы"
+msgstr "Scissors"
+
+msgid "Череп"
+msgstr "Skull"
+
+msgid "От 1% до 2% за каждую победу противников"
+msgstr "1% to 2% for each opponent win"
+
+msgid "Кольцо с малыми бриллиантами"
+msgstr "Small Diamond Ring"
+
+msgid "2% за каждую Вашу монету"
+msgstr "2% for each of your coins"
+
+msgid "Маленький Паззл"
+msgstr "Small Puzzle"
+
+msgid "0.25% за каждую монету союзников"
+msgstr "0.25% for each ally coin"
+
+msgid "Снежный ком"
+msgstr "Snowball"
+
+msgid "1% за каждый ком, копия возвращается в пул"
+msgstr "1% for each snowball, a copy returns to the pool"
+
+msgid "Пружинка"
+msgstr "Spring"
+
+msgid "20% если у Вас есть бустеры всех цветов"
+msgstr "20% if you have boosters of all colors"
+
+msgid "Марка"
+msgstr "Stamp"
+
+msgid "20% распределяется между марками, копия возвращается в пул"
+msgstr "20% is split between stamps, a copy returns to the pool"
+
+msgid "Штамп-карта"
+msgstr "Stamp Card"
+
+msgid "Заполняет Ваши пустые слоты случайными бустерами"
+msgstr "Fills your empty slots with random boosters"
+
+msgid "Посох"
+msgstr "Staff"
+
+msgid "5% за каждый другой фиолетовый бустер с 10+% в игре"
+msgstr "5% for each other purple booster with 10+% in the game"
+
+msgid "Очки"
+msgstr "Sunglasses"
+
+msgid "20%, если сейчас 4 раунд или более"
+msgstr "20% if it is round 4 or later"
+
+msgid "Жетон"
+msgstr "Tag"
+
+msgid "12%, если был проигран предыдущий раунд"
+msgstr "12% if you lost the previous round"
+
+msgid "Пробирка"
+msgstr "Test Tube"
+
+msgid "24%, но -4% за каждый фиолетовый бустер в игре"
+msgstr "24%, but -4% for each purple booster in the game"
+
+msgid "Наперсток"
+msgstr "Thimble"
+
+msgid "1 монета за каждую победу противников"
+msgstr "1 coin for each opponent win"
+
+msgid "Нить"
+msgstr "Thread"
+
+msgid "2% за каждый зеленый бустер в команде"
+msgstr "2% for each green booster on the team"
+
+msgid "Бабочка"
+msgstr "Bow Tie"
+
+msgid "От 0.75% до 1.5% за каждый зеленый бустер у Вас"
+msgstr "0.75% to 1.5% for each green booster you have"
+
+msgid "Токен"
+msgstr "Token"
+
+msgid "От 1% до 2% за раунд, на котором был куплен"
+msgstr "1% to 2% for the round it was bought in"
+
+msgid "Часы"
+msgstr "Watch"
+
+msgid "От 0.5% до 1.5% за каждую минуту матча"
+msgstr "0.5% to 1.5% for each minute of the match"
+
+msgid "Колесо удачи"
+msgstr "Wheel of Fortune"
+
+msgid "Превращается в копию случайного зеленого бустера"
+msgstr "Turns into a copy of a random green booster"
+
+msgid "Ян"
+msgstr "Yang"
+
+msgid "20%, если Вы собрали Инь-Ян"
+msgstr "20% if you have Yin and Yang"
+
+msgid "Инь"
+msgstr "Yin"

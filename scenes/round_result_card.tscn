@@ -33,6 +33,7 @@ alignment = 1
 script = ExtResource("2_script")
 
 [node name="Nickname" type="Label" parent="."]
+auto_translate_mode = 2
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 mouse_filter = 2

@@ -268,9 +268,9 @@ func _auto_purchase_round() -> void:
 			player.avatar,
 			player.nickname,
 			player.nick_color,
-			acquired.display_name,
+			tr(acquired.display_name),
 			acquired.icon,
-			acquired.description,
+			tr(acquired.description),
 		)
 		await _purchase_popup.display_finished
 		if not _autoplay_running or not is_inside_tree():
@@ -384,7 +384,14 @@ func _take_turn(action: Dictionary) -> void:
 	if not _autoplay_running or not is_inside_tree():
 		return
 	# Поп-ап появляется только после приземления иконки и вспышки рамки.
-	_purchase_popup.show_purchase(player.avatar, player.nickname, player.nick_color, booster.display_name, booster.icon, booster.description)
+	_purchase_popup.show_purchase(
+		player.avatar,
+		player.nickname,
+		player.nick_color,
+		tr(booster.display_name),
+		booster.icon,
+		tr(booster.description),
+	)
 	# Не начинаем следующий ход, пока поп-ап не покажется полностью.
 	await _purchase_popup.display_finished
 	if not _autoplay_running or not is_inside_tree():
@@ -493,7 +500,7 @@ func _can_show_booster_tooltip() -> bool:
 func _show_insufficient_coins(player: PlayerData) -> void:
 	var card := _find_player_card(player)
 	if card != null:
-		card.show_purchase_error("Не хватает монет")
+		card.show_purchase_error(tr("Не хватает монет"))
 
 
 ## Находит карточку игрока в окнах команд по текущему составу.
@@ -698,7 +705,7 @@ func _reset_timer_color() -> void:
 
 func _update_info() -> void:
 	if _match.is_game_over():
-		_turn_label.text = "ПОБЕДИТЕЛЬ"
+		_turn_label.text = tr("ПОБЕДИТЕЛЬ")
 		var winner := _match.game_winner
 		_player_name.text = winner.nickname if winner != null else "—"
 		_player_name.add_theme_color_override("font_color", winner.nick_color if winner != null else Color.WHITE)
@@ -706,22 +713,22 @@ func _update_info() -> void:
 	if _match.phase == MatchState.Phase.SCORING:
 		if _match.round_resolved:
 			if _match.is_draw:
-				_turn_label.text = "НИЧЬЯ"
+				_turn_label.text = tr("НИЧЬЯ")
 			else:
 				var winning_team := 1 if _match.team_scores[1] > _match.team_scores[2] else 2
-				_turn_label.text = "ПОБЕДА КОМАНДЫ %d" % winning_team
+				_turn_label.text = tr("ПОБЕДА КОМАНДЫ %d") % winning_team
 		else:
-			_turn_label.text = "ПОДСЧЁТ ОЧКОВ"
+			_turn_label.text = tr("ПОДСЧЁТ ОЧКОВ")
 		_player_name.text = "—"
 		_player_name.add_theme_color_override("font_color", Color.WHITE)
 		return
 	var current := _match.get_current_player()
 	if _match.is_auto_first_round():
-		_turn_label.text = "АВТОПОКУПКА"
+		_turn_label.text = tr("АВТОПОКУПКА")
 		_player_name.text = current.nickname if current != null else "—"
 		_player_name.add_theme_color_override("font_color", current.nick_color if current != null else Color.WHITE)
 		return
-	_turn_label.text = "ХОД ИГРОКА"
+	_turn_label.text = tr("ХОД ИГРОКА")
 	_player_name.text = current.nickname if current != null else "—"
 	_player_name.add_theme_color_override("font_color", current.nick_color if current != null else Color.WHITE)
 
@@ -802,7 +809,7 @@ func _booster_names_for(player: PlayerData) -> Array[String]:
 	var names: Array[String] = []
 	for booster_id in player.boosters:
 		var data: BoosterData = _match.catalog.get(booster_id)
-		names.append(data.display_name if data != null else "")
+		names.append(tr(data.display_name) if data != null else "")
 	return names
 
 
@@ -810,7 +817,7 @@ func _booster_descriptions_for(player: PlayerData) -> Array[String]:
 	var descriptions: Array[String] = []
 	for booster_id in player.boosters:
 		var data: BoosterData = _match.catalog.get(booster_id)
-		descriptions.append(data.description if data != null else "")
+		descriptions.append(tr(data.description) if data != null else "")
 	return descriptions
 
 
@@ -916,7 +923,7 @@ func _maybe_show_mentor_first_turn() -> void:
 		return
 	_show_mentor_step(
 		MentorState.STEP_GAME_FIRST_TURN,
-		"Ход игрока: он пишет !N, чтобы купить бустер, или !0, чтобы пропустить ход.",
+		tr("Ход игрока: он пишет !N, чтобы купить бустер, или !0, чтобы пропустить ход."),
 		_shop_window
 	)
 
@@ -929,7 +936,7 @@ func _maybe_show_mentor_first_purchase(player: PlayerData) -> void:
 		return
 	_show_mentor_step(
 		MentorState.STEP_GAME_FIRST_PURCHASE,
-		"Бустер куплен и останется у игрока. Он увеличит счёт его команды или даст другие бонусы.",
+		tr("Бустер куплен и останется у игрока. Он увеличит счёт его команды или даст другие бонусы."),
 		card
 	)
 
@@ -938,7 +945,7 @@ func _show_mentor_booster_info(team: int) -> void:
 	var frame: Control = _team1_score if team == 1 else _team2_score
 	_show_mentor_step(
 		MentorState.STEP_GAME_FIRST_BOOSTER_INFO,
-		"Команда ?XY показывает бустер игрока в нижней рамке его команды.",
+		tr("Команда ?XY показывает бустер игрока в нижней рамке его команды."),
 		frame
 	)
 
@@ -946,7 +953,7 @@ func _show_mentor_booster_info(team: int) -> void:
 func _show_mentor_timeout() -> void:
 	_show_mentor_step(
 		MentorState.STEP_GAME_FIRST_TIMEOUT,
-		"Время вышло. В Настройках матча Вы можете решить, как поступать с АФК игроком",
+		tr("Время вышло. В Настройках матча Вы можете решить, как поступать с АФК игроком"),
 		_info_window
 	)
 
@@ -957,7 +964,7 @@ func _show_mentor_scoring() -> void:
 	) as Control
 	_show_mentor_step(
 		MentorState.STEP_GAME_FIRST_SCORING,
-		"Подсчёт очков: бустеры игроков увеличивают счёт команды.",
+		tr("Подсчёт очков: бустеры игроков увеличивают счёт команды."),
 		highlight if highlight != null else _score_popup
 	)
 
@@ -968,7 +975,7 @@ func _show_mentor_round_results() -> void:
 	) as Control
 	_show_mentor_step(
 		MentorState.STEP_GAME_FIRST_ROUND_RESULTS,
-		"Итоги раунда: победители получают победу и монеты, проигравшие — монеты.",
+		tr("Итоги раунда: победители получают победу и монеты, проигравшие — монеты."),
 		highlight if highlight != null else _round_results_popup
 	)
 
@@ -1247,9 +1254,9 @@ func _handle_online_purchase(data: Dictionary) -> void:
 		buyer.avatar,
 		buyer.nickname,
 		buyer.nick_color,
-		acquired.display_name,
+		tr(acquired.display_name),
 		acquired.icon,
-		acquired.description,
+		tr(acquired.description),
 	)
 	await _purchase_popup.display_finished
 	if not is_inside_tree():
@@ -1503,6 +1510,6 @@ func _on_chat_disconnected() -> void:
 		print("GAME CHAT: соединение потеряно, ходы пойдут по таймеру")
 
 
-func _on_chat_error(message: String) -> void:
+func _on_chat_error(code: String) -> void:
 	if _from_lobby:
-		print("GAME CHAT ERROR: %s" % message)
+		print("GAME CHAT ERROR: %s" % TwitchChat.error_text(code, ChatService.get_channel()))

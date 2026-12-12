@@ -9,6 +9,7 @@ const CHANNEL_PATTERN := "^[a-z0-9_]{4,25}$"
 const DEFAULT_MAX_PLAYERS := 8
 const NETWORK_TIMEOUT := 12.0
 
+@onready var _title: RichTextLabel = $UILayer/Root/RegistrationWindow/Margin/Content/Title
 @onready var _channel_input: LineEdit = $UILayer/Root/RegistrationWindow/Margin/Content/Form/ChannelInput
 @onready var _players_input: LineEdit = $UILayer/Root/RegistrationWindow/Margin/Content/Form/PlayersInput
 @onready var _next_button: Button = $UILayer/Root/RegistrationWindow/Margin/Content/NextButton
@@ -21,6 +22,8 @@ var _online := false
 
 func _ready() -> void:
 	_online = NetworkClient.is_online()
+	_title.text = tr("Твич, Хаос и Котики 2")
+	LocaleState.locale_changed.connect(_on_locale_changed)
 	_channel_regex.compile(CHANNEL_PATTERN)
 	_next_button.pressed.connect(_on_next_pressed)
 	_channel_input.text_submitted.connect(_on_input_submitted)
@@ -32,6 +35,11 @@ func _ready() -> void:
 	_error_label.hide()
 	_channel_input.grab_focus()
 	_auto_join_from_args()
+
+
+## Заголовок — RichTextLabel: обновляем его вручную при смене языка.
+func _on_locale_changed(_locale: String) -> void:
+	_title.text = tr("Твич, Хаос и Котики 2")
 
 
 func _on_next_pressed() -> void:

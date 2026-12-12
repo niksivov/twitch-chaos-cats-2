@@ -154,7 +154,7 @@ func set_team_players(team_players: Array[PlayerData], catalog: Dictionary, bonu
 		for booster_id in player.boosters:
 			var data: BoosterData = catalog.get(booster_id)
 			icons.append(data.icon if data != null else null)
-			descriptions.append(data.description if data != null else "")
+			descriptions.append(tr(data.description) if data != null else "")
 			if not booster_id.is_empty():
 				_progress_total += 1
 		var bonuses: Array[float] = []

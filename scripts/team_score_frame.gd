@@ -31,11 +31,11 @@ func show_booster(booster: BoosterData) -> void:
 	if booster == null:
 		return
 	_booster_icon.texture = booster.icon
-	_booster_name.text = booster.display_name
+	_booster_name.text = tr(booster.display_name)
 	_booster_price.text = str(booster.price)
 	_booster_price_box.visible = booster.price > 0
 	BoosterColors.fill_chips(_booster_colors, booster.colors, 12.0, 3)
-	_booster_description.text = booster.description
+	_booster_description.text = tr(booster.description)
 	_booster_info.visible = true
 	_label.visible = false
 

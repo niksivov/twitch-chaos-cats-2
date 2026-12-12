@@ -140,7 +140,7 @@ func _handle_hello(peer_id: int, message: Dictionary) -> void:
 	if not NetProtocol.is_valid_channel(channel):
 		_send(peer_id, {
 			"t": "error",
-			"m": "Канал: 4-25 символов, только латинские буквы, цифры и _.",
+			"c": "invalid_channel",
 			"fatal": true,
 		})
 		return
@@ -196,11 +196,11 @@ func _apply_hello_settings(session: ChannelSession, raw: Variant) -> void:
 func _handle_command(peer_id: int, message: Dictionary) -> void:
 	var channel := str(_clients.get(peer_id, ""))
 	if channel.is_empty():
-		_send(peer_id, {"t": "error", "m": "Сначала подключитесь к каналу."})
+		_send(peer_id, {"t": "error", "c": "not_joined"})
 		return
 	var session: ChannelSession = _sessions.get(channel)
 	if session == null:
-		_send(peer_id, {"t": "error", "m": "Сессия канала не найдена."})
+		_send(peer_id, {"t": "error", "c": "session_missing"})
 		return
 	match str(message.get("c", "")):
 		"settings":
@@ -261,8 +261,8 @@ func _on_session_event(event_name: String, data: Dictionary, session: ChannelSes
 	_broadcast(session, {"t": "event", "e": event_name, "d": data})
 
 
-func _on_session_notice(message: String, session: ChannelSession) -> void:
-	_broadcast(session, {"t": "notice", "m": message})
+func _on_session_notice(code: String, params: Dictionary, session: ChannelSession) -> void:
+	_broadcast(session, {"t": "notice", "c": code, "p": params})
 
 
 func _on_session_closed(session: ChannelSession) -> void:

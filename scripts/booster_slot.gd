@@ -133,7 +133,7 @@ func _apply_accent() -> void:
 func _apply_booster() -> void:
 	if booster == null:
 		return
-	description = booster.description
+	description = tr(booster.description)
 	price = str(booster.price)
 	icon_texture = booster.icon
 	colors = booster.colors
