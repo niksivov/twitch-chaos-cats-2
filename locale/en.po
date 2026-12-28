@@ -719,8 +719,8 @@ msgstr "20% is split between stamps, a copy returns to the pool"
 msgid "Штамп-карта"
 msgstr "Stamp Card"
 
-msgid "Заполняет Ваши пустые слоты случайными бустерами"
-msgstr "Fills your empty slots with random boosters"
+msgid "Заполняет Ваши пустые слоты случайными бустерами за 2 и 4"
+msgstr "Fills your empty slots with random boosters for 2 and 4"
 
 msgid "Посох"
 msgstr "Staff"

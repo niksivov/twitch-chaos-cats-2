@@ -6,9 +6,10 @@
 script = ExtResource("1_script")
 id = "stamp_card"
 display_name = "Штамп-карта"
-description = "Заполняет Ваши пустые слоты случайными бустерами"
+description = "Заполняет Ваши пустые слоты случайными бустерами за 2 и 4"
 icon_path = "res://assets/boosters/stamp_card.png"
 price = 6
 bonus_percent = 0
 fills_empty_slots_on_purchase = true
+fill_empty_slots_prices = Array[int]([2, 4])
 excludes_owner_from_turns = true

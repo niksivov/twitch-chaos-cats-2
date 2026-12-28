@@ -662,7 +662,7 @@ func _apply_purchase_effects(player: PlayerData, booster: BoosterData, owned_boo
 	if booster.removes_owned_boosters_on_purchase:
 		_remove_owned_boosters(player, source_index)
 	if booster.fills_empty_slots_on_purchase:
-		_fill_empty_booster_slots(player)
+		_fill_empty_booster_slots(player, booster)
 	if booster.upgrades_owned_boosters_by_price and allow_upgrade:
 		_upgrade_owned_boosters(player, source_index)
 	if booster.converts_opponent_boosters_count > 0:
@@ -751,8 +751,8 @@ func _apply_transformed_booster(player: PlayerData, index: int, booster: Booster
 
 ## Заполняет все пустые слоты игрока (до 9) копиями случайных бустеров
 ## из пула, магазина и других игроков. Купленная карта слот не занимает.
-func _fill_empty_booster_slots(player: PlayerData) -> void:
-	var candidates := _collect_fill_candidates(player)
+func _fill_empty_booster_slots(player: PlayerData, source: BoosterData) -> void:
+	var candidates := _collect_fill_candidates(player, source.fill_empty_slots_prices)
 	if candidates.is_empty():
 		return
 	var chosen: BoosterData
@@ -769,26 +769,29 @@ func _fill_empty_booster_slots(player: PlayerData) -> void:
 
 
 ## Бустеры, которые могут попасть в пустые слоты: копии из пула, магазина
-## и слотов других игроков. Сами заполняющие карты не выбираются.
-func _collect_fill_candidates(player: PlayerData) -> Array[BoosterData]:
+## и слотов других игроков. Сами заполняющие карты не выбираются; если задан
+## список цен, подходят только бустеры этих цен.
+func _collect_fill_candidates(player: PlayerData, allowed_prices: Array[int]) -> Array[BoosterData]:
 	var candidates: Array[BoosterData] = []
 	for booster in pool:
-		_add_fill_candidate(candidates, booster)
+		_add_fill_candidate(candidates, booster, allowed_prices)
 	for booster in shop:
-		_add_fill_candidate(candidates, booster)
+		_add_fill_candidate(candidates, booster, allowed_prices)
 	for other in players:
 		if other == player or other.eliminated:
 			continue
 		for booster_id in other.boosters:
 			var data: BoosterData = catalog.get(booster_id)
-			_add_fill_candidate(candidates, data)
+			_add_fill_candidate(candidates, data, allowed_prices)
 	return candidates
 
 
-func _add_fill_candidate(candidates: Array[BoosterData], booster: BoosterData) -> void:
+func _add_fill_candidate(candidates: Array[BoosterData], booster: BoosterData, allowed_prices: Array[int]) -> void:
 	if booster == null or booster.id.is_empty():
 		return
 	if booster.fills_empty_slots_on_purchase:
+		return
+	if not allowed_prices.is_empty() and not allowed_prices.has(booster.price):
 		return
 	candidates.append(booster)
 
