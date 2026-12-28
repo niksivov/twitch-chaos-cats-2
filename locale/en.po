@@ -404,6 +404,12 @@ msgstr "Chopsticks"
 msgid "3% за каждый зеленый бустер у союзников"
 msgstr "3% for each green booster your allies have"
 
+msgid "Монетница"
+msgstr "Coin Box"
+
+msgid "От 4% до 6% за каждый Ваш бустер стоимостью 2"
+msgstr "4% to 6% for each of your boosters costing 2"
+
 msgid "Корона"
 msgstr "Crown"
 

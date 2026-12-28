@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BoosterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/booster_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "coin_box"
+display_name = "Монетница"
+description = "От 4% до 6% за каждый Ваш бустер стоимостью 2"
+icon_path = "res://assets/boosters/coin_box.png"
+price = 6
+bonus_percent = 0
+random_bonus = true
+bonus_min_percent = 4.0
+bonus_max_percent = 6.0
+bonus_per_owner_booster_price = 2
+colors = 9
+returns_copy_to_pool = false

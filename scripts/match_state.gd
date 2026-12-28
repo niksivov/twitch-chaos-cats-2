@@ -986,6 +986,7 @@ func finish_round() -> Dictionary:
 			if not booster_id.is_empty():
 				owned_ids.append(booster_id)
 		var owner_boosters := owned_ids.size()
+		var owner_booster_prices: Array[int] = []
 		var owner_booster_colors: Array[int] = []
 		var maximize_red := false
 		var owner_has_brush := _has_greening_booster(player)
@@ -994,6 +995,7 @@ func finish_round() -> Dictionary:
 			var booster: BoosterData = catalog.get(booster_id)
 			if booster == null:
 				continue
+			owner_booster_prices.append(booster.price)
 			_append_booster_colors(owner_booster_colors, booster, owner_has_brush, owner_has_roller)
 			if booster.maximizes_red_bonus:
 				maximize_red = true
@@ -1045,7 +1047,7 @@ func finish_round() -> Dictionary:
 				bonus = roundf(data.bonus_per_same_booster_in_game * float(same_copies) * 10.0) / 10.0
 			else:
 				var maximize := maximize_red and data.is_red_booster()
-				bonus = data.calculate_bonus_percent(opponent_wins, team, maximize, total_boosters, owner_boosters, round_number, owner_booster_colors, previous_losers.has(player), player.coins, owned_ids, team_wins[team], player.wins, team_coins[team] > team_coins[opponent_team], team_coins[team], team_coins[opponent_team], player.turn_number, player.get_booster_round(booster_index), scoring_match_minutes, team_booster_colors, ally_booster_colors, green_boosters_in_game, purple_boosters_in_game, team_booster_ids, player.explicit_skips)
+				bonus = data.calculate_bonus_percent(opponent_wins, team, maximize, total_boosters, owner_boosters, round_number, owner_booster_colors, previous_losers.has(player), player.coins, owned_ids, team_wins[team], player.wins, team_coins[team] > team_coins[opponent_team], team_coins[team], team_coins[opponent_team], player.turn_number, player.get_booster_round(booster_index), scoring_match_minutes, team_booster_colors, ally_booster_colors, green_boosters_in_game, purple_boosters_in_game, team_booster_ids, player.explicit_skips, owner_booster_prices)
 			booster_bonuses[booster_index] = bonus
 			var factor := 1.0 + bonus / 100.0
 			multipliers[team] *= factor
