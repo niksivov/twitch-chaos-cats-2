@@ -380,6 +380,12 @@ msgstr "Brush"
 msgid "Считает Ваши бустеры еще и зелеными"
 msgstr "Counts your boosters as green too"
 
+msgid "Календарь"
+msgstr "Calendar"
+
+msgid "20%, если сейчас четный раунд"
+msgstr "20% if the current round is even"
+
 msgid "Трость"
 msgstr "Cane"
 

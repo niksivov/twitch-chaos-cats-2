@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BoosterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/booster_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "calendar"
+display_name = "Календарь"
+description = "20%, если сейчас четный раунд"
+icon_path = "res://assets/boosters/calendar.png"
+price = 4
+bonus_percent = 20
+requires_even_round = true
+colors = 4
+returns_copy_to_pool = false

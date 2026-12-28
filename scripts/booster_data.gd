@@ -166,6 +166,8 @@ var icon: Texture2D:
 ## Если включено, бонус действует только если у команды владельца больше
 ## суммарных монет, чем у команды противников.
 @export var requires_team_coins_lead: bool = false
+## Если включено, бонус действует только в чётном раунде.
+@export var requires_even_round: bool = false
 ## Если включено, бонус зависит от команды владельца бустера.
 @export var team_dependent_bonus: bool = false
 @export_range(0, 1000, 0.1) var bonus_team1_percent: float = 0.0
@@ -288,6 +290,8 @@ func roll_bonus_percent(maximize: bool = false) -> float:
 ## числа пропусков хода владельцем командой !0 и максимального эффекта от «Шпоры».
 func calculate_bonus_percent(opponent_wins: int = 0, team: int = 0, maximize: bool = false, total_boosters: int = 0, owner_boosters: int = 0, current_round: int = 0, owner_booster_colors: Array = [], lost_previous_round: bool = false, owner_coins: int = 0, owner_booster_ids: Array = [], owner_team_wins: int = 0, owner_wins: int = 0, team_coins_lead: bool = false, owner_team_coins: int = 0, opponent_team_coins: int = 0, owner_turn_number: int = 0, booster_purchase_round: int = 0, match_minutes: int = 0, team_booster_colors: Array = [], ally_booster_colors: Array = [], green_boosters_in_game: int = 0, purple_boosters_in_game: int = 0, team_booster_ids: Array = [], owner_skips: int = 0, owner_booster_prices: Array = []) -> float:
 	if bonus_from_round > 0 and current_round < bonus_from_round:
+		return 0.0
+	if requires_even_round and (current_round <= 0 or current_round % 2 != 0):
 		return 0.0
 	if requires_previous_loss and not lost_previous_round:
 		return 0.0
