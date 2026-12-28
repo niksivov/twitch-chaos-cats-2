@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BoosterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/booster_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "box"
+display_name = "Шкатулка"
+description = "17%, если у Вас более 2 бустеров за 6 монет"
+icon_path = "res://assets/boosters/box.png"
+price = 4
+bonus_percent = 17
+requires_owner_booster_price = 6
+requires_owner_booster_price_count_over = 2
+colors = 12
+returns_copy_to_pool = false

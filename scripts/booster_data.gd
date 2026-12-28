@@ -158,6 +158,11 @@ var icon: Texture2D:
 ## Если больше 0, бонус действует только если у владельца меньше указанного
 ## числа побед.
 @export var requires_owner_wins_under: int = 0
+## Если больше 0, бонус действует только если у владельца больше
+## requires_owner_booster_price_count_over бустеров ценой
+## requires_owner_booster_price.
+@export_range(0, 1000, 1) var requires_owner_booster_price: int = 0
+@export var requires_owner_booster_price_count_over: int = 0
 ## Если включено, бонус действует только если у команды владельца больше
 ## суммарных монет, чем у команды противников.
 @export var requires_team_coins_lead: bool = false
@@ -290,6 +295,13 @@ func calculate_bonus_percent(opponent_wins: int = 0, team: int = 0, maximize: bo
 		return 0.0
 	if requires_owner_wins_under > 0 and owner_wins >= requires_owner_wins_under:
 		return 0.0
+	if requires_owner_booster_price > 0 and requires_owner_booster_price_count_over > 0:
+		var matching_price_boosters := 0
+		for price in owner_booster_prices:
+			if int(price) == requires_owner_booster_price:
+				matching_price_boosters += 1
+		if matching_price_boosters <= requires_owner_booster_price_count_over:
+			return 0.0
 	if requires_team_coins_lead and not team_coins_lead:
 		return 0.0
 	if not required_owner_booster_ids.is_empty():

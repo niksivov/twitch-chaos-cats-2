@@ -356,6 +356,12 @@ msgstr "Boomerang"
 msgid "Копия бумеранга возвращается в пул"
 msgstr "A copy of the boomerang returns to the pool"
 
+msgid "Шкатулка"
+msgstr "Box"
+
+msgid "17%, если у Вас более 2 бустеров за 6 монет"
+msgstr "17% if you have more than 2 boosters costing 6"
+
 msgid "Браслет"
 msgstr "Bracelet"
 
